@@ -1,0 +1,29 @@
+#!/bin/sh
+# The same commands in every repository. The image uses this script as its entrypoint.
+set -eu
+
+command="${1:-help}"
+[ "$#" -gt 0 ] && shift
+
+case "$command" in
+  run)
+    exec go run . "$@" ;;
+  test)
+    # No argument runs every layer. unit, integration or e2e runs one.
+    case "${1:-all}" in
+      all)         exec go test ./... ;;
+      unit)        exec go test ./internal/... ;;
+      integration) exec go test ./graph/... ;;
+      e2e)         exec go test ./e2e/... ;;
+      *)           echo "unknown layer: $1" >&2; exit 64 ;;
+    esac ;;
+  check)
+    test -z "$(gofmt -l .)"
+    go vet ./...
+    exec ./tools/check-imports.sh ;;
+  check-config)
+    exec go run . -check-config ;;
+  *)
+    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config" >&2
+    exit 64 ;;
+esac
