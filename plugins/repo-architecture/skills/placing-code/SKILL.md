@@ -28,6 +28,7 @@ Place code by what it has to know, never by its name or by who calls it.
 | the order of the calls for one request | presentation, as the resolver or handler |
 | which implementation runs, or anything read from the environment | the app |
 | a setting's shape, default and parser | beside the code that reads it: a provider's in infra, a feature's in its domain |
+| a value that has to change without a deploy | infra, as a provider that fetches the flag. It reaches pure code as an argument |
 
 Code that knows two rows is two functions.
 

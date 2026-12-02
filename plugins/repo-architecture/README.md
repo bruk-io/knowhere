@@ -15,7 +15,7 @@ The same two steps work inside Claude Code as `/plugin marketplace add bruk-io/k
 
 ## The rules
 
-`rules/` holds six files: `domain`, `infra`, `presentation`, `app`, `features` and `entrypoint`. Each has `paths` frontmatter, a few bullets of judgement and a closing line that names the skill with the procedure. None restates an import rule, because a repository's check asserts those.
+`rules/` holds eight files: `domain`, `infra`, `presentation`, `app`, `features`, `entrypoint`, `settings` and `image`. Each has `paths` frontmatter, a few bullets of judgement and a closing line that names the skill with the procedure. None restates an import rule, because a repository's check asserts those.
 
 Claude Code does not load a plugin's rules, so they are installed where it does load rules:
 
@@ -48,7 +48,7 @@ A copy that differs from the plugin's is kept unless `--force` is given, because
 
 ## The entrypoint
 
-Every repository has an executable file named `entrypoint` at its root, with the same commands everywhere: `run`, `test`, `check` and `check-config`. It is a contract, stated once in `rules/entrypoint.md`: what the file is written in is the repository's business. `skills/starting-a-repository/references/` has a shell template that meets it for Python, Go and Java, and the check configuration to go with each.
+Every repository has an executable file named `entrypoint` at its root, with the same commands everywhere: `run`, `test`, `check` and `check-config`. It is a contract, stated once in `rules/entrypoint.md`: what the file is written in is the repository's business. `skills/starting-a-repository/references/` has a shell template that meets it for Python, Go and Java, the check configuration to go with each, and a Dockerfile whose entrypoint is that file. The Dockerfiles have not been built into an image yet.
 
 ## Evals
 

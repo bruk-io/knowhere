@@ -47,3 +47,32 @@ forbidden_modules = ["httpx", "ariadne", "uvicorn"]
 ```
 
 In the rule 4 contract, `source_modules` lists the pure code: domain, and each module in infra that holds request functions and parsers (`infra.course` here). `forbidden_modules` lists the libraries that perform, so it differs per repository.
+
+## Settings
+
+The app runs every owner's parser and reports every problem at once. Each parser takes the raw environment and raises `ValueError` with a message that names the variable.
+
+```python
+def parse_settings(raw: Mapping[str, str]) -> Settings:
+    """Run every owner's parser and report every problem at once.
+
+    Raises:
+        ValueError: One or more settings are wrong. The message lists all of them.
+    """
+    problems: list[str] = []
+
+    def parsed[T](parser: Callable[[Mapping[str, str]], T]) -> T | None:
+        try:
+            return parser(raw)
+        except ValueError as problem:
+            problems.append(str(problem))
+            return None
+
+    http = parsed(parse_http_settings)
+    course_card = parsed(parse_course_card_config)
+    if http is None or course_card is None:
+        raise ValueError("\n".join(problems))
+    return Settings(http=http, course_card=course_card)
+```
+
+`create_app` calls it before it constructs anything, and `tools/check_config.py` calls it and exits with 1 when it raises. The environment files, secrets and the image are in `settings.md` in this folder, and `python/Dockerfile` is the image.

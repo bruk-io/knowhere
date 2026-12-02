@@ -7,6 +7,8 @@ command="${1:-help}"
 
 case "$command" in
   run)
+    # The image holds a built binary named app. A checkout runs from source.
+    if [ -x ./app ]; then exec ./app "$@"; fi
     exec go run . "$@" ;;
   test)
     # No argument runs every layer. unit, integration or e2e runs one.
@@ -22,6 +24,7 @@ case "$command" in
     go vet ./...
     exec ./tools/check-imports.sh ;;
   check-config)
+    if [ -x ./app ]; then exec ./app -check-config; fi
     exec go run . -check-config ;;
   *)
     echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config" >&2

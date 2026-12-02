@@ -103,21 +103,38 @@ def test_prose_uses_canadian_spelling() -> None:
 TEMPLATES = sorted(
     p for p in (ROOT / "skills" / "starting-a-repository" / "references").glob("*/*") if p.is_file()
 )
+DOCKERFILES = [path for path in TEMPLATES if path.name == "Dockerfile"]
+SCRIPTS = [path for path in TEMPLATES if path.name != "Dockerfile"]
+LANGUAGES = ("python", "go", "java")
 
 
-def test_there_is_an_entrypoint_template_for_each_language() -> None:
+def test_there_is_an_entrypoint_and_a_dockerfile_for_each_language() -> None:
     names = {path.relative_to(path.parent.parent).as_posix() for path in TEMPLATES}
-    assert {"python/entrypoint", "go/entrypoint", "java/entrypoint"} <= names
+    assert {language + "/entrypoint" for language in LANGUAGES} <= names
+    assert {language + "/Dockerfile" for language in LANGUAGES} <= names
 
 
-def test_every_template_is_an_executable_shell_script_that_parses() -> None:
+def test_every_script_template_is_an_executable_shell_script_that_parses() -> None:
     import os
     import subprocess
 
-    for path in TEMPLATES:
+    assert SCRIPTS
+    for path in SCRIPTS:
         assert path.read_text(encoding="utf-8").startswith("#!/bin/sh\n"), path
         assert os.access(path, os.X_OK), path
         assert subprocess.run(["sh", "-n", str(path)], check=False).returncode == 0, path
+
+
+def test_every_dockerfile_starts_the_app_through_the_entrypoint() -> None:
+    """The image is one more caller of the contract, so it must not start the app another way."""
+    assert len(DOCKERFILES) == len(LANGUAGES)
+    for path in DOCKERFILES:
+        text = path.read_text(encoding="utf-8")
+        lines = [line for line in text.splitlines() if line and not line.startswith("#")]
+        assert lines[-2:] == ['ENTRYPOINT ["./entrypoint"]', 'CMD ["run"]'], path
+        assert "COPY entrypoint ./" in lines, path
+        assert ".env" not in text, path
+        assert "Not built into an image yet" in text.splitlines()[0], path
 
 
 def test_every_entrypoint_template_meets_the_contract_for_an_unknown_command() -> None:

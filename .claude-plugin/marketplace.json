@@ -36,7 +36,7 @@
     },
     {
       "name": "repo-architecture",
-      "description": "Guidance for backend repositories laid out as domain, infra and presentation, with or without features on top: six short rules to install into a project or your own configuration, skills for starting a repository, placing code, introducing features and adding one, and an entrypoint template per language. It enforces nothing; the repository's own check does.",
+      "description": "Guidance for backend repositories laid out as domain, infra and presentation, with or without features on top: eight short rules to install into a project or your own configuration, skills for starting a repository, placing code, introducing features and adding one, and an entrypoint template per language. It enforces nothing; the repository's own check does.",
       "author": {
         "name": "bruk-io"
       },

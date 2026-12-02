@@ -30,6 +30,12 @@ The contract is the plugin's `entrypoint` rule. Read `${CLAUDE_PLUGIN_ROOT}/rule
 
 A shell script that meets the contract is in `${CLAUDE_SKILL_DIR}/references/<language>/entrypoint` for each language. Copy it and keep it executable; do not retype it.
 
+## Settings and the image
+
+A setting's default lives in code and the environment overrides it. Nothing else supplies a value. On a developer's machine the environment comes from `.env`, which is never committed, and a committed `.env.example` lists every variable the apps read. `${CLAUDE_SKILL_DIR}/references/settings.md` has the files for one app and for several, how the app loads its settings, secrets, and what `check-config` is for at a rollout.
+
+The image's entrypoint is `entrypoint` and its default command is `run`. A Dockerfile that ends that way sits beside each entrypoint template, in `${CLAUDE_SKILL_DIR}/references/<language>/Dockerfile`. None of them has been built into an image, so say so to the user when you copy one.
+
 ## The check comes with the first commit
 
 The repository enforces its own layout. This plugin enforces nothing: it suggests the tools, and `./entrypoint check` runs them. The check has to fail the build when a rule is broken and say which rule and why. Set it up before there is code to break it:
