@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Errors in domain.** The `domain` rule says that an outcome the business expects is a
+  case of the closed set a decision returns, a broken invariant raises the way the
+  language does, and nothing wraps errors in a generic result type.
+- **A stricter Java check.** Domain may depend on nothing but itself and the JDK, in
+  place of a list of what it may not use, and the purity rule covers the clock,
+  randomness, the console and the environment instead of two methods. Neither has been
+  run yet.
+- **How domain is written in Java:** records that copy their collections, static
+  decisions, sealed results acted on by an exhaustive `switch`, and money that is not an
+  `int` or a `double`.
+
 ## 0.1.0
 
 The first version in the knowhere marketplace.

@@ -28,14 +28,28 @@ ArchUnit holds the rules, and each one ends with its reason so a failure says wh
 
 | Rule | What the ArchUnit rule asserts |
 |---|---|
-| 3 | no class in `..domain..` depends on `..infra..`, `..presentation..`, Spring or DGS |
+| 3 | no class in `..domain..` depends on `..infra..` or `..presentation..` |
 | 3 | no class in infra depends on `..domain..` or `..presentation..` |
+| 4 | a class in `..domain..` depends on nothing but `..domain..` and `java..` |
 | 4 | every field declared in `..domain..` is final |
-| 4 | no class in `..domain..` or `..presentation..` calls `Instant.now` or `System.currentTimeMillis` |
+| 4 | no class in `..domain..` or `..presentation..` reads the clock, makes its own source of randomness, writes to the console or reads the environment |
 | 5 | a class annotated `@DgsComponent` sits in `..presentation..` |
 | 5 | no class outside the app carries `@Configuration`, `@Component` or `@Service` |
 
+The first rule 4 row lists what domain may use rather than what it may not, because a list of what it may not use misses whatever nobody thought of, such as a logger, Lombok or a generated type.
+
+The last rule 4 row is one condition over each class's accesses, because the clock, randomness, the console and the environment are all in the JDK and the row above lets them through. It fails on `now` on any `java.time` class, `Clock.systemUTC` and `Clock.systemDefaultZone`, `System.currentTimeMillis`, `nanoTime`, `getenv`, `getProperty`, `getProperties`, `out`, `err` and `in`, `Math.random`, `UUID.randomUUID`, `new Random`, `new SecureRandom`, `ThreadLocalRandom.current` and `RandomGenerator.getDefault` or `of`. Calling a `RandomGenerator` that was passed in is allowed, because the caller chose it and a test can pass a seeded one. These two rows have been written for a service but not yet run.
+
 Java is the hardest of the three to keep pure, because the language and Spring both lean the other way. Providers and settings are bound by `@Bean` methods in `AppConfig`. Scanning finds data fetchers and nothing else. A data fetcher carries DGS annotations, and the view class beside it carries none.
+
+## Domain
+
+- A value is a record. A record holds whatever collection it was handed, so its compact constructor copies one in: `items = List.copyOf(items);`.
+- A decision is a static method that takes records and plain values and returns a new value.
+- The closed set a decision returns is a sealed interface whose cases are records. An outcome the business expects, an unsupported status for example, is one of the cases and carries what the caller needs to act on it.
+- Presentation acts on the result with a `switch` over the sealed interface and no `default` branch, so a new case fails the build until every caller handles it.
+- A broken invariant throws, as Java does elsewhere. There is no `Result` or `Either` wrapper.
+- An amount of money is a `long` in the smallest unit or a `BigDecimal` with its rounding mode named, never an `int` or a `double`.
 
 ## Settings
 
