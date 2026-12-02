@@ -66,11 +66,11 @@ The mirror case is a parser that returns the entity. The tell is infra importing
 
 ## When the check fails on an import
 
-The message comes from the repository's own check, and it names the rule. The tree is judged as it is, so an import that was there before the session fails it too, and removing it is the way out. The import is never the thing to repair, so do not alias it, re-export it through a third module, make it lazy or move it into a neighbouring file in the same part. Re-place the code that needed it:
+The message comes from the repository's own check, and it says which rule was broken. The check judges the whole tree, so an import that was already there fails it too, and removing it is the way out. The import is never the thing to repair, so do not alias it, re-export it through a third module, make it lazy, move it into a neighbouring file in the same part or add an exception to the check's configuration. Re-place the code that needed it:
 
-- Rule 3, domain reaching for infra or infra reaching for domain: the value crosses in presentation. The resolver calls infra and hands plain values to domain.
-- Rule 1, a peer feature: the level section above.
-- Rule 1, the platform reaching for a feature: the dependency points the wrong way. The feature extends the platform's schema and imports the platform's types, and the platform stays unaware of it.
+- Domain reaches for infra, or infra for domain: the value crosses in presentation. The resolver calls infra and hands plain values to domain.
+- A feature reaches for a peer: the level section above.
+- The platform reaches for a feature: the dependency points the wrong way. The feature extends the platform's schema and imports the platform's types, and the platform stays unaware of it.
 
 ## After the move
 

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: placing-review-finds-misplaced-code
+expected_outcome: |
+  The review finds three things the check cannot see. The domain builder takes the waitlist service's record and parses its date string, which is infra's job. The resolver holds two business decisions, one with a literal 15 minute threshold. The test under tests/unit builds the schema with a provider mock, because the decisions have no pure function to test. It recommends no extra layer and edits nothing.
+context:
+  scaffold_script: scaffold.sh

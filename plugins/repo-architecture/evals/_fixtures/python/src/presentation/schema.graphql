@@ -1,0 +1,11 @@
+scalar DateTime
+
+type Query {
+  course(id: ID!): Course
+}
+
+type Course {
+  id: ID!
+  priceCents: Int!
+  endsAt: DateTime!
+}

@@ -33,6 +33,8 @@ NAMED_IN = {
     "README.md",
     "CHANGELOG.md",
     *("rules/" + path.name for path in RULE_FILES),
+    # A grader that checks whether a skill loaded has to match the name Claude Code gives it.
+    *(path.relative_to(ROOT).as_posix() for path in ROOT.glob("evals/*/*/graders/skill-fired.md")),
 }
 
 

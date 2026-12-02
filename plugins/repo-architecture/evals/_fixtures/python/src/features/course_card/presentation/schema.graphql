@@ -1,0 +1,8 @@
+extend type Course {
+  courseCard: CourseCard!
+}
+
+type CourseCard {
+  priceLabel: String!
+  badge: String
+}

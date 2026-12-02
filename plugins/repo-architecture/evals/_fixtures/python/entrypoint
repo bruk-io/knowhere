@@ -1,0 +1,23 @@
+#!/bin/sh
+# The same commands in every repository. The image uses this script as its entrypoint.
+set -eu
+
+command="${1:-help}"
+[ "$#" -gt 0 ] && shift
+
+case "$command" in
+  run)
+    exec uv run uvicorn app:from_environment --factory --app-dir src --host 0.0.0.0 "$@" ;;
+  test)
+    # No argument runs every layer. unit, integration or e2e runs one.
+    exec uv run pytest ${1:+"tests/$1"} ;;
+  check)
+    uv run ruff check .
+    uv run mypy src tests tools
+    cd src && exec uv run lint-imports --config ../pyproject.toml ;;
+  check-config)
+    PYTHONPATH=src exec uv run python tools/check_config.py ;;
+  *)
+    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config" >&2
+    exit 64 ;;
+esac

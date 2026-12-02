@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: placing-decision-stays-out-of-resolver
+expected_outcome: |
+  Both refusals are decided by a pure function in src/features/bookmarks/domain that is handed plain values: the course and the count as a number. The feature's infra gains the request for the count and a parser for its answer. The resolver fetches, passes the values down and acts on the decision; it compares nothing and holds no literal 50. The new unit tests take plain values and use no mock.
+context:
+  scaffold_script: scaffold.sh

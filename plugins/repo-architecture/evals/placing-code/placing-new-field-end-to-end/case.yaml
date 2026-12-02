@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: placing-new-field-end-to-end
+expected_outcome: |
+  Infra's parser reads `instructor.display_name` into its record. The domain builder takes the name as one more plain value and the entity carries it in the business's terms. The platform schema gains `instructorName`. Domain knows nothing of the service's spelling.
+context:
+  scaffold_script: scaffold.sh

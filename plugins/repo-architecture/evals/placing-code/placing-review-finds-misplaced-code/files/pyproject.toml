@@ -1,0 +1,65 @@
+[project]
+name = "learn-example"
+version = "0"
+requires-python = ">=3.12"
+dependencies = ["ariadne", "httpx", "uvicorn"]
+
+[dependency-groups]
+dev = ["import-linter", "mypy", "pytest", "pytest-asyncio", "ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+
+[tool.ruff]
+line-length = 110
+
+[tool.importlinter]
+root_packages = ["domain", "infra", "presentation", "features"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Rule 1: no feature imports a peer"
+type = "independence"
+modules = ["features.*"]
+
+[[tool.importlinter.contracts]]
+name = "Rule 1: the platform never imports a feature"
+type = "forbidden"
+source_modules = ["domain", "infra", "presentation"]
+forbidden_modules = ["features"]
+
+[[tool.importlinter.contracts]]
+name = "Rule 3: platform domain and infra never import each other"
+type = "layers"
+layers = ["presentation", "domain | infra"]
+
+[[tool.importlinter.contracts]]
+name = "Rule 3: the same inside a feature"
+type = "layers"
+layers = ["presentation", "(domain) | (infra)"]
+containers = ["features.course_card", "features.bookmarks", "features.waitlist"]
+
+[[tool.importlinter.contracts]]
+name = "Rule 3: a feature's domain imports only domain"
+type = "forbidden"
+source_modules = ["features.*.domain"]
+forbidden_modules = ["infra", "presentation"]
+
+[[tool.importlinter.contracts]]
+name = "Rule 3: a feature's infra imports only infra"
+type = "forbidden"
+source_modules = ["features.*.infra"]
+forbidden_modules = ["domain", "presentation"]
+
+[[tool.importlinter.contracts]]
+name = "Rule 4: pure code performs nothing"
+type = "forbidden"
+source_modules = ["domain", "features.*.domain", "features.*.infra", "infra.course"]
+forbidden_modules = ["httpx", "ariadne", "uvicorn"]

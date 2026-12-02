@@ -22,4 +22,4 @@ src/features/course_card/
 
 The resolvers are built by a function that takes what they need, and the app calls it.
 
-The wildcard import contracts cover a new feature. A layers contract that lists features by name in `containers` does not: add the feature there, or nothing checks that its own domain and infra stay apart.
+In `pyproject.toml`, the import-linter contracts written with `features.*` cover a new feature. The layers contract that lists features by name in `containers` does not: add the feature there, or nothing checks that its own domain and infra stay apart.

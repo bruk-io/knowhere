@@ -1,0 +1,8 @@
+extend type Mutation {
+  claimSeat(id: ID!): ClaimResult!
+}
+
+type ClaimResult {
+  claimed: Boolean!
+  reason: String
+}

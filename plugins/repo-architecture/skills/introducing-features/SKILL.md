@@ -21,7 +21,7 @@ Other teams have started to contribute regularly. The split limits how far one t
 
 1. Create `features/`. Nothing is renamed and nothing moves: the three parts that are already there are the platform.
 2. Record the owners as data in the code-owners file. The owning team owns the platform's parts, and each feature has exactly one owner.
-3. Extend `./entrypoint check` so that no feature imports a peer, the platform never imports a feature, and a feature's domain and infra stay apart the way the platform's do.
+3. Extend `./entrypoint check` so that no feature imports a peer, the platform never imports a feature, and a feature's domain and infra stay apart the way the platform's do. The configuration to add is in `${CLAUDE_SKILL_DIR}/references/python.md` and `java.md`. The Go script from the `starting-a-repository` skill already covers features.
 4. Break each new rule once on purpose and run the check, so it is known to fail.
 5. The outside team's work goes in as the first feature: the `adding-a-feature` skill.
 

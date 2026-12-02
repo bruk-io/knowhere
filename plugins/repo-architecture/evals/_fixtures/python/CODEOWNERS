@@ -1,0 +1,7 @@
+# One owner for every path. The platform's parts belong to the team that owns the repository.
+/src/domain/                  @acme/learn-platform
+/src/infra/                   @acme/learn-platform
+/src/presentation/            @acme/learn-platform
+/src/app.py                   @acme/learn-platform
+/src/features/course_card/    @acme/catalogue
+/src/features/bookmarks/      @acme/library

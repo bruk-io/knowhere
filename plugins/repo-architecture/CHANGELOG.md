@@ -14,3 +14,5 @@ The first version in the knowhere marketplace.
   `entrypoint` meets: `run`, `test`, `check` and `check-config`.
 - **No hooks.** The plugin enforces nothing. A repository enforces its own layout in its
   `check` command, and the skills suggest an import linter for each language.
+- **Evals.** Ten cases under `evals/` for `claude plugin eval`, across the four skills
+  Claude loads on its own, with a small example service as the starting repository.

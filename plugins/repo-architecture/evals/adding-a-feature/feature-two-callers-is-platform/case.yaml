@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: feature-two-callers-is-platform
+expected_outcome: |
+  No price_display feature is created. The price formatting lives once in the platform, both features use it from there, and the reply says why: code more than one feature needs is platform, not a feature. Neither feature imports the other.
+context:
+  scaffold_script: scaffold.sh
