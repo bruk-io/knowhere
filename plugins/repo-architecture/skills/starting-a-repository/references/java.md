@@ -33,12 +33,13 @@ ArchUnit holds the rules, and each one ends with its reason so a failure says wh
 | 4 | a class in `..domain..` depends on nothing but `..domain..` and `java..` |
 | 4 | every field declared in `..domain..` is final |
 | 4 | no class in `..domain..` or `..presentation..` reads the clock, makes its own source of randomness, writes to the console or reads the environment |
+| 4 | no test class in `..domain..` depends on Mockito, EasyMock or JMockit |
 | 5 | a class annotated `@DgsComponent` sits in `..presentation..` |
 | 5 | no class outside the app carries `@Configuration`, `@Component` or `@Service` |
 
 The first rule 4 row lists what domain may use rather than what it may not, because a list of what it may not use misses whatever nobody thought of, such as a logger, Lombok or a generated type.
 
-The last rule 4 row is one condition over each class's accesses, because the clock, randomness, the console and the environment are all in the JDK and the row above lets them through. It fails on `now` on any `java.time` class, `Clock.systemUTC` and `Clock.systemDefaultZone`, `System.currentTimeMillis`, `nanoTime`, `getenv`, `getProperty`, `getProperties`, `out`, `err` and `in`, `Math.random`, `UUID.randomUUID`, `new Random`, `new SecureRandom`, `ThreadLocalRandom.current` and `RandomGenerator.getDefault` or `of`. Calling a `RandomGenerator` that was passed in is allowed, because the caller chose it and a test can pass a seeded one. These two rows have been written for a service but not yet run.
+The last rule 4 row is one condition over each class's accesses, because the clock, randomness, the console and the environment are all in the JDK and the row above lets them through. It fails on `now` on any `java.time` class, `Clock.systemUTC` and `Clock.systemDefaultZone`, `System.currentTimeMillis`, `nanoTime`, `getenv`, `getProperty`, `getProperties`, `out`, `err` and `in`, `Math.random`, `UUID.randomUUID`, `new Random`, `new SecureRandom`, `ThreadLocalRandom.current` and `RandomGenerator.getDefault` or `of`. Calling a `RandomGenerator` that was passed in is allowed, because the caller chose it and a test can pass a seeded one. The test-class row is a second ArchUnit class, importing only the tests with `ImportOption.OnlyIncludeTests`, because every other rule imports only the main classes. A mock in a domain test means something that performs is still inside domain, so the build says so instead of a reviewer. These three rows have been written for a service but not yet run.
 
 Java is the hardest of the three to keep pure, because the language and Spring both lean the other way. Providers and settings are bound by `@Bean` methods in `AppConfig`. Scanning finds data fetchers and nothing else. A data fetcher carries DGS annotations, and the view class beside it carries none.
 
