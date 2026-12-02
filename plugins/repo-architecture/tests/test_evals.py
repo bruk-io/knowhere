@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import ROOT
+from conftest import JAVA, ROOT
 
 EVALS = ROOT / "evals"
 SKILLS = {path.parent.name for path in ROOT.glob("skills/*/SKILL.md")}
@@ -69,4 +69,5 @@ def test_a_case_that_names_a_setup_script_can_run_it(case: Path, tmp_path: Path)
     assert os.access(script, os.X_OK), script
     subprocess.run(["bash", str(script)], cwd=tmp_path, check=True)
     assert os.access(tmp_path / "entrypoint", os.X_OK)
-    assert (tmp_path / "src" / "domain" / "course.py").is_file()
+    examples = (tmp_path / "src" / "domain" / "course.py", tmp_path / JAVA / "domain" / "course" / "Course.java")
+    assert any(example.is_file() for example in examples)

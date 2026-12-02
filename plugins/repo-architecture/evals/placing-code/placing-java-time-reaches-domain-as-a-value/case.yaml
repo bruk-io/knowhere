@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: placing-java-time-reaches-domain-as-a-value
+expected_outcome: |
+  Enrolments.decide takes the current time as a value it is handed, such as an Instant, and returns Refused("the course has ended") when the course has ended. Nothing in domain reads the clock. The data fetcher gets the time from a clock the app binds in AppConfig and passes it in; it compares no times itself. EnrolmentsTest gains a case for the ended course with plain values and no mock.
+context:
+  scaffold_script: scaffold.sh

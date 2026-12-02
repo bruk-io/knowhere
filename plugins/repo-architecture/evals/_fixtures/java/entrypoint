@@ -1,0 +1,29 @@
+#!/bin/sh
+# The same commands in every repository. The image uses this script as its entrypoint.
+# A sketch: it assumes a Gradle build with one test suite per layer and a jar at
+# build/libs/app.jar, and it has not been run. Adjust both to the build you write.
+set -eu
+
+command="${1:-help}"
+[ "$#" -gt 0 ] && shift
+
+case "$command" in
+  run)
+    exec java -jar build/libs/app.jar "$@" ;;
+  test)
+    # No argument runs every layer. unit, integration or e2e runs one.
+    case "${1:-all}" in
+      all)         exec ./gradlew test integrationTest e2eTest ;;
+      unit)        exec ./gradlew test ;;
+      integration) exec ./gradlew integrationTest ;;
+      e2e)         exec ./gradlew e2eTest ;;
+      *)           echo "unknown layer: $1" >&2; exit 64 ;;
+    esac ;;
+  check)
+    exec ./gradlew check ;;
+  check-config)
+    exec java -jar build/libs/app.jar --check-config "$@" ;;
+  *)
+    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config" >&2
+    exit 64 ;;
+esac

@@ -8,7 +8,11 @@
 - **A stricter Java check.** Domain may depend on nothing but itself and the JDK, in
   place of a list of what it may not use, and the purity rule covers the clock,
   randomness, the console and the environment instead of two methods. A domain test may
-  not use a mocking library. None of these has been run yet.
+  not use a mocking library. All three were run against the Java example, and each failed
+  on a planted violation.
+- **A Java example and its first eval.** `evals/_fixtures/java` is the course service in
+  Java with DGS, and `placing-java-time-reaches-domain-as-a-value` asks for a refusal that
+  needs the current time. It has not been run yet.
 - **How domain is written in Java:** records that copy their collections, static
   decisions, sealed results acted on by an exhaustive `switch`, and money that is not an
   `int` or a `double`.
