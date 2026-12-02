@@ -44,6 +44,13 @@ class ArchitectureCheck {
             .because("infra speaks the service's terms and knows nothing of the business (rule 3)");
 
     @ArchTest
+    static final ArchRule infra_uses_no_framework = noClasses()
+            .that().resideInAPackage("..infra..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "com.netflix.graphql..")
+            .because("infra reaches a source with the JDK and plain libraries, and declares its settings as a plain "
+                    + "record the app binds and hands over (rule 5)");
+
+    @ArchTest
     static final ArchRule domain_uses_only_domain_and_the_jdk = classes()
             .that().resideInAPackage("..domain..")
             .should().onlyDependOnClassesThat().resideInAnyPackage("..domain..", "java..")

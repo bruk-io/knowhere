@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Spring stays in presentation and the app.** The Java check gains a rule that infra
+  depends on neither Spring nor DGS, run against the Java example, where it failed on a
+  planted violation and passed without one. The Java reference says how infra is
+  constructed by the app, where a transaction, validation and a renamed graph field go,
+  and how Gradle projects turn the dependency rules into compile errors. Those parts have
+  not been run.
+- **Settings are plain records the app binds.** Each owner declares its settings as a
+  record whose compact constructor holds the defaults and checks, and the app binds every
+  record with Spring Boot's `Binder`, before Spring starts and again in `AppConfig`, in
+  place of hand-written parsers and a name-mapping function. The Java example now works
+  this way and has no `application.properties`. Its `--check-config` was run with good,
+  missing and malformed settings, and `AppConfig` was run in a Spring context.
 - **Errors in domain.** The `domain` rule says that an outcome the business expects is a
   case of the closed set a decision returns, a broken invariant raises the way the
   language does, and nothing wraps errors in a generic result type.

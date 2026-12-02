@@ -2,8 +2,7 @@ package com.acme.learn;
 
 import com.acme.learn.infra.http.HttpProvider;
 import com.acme.learn.infra.http.JdkHttpProvider;
-import java.net.URI;
-import java.util.Map;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -13,9 +12,12 @@ import org.springframework.core.env.Environment;
 public class AppConfig {
 
     @Bean
-    HttpProvider httpProvider(Environment environment) {
-        return new JdkHttpProvider(Map.of(
-                "courses", URI.create(environment.getRequiredProperty("http.targets.courses")),
-                "enrolments", URI.create(environment.getRequiredProperty("http.targets.enrolments"))));
+    Settings settings(Environment environment) {
+        return Settings.bind(Binder.get(environment));
+    }
+
+    @Bean
+    HttpProvider httpProvider(Settings settings) {
+        return new JdkHttpProvider(settings.http().targets());
     }
 }
