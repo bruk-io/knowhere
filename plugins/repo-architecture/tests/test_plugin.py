@@ -294,3 +294,25 @@ printf 'problems=%%s\\n' "$step_problems"
     assert "fix   fixable thing\nok    fixable thing" in setup.stderr
     assert "FAIL  manual thing\n      Connect to the VPN." in setup.stderr
     assert (tmp_path / "fixed").exists() and "problems=1" in setup.stdout
+
+
+# The plugin is for any organisation, so nothing in it names the one its examples came
+# from. Each term is a name or a tool specific to that organisation.
+EMPLOYER_TERMS = ("ebay", "raptor", "artifactory", "jfrog", "zeus-extension", "hub.tess", "tess.io", "lcinstream", "live-ecd")
+
+
+def test_nothing_in_the_plugin_names_the_organisation_it_came_from() -> None:
+    import re
+
+    pattern = re.compile("|".join(re.escape(term) for term in EMPLOYER_TERMS), re.IGNORECASE)
+    this_file = Path(__file__).resolve()
+    offenders = []
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file() or path.resolve() == this_file or "__pycache__" in path.parts:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        offenders += ["%s: %s" % (path.relative_to(ROOT), m.group(0)) for m in pattern.finditer(text)]
+    assert offenders == [], offenders
