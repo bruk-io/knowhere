@@ -6,7 +6,7 @@ description: 'Writes or changes a repository''s ./entrypoint and the shell scrip
 
 For anyone adding `./entrypoint` to a repository, changing one of its commands, or writing a script for `scripts/`.
 
-The contract is the plugin's `entrypoint` rule, `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md`: five commands, `run`, `test`, `check`, `check-config` and `doctor`, the same in every repository. Read it first. A new command changes the contract for every repository, so it is never added in one.
+The contract is the plugin's `entrypoint` rule, `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md`: six commands, `setup`, `run`, `test`, `check`, `check-config` and `doctor`, the same in every repository. Read it first. A new command changes the contract for every repository, so it is never added in one.
 
 ## The files
 
@@ -14,7 +14,7 @@ Copy these from `${CLAUDE_SKILL_DIR}` with `cp`, keeping the executable bit. Nev
 
 | Template | Goes to | What it is |
 |---|---|---|
-| `templates/entrypoint` | `./entrypoint` | The five commands, with a stub for each |
+| `templates/entrypoint` | `./entrypoint` | The six commands, with a stub for each and the steps `setup` and `doctor` share |
 | `templates/scripts/lib.sh` | `./scripts/lib.sh` | The helpers every script sources: traps, exit, colour, cron mode, a lock, printing, dependency checks |
 | `templates/scripts/example` | `./scripts/<name>` | A starting point for any other script |
 | `templates/.shellcheckrc` | `./.shellcheckrc` | Every optional ShellCheck rule but one, and how to find `lib.sh` |
@@ -30,7 +30,7 @@ For Python, Go and Java, start from the entrypoint in `${CLAUDE_PLUGIN_ROOT}/ski
 1. Change only the block between `# ---- commands` and `# ---- end of commands`. Everything outside it is the same in every repository, which is what makes `./entrypoint` predictable. If something outside the block seems wrong, fix the plugin's template, not one copy.
 2. A command that hands over to another program `exec`s it, so signals reach that program and its exit code is the entrypoint's.
 3. `test` takes an optional layer, `unit`, `integration` or `e2e`, and rejects any other with exit code 64.
-4. `doctor` asks for nothing. It reports every missing tool with how to install it, then runs `check-config`. A fix that has to ask, such as signing in, goes in a script in `scripts/` that `doctor` names.
+4. Everything a machine needs goes in `checks`, as one `step` each, in the order setup has to do them: a description, a check, a fix or `''`, what to do by hand or `''`, then any checks it needs first. A check succeeds or fails and prints nothing. A fix may ask, such as signing in, since only `setup` runs it. Anything no script can do, such as connecting to a VPN, has no fix and says what to do by hand. `doctor` runs the steps and reports; `setup` runs them and fixes; neither needs changing.
 5. `check` starts with `shellcheck entrypoint scripts/*`, so every script is checked with the repository's ShellCheck settings.
 6. Run each command once, and each once with a wrong argument, before saying the entrypoint is done. `./entrypoint check` has to pass.
 

@@ -230,6 +230,56 @@ function check_binary() {
     return 1
 }
 
+# DESC: Runs one step for ./entrypoint doctor and setup. Set step_mode to check
+#       or fix, and step_problems to 0, before the first step. doctor only
+#       reports; setup also runs the fix when the check fails. A step whose
+#       prerequisites fail is skipped, so one missing tool doesn't cascade into a
+#       page of failures. step_problems ends up 1 when anything is left to do.
+# ARGS: $1 (required): what is checked, as a short phrase
+#       $2 (required): a function that succeeds when all is well. It prints and
+#                      asks nothing.
+#       $3 (required): a function that fixes it, or '' when no script can
+#       $4 (required): what to do by hand when there is no fix or the fix fails,
+#                      or ''
+#       $5... (optional): checks that must pass before this one means anything
+function step() {
+    if [[ $# -lt 4 ]]; then
+        script_exit 'Missing required argument to step()!' 2
+    fi
+
+    local what="$1" check="$2" fix="$3" manual="$4" need
+    shift 4
+    for need in "$@"; do
+        if ! "$need" > /dev/null 2>&1; then
+            pretty_print "skip  $what, until the step it needs passes" "${fg_yellow-}"
+            step_problems=1
+            return 0
+        fi
+    done
+
+    if "$check" > /dev/null 2>&1; then
+        pretty_print "ok    $what"
+        return 0
+    fi
+
+    if [[ ${step_mode-check} == fix && -n $fix ]]; then
+        pretty_print "fix   $what" "${fg_yellow-}"
+        "$fix" || true
+        if "$check" > /dev/null 2>&1; then
+            pretty_print "ok    $what"
+            return 0
+        fi
+    fi
+
+    pretty_print "FAIL  $what" "${fg_red-}"
+    if [[ ${step_mode-check} == check && -n $fix ]]; then
+        pretty_print '      Run: ./entrypoint setup' "${fg_red-}"
+    elif [[ -n $manual ]]; then
+        pretty_print "      $manual" "${fg_red-}"
+    fi
+    step_problems=1
+}
+
 # ---- Licence of the original bash-script-template ----
 #
 # The MIT License (MIT)

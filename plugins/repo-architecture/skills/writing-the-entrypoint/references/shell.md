@@ -54,6 +54,16 @@ The ERR handler prints which command failed, on which line and with which code, 
 - The entrypoint's options come before the command. Each command is a function, `cmd_<name>`, and the `case` in `main` routes to it.
 - A command that hands over to another program `exec`s it, so signals reach that program and its exit code is the script's.
 
+## setup and doctor
+
+Both run the repository's `checks` function, a list of `step` calls in the order setup has to do them. `lib.sh` has `step`, so the two commands differ only in `step_mode`:
+
+```bash
+step 'JFrog CLI signed in' signed_in sign_in 'Run: jf login' jf_installed
+```
+
+That is a description, a check, a fix or `''`, what to do by hand or `''`, and then the checks that must pass first. A step whose prerequisite fails is skipped rather than failed, so one missing tool does not produce a page of failures. In `doctor`, a failing step with a fix says `Run: ./entrypoint setup`, and one without says what to do by hand. In `setup`, the fix runs, the check runs again, and only then does the step fail.
+
 ## Exit codes
 
 0 for success, 1 when something outside the script failed, 2 when the script itself is wrong, such as a command that is not written yet, and 64 when the script was called wrongly. `script_exit message code` ends a script with one of them.

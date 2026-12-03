@@ -162,14 +162,14 @@ def test_every_entrypoint_template_meets_the_contract_for_an_unknown_command(tmp
 
     for index, path in enumerate(ENTRYPOINTS):
         text = path.read_text(encoding="utf-8")
-        for command in ("run", "test", "check", "check-config", "doctor"):
+        for command in ("setup", "run", "test", "check", "check-config", "doctor"):
             assert "\n        %s) cmd_" % command in text, (path, command)
         folder = tmp_path / str(index)
         folder.mkdir()
         script = _in_a_repository(path, folder)
         done = subprocess.run([str(script), "no-such-command"], capture_output=True, text=True, check=False)
         assert done.returncode == 64 and done.stdout == "", path
-        assert "run | test [unit|integration|e2e] | check | check-config | doctor" in done.stderr, path
+        assert "setup | run | test [unit|integration|e2e] | check | check-config | doctor" in done.stderr, path
         helped = subprocess.run([str(script), "--help"], capture_output=True, text=True, check=False)
         assert helped.returncode == 0 and helped.stdout.startswith("usage: entrypoint"), path
         wrong = subprocess.run([str(script), "--no-such-option"], capture_output=True, text=True, check=False)
@@ -258,3 +258,37 @@ def test_every_shell_template_follows_the_shell_reference() -> None:
                 continue  # it is sourced, never run, so it has no shebang or options of its own
             found = re.search(pattern, text, re.MULTILINE) is not None
             assert found == required, "%s: a script %s" % (path, why)
+
+
+def test_a_step_reports_in_doctor_fixes_in_setup_and_skips_without_its_prerequisite(tmp_path: Path) -> None:
+    import subprocess
+
+    script = tmp_path / "steps"
+    script.write_text(
+        """#!/usr/bin/env bash
+set -Eeuo pipefail
+source %s
+script_init
+colour_init
+marker=%s
+fixable() { [[ -f $marker ]]; }
+fix() { : > "$marker"; }
+never() { return 1; }
+step_mode="$1" step_problems=0
+step 'fixable thing' fixable fix 'do it by hand'
+step 'manual thing' never '' 'Connect to the VPN.'
+step 'dependent thing' fixable '' '' never
+printf 'problems=%%s\\n' "$step_problems"
+""" % (LIBRARY, tmp_path / "fixed"),
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    doctor = subprocess.run([str(script), "check"], capture_output=True, text=True, check=False).stderr
+    assert "FAIL  fixable thing\n      Run: ./entrypoint setup" in doctor
+    assert "FAIL  manual thing\n      Connect to the VPN." in doctor
+    assert "skip  dependent thing" in doctor
+    assert not (tmp_path / "fixed").exists()
+    setup = subprocess.run([str(script), "fix"], capture_output=True, text=True, check=False)
+    assert "fix   fixable thing\nok    fixable thing" in setup.stderr
+    assert "FAIL  manual thing\n      Connect to the VPN." in setup.stderr
+    assert (tmp_path / "fixed").exists() and "problems=1" in setup.stdout

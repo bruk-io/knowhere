@@ -10,14 +10,16 @@ The entrypoint is a contract: an executable file at the repository root that tak
 
 | Command | What it does |
 |---|---|
+| `setup` | makes this machine ready to work in the repository: fixes what a script can, and lists what is left to do by hand |
 | `run [app]` | starts the app in the foreground |
 | `test [layer]` | runs every test, or one layer out of unit, integration and e2e |
 | `check` | runs the lint, type and architecture checks |
 | `check-config [app]` | parses the settings from the environment and reports every problem, without starting the app |
-| `doctor` | says what this machine is missing to build and run the repository and how to fix each one, then runs `check-config` |
+| `doctor` | reports what this machine is missing to build and run the repository, changing nothing, then runs `check-config` |
 
-- A command takes its settings from the environment and never asks for input. A step that has to ask, such as signing in, goes in a separate script, and `doctor` names it in the fix.
-- `doctor` is for a developer's machine or a devcontainer. `check-config` is for the image, against the target environment before a rollout, where `doctor`'s checks don't apply.
+- A command takes its settings from the environment and never asks for input. `setup` is the one exception: a fix such as signing in may ask, because a person runs it.
+- `setup` and `doctor` run the same list of steps, so they never disagree. Each failure names its fix: `./entrypoint setup` for what a script can fix, and the steps to take by hand for the rest, such as connecting to a VPN.
+- `setup` and `doctor` are for a developer's machine or a devcontainer. `check-config` is for the image, against the target environment before a rollout, where their checks don't apply.
 - A command exits with zero when it succeeded and with another code when it did not. An unknown command prints the list of commands and fails.
 - `run` replaces the entrypoint with the app's process, so signals reach the app.
 - A shell entrypoint is bash 3.2 or later, so it runs on a stock Mac and in the Debian-based images. It sources `scripts/lib.sh`, and only its commands differ from the plugin's template.
