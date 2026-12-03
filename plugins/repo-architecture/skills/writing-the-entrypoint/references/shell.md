@@ -59,7 +59,7 @@ The ERR handler prints which command failed, on which line and with which code, 
 Both run the repository's `checks` function, a list of `step` calls in the order setup has to do them. `lib.sh` has `step`, so the two commands differ only in `step_mode`:
 
 ```bash
-step 'JFrog CLI signed in' signed_in sign_in 'Run: jf login' jf_installed
+step 'GitHub CLI signed in' gh_signed_in gh_sign_in 'Run: gh auth login' gh_installed
 ```
 
 That is a description, a check, a fix or `''`, what to do by hand or `''`, and then the checks that must pass first. A step whose prerequisite fails is skipped rather than failed, so one missing tool does not produce a page of failures. In `doctor`, a failing step with a fix says `Run: ./entrypoint setup`, and one without says what to do by hand. In `setup`, the fix runs, the check runs again, and only then does the step fail.
