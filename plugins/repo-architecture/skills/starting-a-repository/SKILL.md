@@ -26,9 +26,9 @@ Do not create a `features` folder. The three parts work on their own, and the sp
 
 An executable file named `entrypoint` at the repository root is the one way to run anything. People, CI and the image all call it. It is a contract, the same in every repository, and what the file is written in does not matter.
 
-The contract is the plugin's `entrypoint` rule. Read `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md` before writing the file: it has the four commands and what each has to do.
+The contract is the plugin's `entrypoint` rule. Read `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md` before writing the file: it has the five commands and what each has to do.
 
-A shell script that meets the contract is in `${CLAUDE_SKILL_DIR}/references/<language>/entrypoint` for each language. Copy it and keep it executable; do not retype it.
+A shell script that meets the contract is in `${CLAUDE_SKILL_DIR}/references/<language>/entrypoint` for each language. Copy it and keep it executable; do not retype it. Read `${CLAUDE_SKILL_DIR}/references/shell.md` before changing it or writing another script: it has the shell this plugin writes for, bash 3.2, and how a script is laid out.
 
 ## Settings and the image
 

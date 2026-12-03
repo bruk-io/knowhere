@@ -1,7 +1,7 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Checks the import rules that the compiler does not. Each failure says which
 # rule it breaks and why the rule exists.
-set -eu
+set -euo pipefail
 
 module="example.com/learn"
 

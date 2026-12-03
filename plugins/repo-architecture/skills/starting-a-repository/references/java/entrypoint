@@ -1,43 +1,71 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # The same commands in every repository. The image uses this script as its entrypoint.
+# Bash 3.2 or later, written to the conventions in references/shell.md.
 # A sketch: it assumes a Gradle build with one test suite per layer and a jar at
 # build/libs/app.jar, and it has not been run. Adjust both to the build you write.
-set -eu
+set -euo pipefail
+cd "$(dirname "$0")"
 
-command="${1:-help}"
-[ "$#" -gt 0 ] && shift
+usage() {
+  printf '%s\n' "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor"
+}
+
+cmd_run() {
+  exec java -jar build/libs/app.jar "$@"
+}
+
+# No argument runs every layer. unit, integration or e2e runs one.
+cmd_test() {
+  case "${1:-all}" in
+    all)         exec ./gradlew test integrationTest e2eTest ;;
+    unit)        exec ./gradlew test ;;
+    integration) exec ./gradlew integrationTest ;;
+    e2e)         exec ./gradlew e2eTest ;;
+    *)           printf 'unknown layer: %s\n' "$1" >&2; exit 64 ;;
+  esac
+}
+
+cmd_check() {
+  exec ./gradlew check
+}
+
+cmd_check_config() {
+  exec java -jar build/libs/app.jar --check-config "$@"
+}
+
+# Says what this machine is missing to build and run the repository, and how to fix
+# each one, without asking for anything. Then checks the local settings.
+cmd_doctor() {
+  local problems=0
+  if ! command -v java >/dev/null 2>&1; then
+    printf '%s\n' "No JDK on PATH. Install the version the build names and set JAVA_HOME." >&2
+    problems=1
+  fi
+  if [[ ! -f build/libs/app.jar ]]; then
+    printf '%s\n' "build/libs/app.jar does not exist, so the settings can't be checked. Run: ./gradlew build" >&2
+    problems=1
+  fi
+  [[ "$problems" -eq 0 ]] || exit 1
+  cmd_check_config
+}
+
+# Global flags come before the command.
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -*)        printf 'unknown option: %s\n' "$1" >&2; usage >&2; exit 64 ;;
+    *)         break ;;
+  esac
+done
+
+command="${1:-}"
+[[ $# -gt 0 ]] && shift
 
 case "$command" in
-  run)
-    exec java -jar build/libs/app.jar "$@" ;;
-  test)
-    # No argument runs every layer. unit, integration or e2e runs one.
-    case "${1:-all}" in
-      all)         exec ./gradlew test integrationTest e2eTest ;;
-      unit)        exec ./gradlew test ;;
-      integration) exec ./gradlew integrationTest ;;
-      e2e)         exec ./gradlew e2eTest ;;
-      *)           echo "unknown layer: $1" >&2; exit 64 ;;
-    esac ;;
-  check)
-    exec ./gradlew check ;;
-  check-config)
-    exec java -jar build/libs/app.jar --check-config "$@" ;;
-  doctor)
-    # Says what this machine is missing to build and run the repository, and how to
-    # fix each one, without asking for anything. Then checks the local settings.
-    problems=0
-    if ! command -v java >/dev/null 2>&1; then
-      echo "No JDK on PATH. Install the version the build names and set JAVA_HOME." >&2
-      problems=1
-    fi
-    if [ ! -f build/libs/app.jar ]; then
-      echo "build/libs/app.jar does not exist, so the settings can't be checked. Run: ./gradlew build" >&2
-      problems=1
-    fi
-    [ "$problems" -eq 0 ] || exit 1
-    exec "$0" check-config ;;
-  *)
-    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor" >&2
-    exit 64 ;;
+  run)          cmd_run "$@" ;;
+  test)         cmd_test "$@" ;;
+  check)        cmd_check "$@" ;;
+  check-config) cmd_check_config "$@" ;;
+  doctor)       cmd_doctor "$@" ;;
+  *)            usage >&2; exit 64 ;;
 esac

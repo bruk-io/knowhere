@@ -20,6 +20,7 @@ The entrypoint is a contract: an executable file at the repository root that tak
 - `doctor` is for a developer's machine or a devcontainer. `check-config` is for the image, against the target environment before a rollout, where `doctor`'s checks don't apply.
 - A command exits with zero when it succeeded and with another code when it did not. An unknown command prints the list of commands and fails.
 - `run` replaces the entrypoint with the app's process, so signals reach the app.
+- A shell entrypoint is bash 3.2 or later, so it runs on a stock Mac and in the Debian-based images. How it is written is in `skills/starting-a-repository/references/shell.md`.
 - CI calls `test` and `check` and nothing else. What runs for a given change is decided behind those commands.
 - A new command changes the contract for every repository, so it is never added in one repository alone.
 

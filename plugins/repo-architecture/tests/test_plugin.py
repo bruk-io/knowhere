@@ -114,15 +114,15 @@ def test_there_is_an_entrypoint_and_a_dockerfile_for_each_language() -> None:
     assert {language + "/Dockerfile" for language in LANGUAGES} <= names
 
 
-def test_every_script_template_is_an_executable_shell_script_that_parses() -> None:
+def test_every_script_template_is_an_executable_bash_script_that_parses() -> None:
     import os
     import subprocess
 
     assert SCRIPTS
     for path in SCRIPTS:
-        assert path.read_text(encoding="utf-8").startswith("#!/bin/sh\n"), path
+        assert path.read_text(encoding="utf-8").startswith("#!/usr/bin/env bash\n"), path
         assert os.access(path, os.X_OK), path
-        assert subprocess.run(["sh", "-n", str(path)], check=False).returncode == 0, path
+        assert subprocess.run(["bash", "-n", str(path)], check=False).returncode == 0, path
 
 
 def test_every_dockerfile_starts_the_app_through_the_entrypoint() -> None:
@@ -149,3 +149,28 @@ def test_every_entrypoint_template_meets_the_contract_for_an_unknown_command() -
         done = subprocess.run([str(path), "no-such-command"], capture_output=True, text=True, check=False)
         assert done.returncode != 0 and done.stdout == "", path
         assert "run | test [unit|integration|e2e] | check | check-config | doctor" in done.stderr, path
+
+
+# What references/shell.md rules out that a program can see. Each entry says why.
+SHELL_RULES = (
+    (r"^#!/usr/bin/env bash\n", True, "starts with #!/usr/bin/env bash, so env finds bash wherever it is"),
+    (r"^set -euo pipefail$", True, "sets -euo pipefail, so a failure anywhere stops the script"),
+    (r"(^|[;&|(]\s*)echo\b", False, "uses printf, because echo treats -n, -e and backslashes differently between shells"),
+    (r"\bsed\s+(-[a-zA-Z]*\s+)*-i", False, "edits through a temporary file, because sed -i needs a backup suffix on macOS"),
+    (r"(^|[;&|(]\s*)which\b", False, "finds programs with command -v, because which varies between systems"),
+    (r"\bgetopt\b(?!s)", False, "parses flags with getopts or a while loop, because getopt differs on macOS and Linux"),
+    (r"declare\s+-A|\bmapfile\b|\breadarray\b|\$\{[A-Za-z_][A-Za-z0-9_]*(,,?|\^\^?)\}|local\s+-n", False, "stays within bash 3.2, which a stock Mac has"),
+)
+
+
+def test_every_shell_template_follows_the_shell_reference() -> None:
+    import re
+
+    shell_files = [path for path in SCRIPTS if path.read_text(encoding="utf-8").startswith("#!")]
+    shell_files += sorted((ROOT / "evals" / "_fixtures").glob("*/entrypoint"))
+    assert shell_files
+    for path in shell_files:
+        text = path.read_text(encoding="utf-8")
+        for pattern, required, why in SHELL_RULES:
+            found = re.search(pattern, text, re.MULTILINE) is not None
+            assert found == required, "%s: a script %s" % (path, why)

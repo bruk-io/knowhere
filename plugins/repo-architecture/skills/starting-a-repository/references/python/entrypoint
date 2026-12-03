@@ -1,36 +1,64 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # The same commands in every repository. The image uses this script as its entrypoint.
-set -eu
+# Bash 3.2 or later, written to the conventions in references/shell.md.
+set -euo pipefail
+cd "$(dirname "$0")"
 
-command="${1:-help}"
-[ "$#" -gt 0 ] && shift
+usage() {
+  printf '%s\n' "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor"
+}
+
+cmd_run() {
+  exec uv run uvicorn app:from_environment --factory --app-dir src --host 0.0.0.0 "$@"
+}
+
+# No argument runs every layer. unit, integration or e2e runs one.
+cmd_test() {
+  exec uv run pytest ${1:+"tests/$1"}
+}
+
+cmd_check() {
+  uv run ruff check .
+  uv run mypy src tests tools
+  cd src && exec uv run lint-imports --config ../pyproject.toml
+}
+
+cmd_check_config() {
+  PYTHONPATH=src exec uv run python tools/check_config.py
+}
+
+# Says what this machine is missing to build and run the repository, and how to fix
+# each one, without asking for anything. Then checks the local settings.
+cmd_doctor() {
+  local problems=0
+  if ! command -v uv >/dev/null 2>&1; then
+    printf '%s\n' "uv is not installed. Install it: https://docs.astral.sh/uv/getting-started/installation/" >&2
+    problems=1
+  elif ! uv lock --check >/dev/null 2>&1; then
+    printf '%s\n' "uv.lock is missing or out of date with pyproject.toml. Run: uv lock" >&2
+    problems=1
+  fi
+  [[ "$problems" -eq 0 ]] || exit 1
+  cmd_check_config
+}
+
+# Global flags come before the command.
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -*)        printf 'unknown option: %s\n' "$1" >&2; usage >&2; exit 64 ;;
+    *)         break ;;
+  esac
+done
+
+command="${1:-}"
+[[ $# -gt 0 ]] && shift
 
 case "$command" in
-  run)
-    exec uv run uvicorn app:from_environment --factory --app-dir src --host 0.0.0.0 "$@" ;;
-  test)
-    # No argument runs every layer. unit, integration or e2e runs one.
-    exec uv run pytest ${1:+"tests/$1"} ;;
-  check)
-    uv run ruff check .
-    uv run mypy src tests tools
-    cd src && exec uv run lint-imports --config ../pyproject.toml ;;
-  check-config)
-    PYTHONPATH=src exec uv run python tools/check_config.py ;;
-  doctor)
-    # Says what this machine is missing to build and run the repository, and how to
-    # fix each one, without asking for anything. Then checks the local settings.
-    problems=0
-    if ! command -v uv >/dev/null 2>&1; then
-      echo "uv is not installed. Install it: https://docs.astral.sh/uv/getting-started/installation/" >&2
-      problems=1
-    elif ! uv lock --check >/dev/null 2>&1; then
-      echo "uv.lock is missing or out of date with pyproject.toml. Run: uv lock" >&2
-      problems=1
-    fi
-    [ "$problems" -eq 0 ] || exit 1
-    exec "$0" check-config ;;
-  *)
-    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor" >&2
-    exit 64 ;;
+  run)          cmd_run "$@" ;;
+  test)         cmd_test "$@" ;;
+  check)        cmd_check "$@" ;;
+  check-config) cmd_check_config "$@" ;;
+  doctor)       cmd_doctor "$@" ;;
+  *)            usage >&2; exit 64 ;;
 esac
