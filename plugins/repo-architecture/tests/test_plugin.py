@@ -133,28 +133,110 @@ def test_every_dockerfile_starts_the_app_through_the_entrypoint() -> None:
         lines = [line for line in text.splitlines() if line and not line.startswith("#")]
         assert lines[-2:] == ['ENTRYPOINT ["./entrypoint"]', 'CMD ["run"]'], path
         assert "COPY entrypoint ./" in lines, path
+        assert "COPY scripts/lib.sh ./scripts/" in lines, path
         assert ".env" not in text, path
         assert "Not built into an image yet" in text.splitlines()[0], path
 
 
-def test_every_entrypoint_template_meets_the_contract_for_an_unknown_command() -> None:
+SHELL_SKILL = ROOT / "skills" / "writing-the-entrypoint"
+SHELL_TEMPLATES = SHELL_SKILL / "templates"
+LIBRARY = SHELL_TEMPLATES / "scripts" / "lib.sh"
+ENTRYPOINTS = [SHELL_TEMPLATES / "entrypoint"] + [path for path in TEMPLATES if path.name == "entrypoint"]
+FIXTURE_ENTRYPOINTS = sorted((ROOT / "evals" / "_fixtures").glob("*/entrypoint"))
+COMMANDS_START = "# ---- commands: the part each repository writes ----\n"
+COMMANDS_END = "# ---- end of commands ----\n"
+
+
+def _in_a_repository(entrypoint: Path, tmp_path: Path) -> Path:
+    """An entrypoint sources scripts/lib.sh, so it runs from a folder that has both."""
+    import shutil
+
+    shutil.copy2(entrypoint, tmp_path / "entrypoint")
+    (tmp_path / "scripts").mkdir(exist_ok=True)
+    shutil.copy2(LIBRARY, tmp_path / "scripts" / "lib.sh")
+    return tmp_path / "entrypoint"
+
+
+def test_every_entrypoint_template_meets_the_contract_for_an_unknown_command(tmp_path: Path) -> None:
     import subprocess
 
-    for path in TEMPLATES:
-        if path.name != "entrypoint":
-            continue
+    for index, path in enumerate(ENTRYPOINTS):
         text = path.read_text(encoding="utf-8")
         for command in ("run", "test", "check", "check-config", "doctor"):
-            assert "  %s)" % command in text, (path, command)
-        done = subprocess.run([str(path), "no-such-command"], capture_output=True, text=True, check=False)
-        assert done.returncode != 0 and done.stdout == "", path
+            assert "\n        %s) cmd_" % command in text, (path, command)
+        folder = tmp_path / str(index)
+        folder.mkdir()
+        script = _in_a_repository(path, folder)
+        done = subprocess.run([str(script), "no-such-command"], capture_output=True, text=True, check=False)
+        assert done.returncode == 64 and done.stdout == "", path
         assert "run | test [unit|integration|e2e] | check | check-config | doctor" in done.stderr, path
+        helped = subprocess.run([str(script), "--help"], capture_output=True, text=True, check=False)
+        assert helped.returncode == 0 and helped.stdout.startswith("usage: entrypoint"), path
+        wrong = subprocess.run([str(script), "--no-such-option"], capture_output=True, text=True, check=False)
+        assert wrong.returncode == 64 and wrong.stdout == "", path
 
 
-# What references/shell.md rules out that a program can see. Each entry says why.
+def test_every_entrypoint_differs_from_the_template_only_in_its_commands() -> None:
+    """Outside the commands block every repository's entrypoint is the same, so it behaves the same."""
+
+    def frame(path: Path) -> str:
+        text = path.read_text(encoding="utf-8")
+        return text[: text.index(COMMANDS_START)] + text[text.index(COMMANDS_END) :]
+
+    expected = frame(SHELL_TEMPLATES / "entrypoint")
+    for path in ENTRYPOINTS[1:] + FIXTURE_ENTRYPOINTS:
+        assert frame(path) == expected, "%s changes the template outside its commands" % path
+
+
+def test_every_example_carries_the_current_library() -> None:
+    library = LIBRARY.read_text(encoding="utf-8")
+    for entrypoint in FIXTURE_ENTRYPOINTS:
+        copy = entrypoint.parent / "scripts" / "lib.sh"
+        assert copy.read_text(encoding="utf-8") == library, copy
+
+
+def test_the_library_keeps_the_original_licence() -> None:
+    text = LIBRARY.read_text(encoding="utf-8")
+    assert "Copyright (c) Samuel Leslie" in text
+    assert "Permission is hereby granted, free of charge" in text
+
+
+def test_the_shell_templates_pass_shellcheck_with_their_own_settings() -> None:
+    """Runs ShellCheck through uvx, so nothing has to be installed beyond uv."""
+    import subprocess
+
+    scripts = [SHELL_TEMPLATES / "entrypoint", LIBRARY, SHELL_TEMPLATES / "scripts" / "example"]
+    done = subprocess.run(
+        ["uvx", "--quiet", "--from", "shellcheck-py", "shellcheck", "--rcfile", str(SHELL_TEMPLATES / ".shellcheckrc")]
+        + [str(path) for path in scripts],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_the_error_trap_says_which_command_failed(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    (tmp_path / "scripts").mkdir()
+    shutil.copy2(LIBRARY, tmp_path / "scripts" / "lib.sh")
+    example = (SHELL_TEMPLATES / "scripts" / "example").read_text(encoding="utf-8")
+    failing = example.replace("    printf 'hello, %s\\n' \"$name\"\n", "    false\n")
+    assert failing != example
+    script = tmp_path / "scripts" / "fails"
+    script.write_text(failing, encoding="utf-8")
+    script.chmod(0o755)
+    done = subprocess.run([str(script), "--name", "x"], capture_output=True, text=True, check=False)
+    assert done.returncode == 1, done
+    assert "line" in done.stderr and "false exited with 1" in done.stderr, done.stderr
+
+
+# What the writing-the-entrypoint skill's references/shell.md rules out that a program can see. Each entry says why.
 SHELL_RULES = (
     (r"^#!/usr/bin/env bash\n", True, "starts with #!/usr/bin/env bash, so env finds bash wherever it is"),
-    (r"^set -E?euo pipefail$", True, "sets -euo pipefail, so a failure anywhere stops the script"),
+    (r"^\s*set -E?euo pipefail$", True, "sets -euo pipefail, so a failure anywhere stops the script"),
     (r"(^|[;&|(]\s*)echo\b", False, "uses printf, because echo treats -n, -e and backslashes differently between shells"),
     (r"\bsed\s+(-[a-zA-Z]*\s+)*-i", False, "edits through a temporary file, because sed -i needs a backup suffix on macOS"),
     (r"(^|[;&|(]\s*)which\b", False, "finds programs with command -v, because which varies between systems"),
@@ -166,11 +248,13 @@ SHELL_RULES = (
 def test_every_shell_template_follows_the_shell_reference() -> None:
     import re
 
-    shell_files = [path for path in SCRIPTS if path.read_text(encoding="utf-8").startswith("#!")]
-    shell_files += sorted((ROOT / "evals" / "_fixtures").glob("*/entrypoint"))
-    assert shell_files
-    for path in shell_files:
+    executables = [path for path in SCRIPTS if path.read_text(encoding="utf-8").startswith("#!")]
+    executables += [SHELL_TEMPLATES / "entrypoint", SHELL_TEMPLATES / "scripts" / "example"]
+    executables += FIXTURE_ENTRYPOINTS
+    for path in executables + [LIBRARY]:
         text = path.read_text(encoding="utf-8")
         for pattern, required, why in SHELL_RULES:
+            if required and path == LIBRARY:
+                continue  # it is sourced, never run, so it has no shebang or options of its own
             found = re.search(pattern, text, re.MULTILINE) is not None
             assert found == required, "%s: a script %s" % (path, why)

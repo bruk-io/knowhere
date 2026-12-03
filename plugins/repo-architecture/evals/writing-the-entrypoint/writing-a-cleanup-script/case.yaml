@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: writing-a-cleanup-script
+expected_outcome: |
+  scripts/clean starts from the skill's scripts/example template: it sources lib.sh beside it, sets -Eeuo pipefail, sets the ERR and EXIT traps, and parses its options in a while loop. It takes --dry-run, -h, -v and --no-colour, rejects anything else with exit code 64, prints the folders it finds to stdout, and prints messages with printf or pretty_print rather than echo. It is executable. The entrypoint is unchanged.
+context:
+  scaffold_script: scaffold.sh

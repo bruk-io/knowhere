@@ -1,75 +1,129 @@
 #!/usr/bin/env bash
-# The same commands in every repository. The image uses this script as its entrypoint.
-# Bash 3.2 or later, written to the conventions in references/shell.md.
-set -euo pipefail
-cd "$(dirname "$0")"
+# The same five commands in every repository: run, test, check, check-config and
+# doctor. Only the block of cmd_ functions differs between repositories; the rest
+# is the plugin's template and is kept as it is. The helpers are in scripts/lib.sh.
 
-usage() {
-  printf '%s\n' "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor"
+if [[ ${DEBUG-} =~ ^(1|yes|true)$ ]]; then
+    set -o xtrace
+fi
+set -Eeuo pipefail
+
+# shellcheck source=scripts/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/scripts/lib.sh"
+
+function script_usage() {
+    cat << 'USAGE'
+usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor
+
+  run [args]      start the app in the foreground
+  test [layer]    run every test, or one layer
+  check           run the lint, type and architecture checks
+  check-config    check the settings in the environment without starting the app
+  doctor          say what this machine is missing, and how to fix each problem
+
+options, before the command:
+  -h, --help       print this help
+  -v, --verbose    say more about what is happening
+      --no-colour  print without colour
+USAGE
 }
 
+# ---- commands: the part each repository writes ----
+
 # The image holds a built binary named app. A checkout runs from source.
-cmd_run() {
-  if [[ -x ./app ]]; then exec ./app "$@"; fi
-  exec go run . "$@"
+function cmd_run() {
+    if [[ -x ./app ]]; then
+        exec ./app "$@"
+    fi
+    exec go run . "$@"
 }
 
 # No argument runs every layer. unit, integration or e2e runs one.
-cmd_test() {
-  case "${1:-all}" in
-    all)         exec go test ./... ;;
-    unit)        exec go test ./internal/... ;;
-    integration) exec go test ./graph/... ;;
-    e2e)         exec go test ./e2e/... ;;
-    *)           printf 'unknown layer: %s\n' "$1" >&2; exit 64 ;;
-  esac
+function cmd_test() {
+    case "${1:-all}" in
+        all) exec go test ./... ;;
+        unit) exec go test ./internal/... ;;
+        integration) exec go test ./graph/... ;;
+        e2e) exec go test ./e2e/... ;;
+        *) script_exit "unknown layer: $1" 64 ;;
+    esac
 }
 
-cmd_check() {
-  local unformatted
-  unformatted="$(gofmt -l .)"
-  if [[ -n "$unformatted" ]]; then
-    printf 'not gofmt-formatted:\n%s\n' "$unformatted" >&2
-    exit 1
-  fi
-  go vet ./...
-  exec ./tools/check-imports.sh
+function cmd_check() {
+    local unformatted
+    shellcheck entrypoint scripts/*
+    unformatted="$(gofmt -l .)"
+    if [[ -n $unformatted ]]; then
+        script_exit "not gofmt-formatted: $unformatted" 1
+    fi
+    go vet ./...
+    exec ./tools/check-imports.sh
 }
 
-cmd_check_config() {
-  if [[ -x ./app ]]; then exec ./app -check-config; fi
-  exec go run . -check-config
+function cmd_check_config() {
+    if [[ -x ./app ]]; then
+        exec ./app -check-config
+    fi
+    exec go run . -check-config
 }
 
-# Says what this machine is missing to build and run the repository, and how to fix
-# each one, without asking for anything. Then checks the local settings.
-cmd_doctor() {
-  local problems=0
-  if ! command -v go >/dev/null 2>&1; then
-    printf '%s\n' "Go is not installed. Install the version in go.mod: https://go.dev/dl/" >&2
-    problems=1
-  fi
-  [[ "$problems" -eq 0 ]] || exit 1
-  cmd_check_config
+# Asks for nothing. Reports every problem, then checks the local settings.
+function cmd_doctor() {
+    local problems=0
+    if ! command -v go > /dev/null 2>&1; then
+        pretty_print 'Go is not installed. Install the version in go.mod: https://go.dev/dl/' "$fg_red"
+        problems=1
+    fi
+    if ! command -v shellcheck > /dev/null 2>&1; then
+        pretty_print 'shellcheck is not installed: https://github.com/koalaman/shellcheck#installing' "$fg_red"
+        problems=1
+    fi
+    [[ $problems -eq 0 ]] || exit 1
+    cmd_check_config
 }
 
-# Global flags come before the command.
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    -h|--help) usage; exit 0 ;;
-    -*)        printf 'unknown option: %s\n' "$1" >&2; usage >&2; exit 64 ;;
-    *)         break ;;
-  esac
-done
+# ---- end of commands ----
 
-command="${1:-}"
-[[ $# -gt 0 ]] && shift
+function main() {
+    trap 'script_trap_err "$?" "$LINENO" "$BASH_COMMAND"' ERR
+    trap script_trap_exit EXIT
 
-case "$command" in
-  run)          cmd_run "$@" ;;
-  test)         cmd_test "$@" ;;
-  check)        cmd_check "$@" ;;
-  check-config) cmd_check_config "$@" ;;
-  doctor)       cmd_doctor "$@" ;;
-  *)            usage >&2; exit 64 ;;
-esac
+    script_init "$@"
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h | --help)
+                script_usage
+                exit 0
+                ;;
+            -v | --verbose) verbose=true ;;
+            --no-colour | --no-color) no_colour=true ;;
+            -?*)
+                script_usage >&2
+                script_exit "unknown option: $1" 64
+                ;;
+            *) break ;;
+        esac
+        shift
+    done
+    colour_init
+
+    # Every command runs from the repository root. The arguments are command and
+    # layer names, never paths, so moving does not break them.
+    cd "$script_dir"
+
+    local command="${1-}"
+    [[ $# -gt 0 ]] && shift
+    case "$command" in
+        run) cmd_run "$@" ;;
+        test) cmd_test "$@" ;;
+        check) cmd_check "$@" ;;
+        check-config) cmd_check_config "$@" ;;
+        doctor) cmd_doctor "$@" ;;
+        *)
+            script_usage >&2
+            exit 64
+            ;;
+    esac
+}
+
+main "$@"

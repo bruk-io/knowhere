@@ -11,6 +11,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /src/build/libs/app.jar build/libs/app.jar
 COPY entrypoint ./
+COPY scripts/lib.sh ./scripts/
 
 ENTRYPOINT ["./entrypoint"]
 CMD ["run"]

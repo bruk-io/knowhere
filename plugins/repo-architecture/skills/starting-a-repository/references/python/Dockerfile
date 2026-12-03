@@ -9,6 +9,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
 
 COPY entrypoint ./
+COPY scripts/lib.sh ./scripts/
 COPY src ./src
 COPY tools ./tools
 

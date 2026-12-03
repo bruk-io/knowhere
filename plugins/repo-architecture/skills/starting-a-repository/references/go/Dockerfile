@@ -15,6 +15,7 @@ WORKDIR /app
 # The entrypoint runs the binary named app when it is there, and falls back to the source in a checkout.
 COPY --from=build /out/app ./app
 COPY entrypoint ./
+COPY scripts/lib.sh ./scripts/
 
 ENTRYPOINT ["./entrypoint"]
 CMD ["run"]

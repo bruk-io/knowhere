@@ -44,11 +44,14 @@ A copy that differs from the plugin's is kept unless `--force` is given, because
 | `placing-code` | Anyone writing or reviewing code in a repository with the three parts |
 | `introducing-features` | The owning team, when other teams start contributing |
 | `adding-a-feature` | A team adding its own surface to a repository that has features |
+| `writing-the-entrypoint` | Anyone writing or changing `./entrypoint` or a script in `scripts/` |
 | `installing-rules` | Whoever sets a repository or their own machine up. User-invoked only |
 
 ## The entrypoint
 
 Every repository has an executable file named `entrypoint` at its root, with the same commands everywhere: `run`, `test`, `check`, `check-config` and `doctor`. It is a contract, stated once in `rules/entrypoint.md`: what the file is written in is the repository's business. `skills/starting-a-repository/references/` has a shell template that meets it for Python, Go and Java, the check configuration to go with each, and a Dockerfile whose entrypoint is that file. The Dockerfiles have not been built into an image yet.
+
+The entrypoints are bash 3.2 and source `scripts/lib.sh`, a helper library adapted from Samuel Leslie's [bash-script-template](https://github.com/ralish/bash-script-template) under its MIT licence. `skills/writing-the-entrypoint/` holds the library, a generic entrypoint, a starting point for other scripts, the ShellCheck, EditorConfig and Git settings that go with them, and the conventions in `references/shell.md`. A test fails any entrypoint that differs from the generic one outside its block of commands.
 
 ## Evals
 

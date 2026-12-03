@@ -2,12 +2,17 @@
 
 ## Unreleased
 
-- **Shell scripts are bash 3.2.** `references/shell.md` says how a script is written,
-  following Maciej Radzikowski's minimal safe Bash template: `set -euo pipefail`, a
-  function per command, `printf` in place of `echo`, and portable tools. The entrypoint
-  templates and the Go import check follow it, and a test fails a template that breaks
-  a rule a program can see. `references/shell/script` is a starting point for other
-  scripts, laid out like the template's gist, and was run with good and bad arguments.
+- **A skill for the entrypoint and scripts.** `writing-the-entrypoint` holds a bash helper
+  library, `scripts/lib.sh`, adapted from Samuel Leslie's bash-script-template under its
+  MIT licence, whose notice the library carries. Beside it are a generic entrypoint, a
+  starting point for other scripts, and the ShellCheck, EditorConfig and Git settings.
+  The library runs on bash 3.2, sends messages to stderr, colours only for a terminal,
+  says which command failed and on which line, and has cron mode and a lock. The
+  language entrypoints source it and differ from the generic one only in their commands,
+  which a test asserts, and the Dockerfiles copy it. `references/shell.md` moves into the
+  skill. The templates were run with good and bad arguments, a failing command, cron
+  mode and two copies fighting for the lock, and they pass ShellCheck with every
+  optional check on. The skill's eval case has not been run.
 - **`doctor` joins the entrypoint contract.** It says what a developer's machine is
   missing to build and run the repository and how to fix each problem, asks for nothing,
   and then runs `check-config`. Anything that has to ask, such as signing in, goes in a

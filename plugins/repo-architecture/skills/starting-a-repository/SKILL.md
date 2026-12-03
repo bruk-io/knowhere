@@ -28,7 +28,7 @@ An executable file named `entrypoint` at the repository root is the one way to r
 
 The contract is the plugin's `entrypoint` rule. Read `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md` before writing the file: it has the five commands and what each has to do.
 
-A shell script that meets the contract is in `${CLAUDE_SKILL_DIR}/references/<language>/entrypoint` for each language. Copy it and keep it executable; do not retype it. Read `${CLAUDE_SKILL_DIR}/references/shell.md` before changing it or writing another script: it has the shell this plugin writes for, bash 3.2, and how a script is laid out.
+A shell script that meets the contract is in `${CLAUDE_SKILL_DIR}/references/<language>/entrypoint` for each language. Copy it and keep it executable; do not retype it. It sources a helper library, so the `writing-the-entrypoint` skill comes with it: load that skill for the library, the ShellCheck settings and how the scripts are written.
 
 ## Settings and the image
 
