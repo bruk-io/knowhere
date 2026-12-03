@@ -14,8 +14,10 @@ The entrypoint is a contract: an executable file at the repository root that tak
 | `test [layer]` | runs every test, or one layer out of unit, integration and e2e |
 | `check` | runs the lint, type and architecture checks |
 | `check-config [app]` | parses the settings from the environment and reports every problem, without starting the app |
+| `doctor` | says what this machine is missing to build and run the repository and how to fix each one, then runs `check-config` |
 
-- A command takes its settings from the environment and never asks for input.
+- A command takes its settings from the environment and never asks for input. A step that has to ask, such as signing in, goes in a separate script, and `doctor` names it in the fix.
+- `doctor` is for a developer's machine or a devcontainer. `check-config` is for the image, against the target environment before a rollout, where `doctor`'s checks don't apply.
 - A command exits with zero when it succeeded and with another code when it did not. An unknown command prints the list of commands and fails.
 - `run` replaces the entrypoint with the app's process, so signals reach the app.
 - CI calls `test` and `check` and nothing else. What runs for a given change is decided behind those commands.

@@ -144,8 +144,8 @@ def test_every_entrypoint_template_meets_the_contract_for_an_unknown_command() -
         if path.name != "entrypoint":
             continue
         text = path.read_text(encoding="utf-8")
-        for command in ("run", "test", "check", "check-config"):
+        for command in ("run", "test", "check", "check-config", "doctor"):
             assert "  %s)" % command in text, (path, command)
         done = subprocess.run([str(path), "no-such-command"], capture_output=True, text=True, check=False)
         assert done.returncode != 0 and done.stdout == "", path
-        assert "run | test [unit|integration|e2e] | check | check-config" in done.stderr, path
+        assert "run | test [unit|integration|e2e] | check | check-config | doctor" in done.stderr, path

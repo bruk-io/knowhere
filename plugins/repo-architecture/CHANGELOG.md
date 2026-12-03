@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`doctor` joins the entrypoint contract.** It says what a developer's machine is
+  missing to build and run the repository and how to fix each problem, asks for nothing,
+  and then runs `check-config`. Anything that has to ask, such as signing in, goes in a
+  separate script that `doctor` names. Each template has one. The Python template's was
+  run against a missing lockfile; the Go and Java ones have not been run.
 - **Spring stays in presentation and the app.** The Java check gains a rule that infra
   depends on neither Spring nor DGS, run against the Java example, where it failed on a
   planted violation and passed without one. The Java reference says how infra is

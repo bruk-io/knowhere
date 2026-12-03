@@ -23,7 +23,21 @@ case "$command" in
     exec ./gradlew check ;;
   check-config)
     exec java -jar build/libs/app.jar --check-config "$@" ;;
+  doctor)
+    # Says what this machine is missing to build and run the repository, and how to
+    # fix each one, without asking for anything. Then checks the local settings.
+    problems=0
+    if ! command -v java >/dev/null 2>&1; then
+      echo "No JDK on PATH. Install the version the build names and set JAVA_HOME." >&2
+      problems=1
+    fi
+    if [ ! -f build/libs/app.jar ]; then
+      echo "build/libs/app.jar does not exist, so the settings can't be checked. Run: ./gradlew build" >&2
+      problems=1
+    fi
+    [ "$problems" -eq 0 ] || exit 1
+    exec "$0" check-config ;;
   *)
-    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config" >&2
+    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor" >&2
     exit 64 ;;
 esac

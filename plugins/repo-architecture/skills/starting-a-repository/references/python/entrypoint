@@ -17,7 +17,20 @@ case "$command" in
     cd src && exec uv run lint-imports --config ../pyproject.toml ;;
   check-config)
     PYTHONPATH=src exec uv run python tools/check_config.py ;;
+  doctor)
+    # Says what this machine is missing to build and run the repository, and how to
+    # fix each one, without asking for anything. Then checks the local settings.
+    problems=0
+    if ! command -v uv >/dev/null 2>&1; then
+      echo "uv is not installed. Install it: https://docs.astral.sh/uv/getting-started/installation/" >&2
+      problems=1
+    elif ! uv lock --check >/dev/null 2>&1; then
+      echo "uv.lock is missing or out of date with pyproject.toml. Run: uv lock" >&2
+      problems=1
+    fi
+    [ "$problems" -eq 0 ] || exit 1
+    exec "$0" check-config ;;
   *)
-    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config" >&2
+    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor" >&2
     exit 64 ;;
 esac

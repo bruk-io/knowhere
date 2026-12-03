@@ -26,7 +26,17 @@ case "$command" in
   check-config)
     if [ -x ./app ]; then exec ./app -check-config; fi
     exec go run . -check-config ;;
+  doctor)
+    # Says what this machine is missing to build and run the repository, and how to
+    # fix each one, without asking for anything. Then checks the local settings.
+    problems=0
+    if ! command -v go >/dev/null 2>&1; then
+      echo "Go is not installed. Install the version in go.mod: https://go.dev/dl/" >&2
+      problems=1
+    fi
+    [ "$problems" -eq 0 ] || exit 1
+    exec "$0" check-config ;;
   *)
-    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config" >&2
+    echo "usage: entrypoint run | test [unit|integration|e2e] | check | check-config | doctor" >&2
     exit 64 ;;
 esac

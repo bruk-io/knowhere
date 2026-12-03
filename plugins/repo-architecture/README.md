@@ -48,7 +48,7 @@ A copy that differs from the plugin's is kept unless `--force` is given, because
 
 ## The entrypoint
 
-Every repository has an executable file named `entrypoint` at its root, with the same commands everywhere: `run`, `test`, `check` and `check-config`. It is a contract, stated once in `rules/entrypoint.md`: what the file is written in is the repository's business. `skills/starting-a-repository/references/` has a shell template that meets it for Python, Go and Java, the check configuration to go with each, and a Dockerfile whose entrypoint is that file. The Dockerfiles have not been built into an image yet.
+Every repository has an executable file named `entrypoint` at its root, with the same commands everywhere: `run`, `test`, `check`, `check-config` and `doctor`. It is a contract, stated once in `rules/entrypoint.md`: what the file is written in is the repository's business. `skills/starting-a-repository/references/` has a shell template that meets it for Python, Go and Java, the check configuration to go with each, and a Dockerfile whose entrypoint is that file. The Dockerfiles have not been built into an image yet.
 
 ## Evals
 
