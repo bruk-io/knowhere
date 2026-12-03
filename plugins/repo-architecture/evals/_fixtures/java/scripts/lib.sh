@@ -280,6 +280,34 @@ function step() {
     step_problems=1
 }
 
+# DESC: Like step, for something worth having that nothing depends on, such as an
+#       editor or an assistant. It prints a warning with the advice when the check
+#       fails, never counts as a problem, and has no fix, so setup leaves it alone.
+# ARGS: $1 (required): what is recommended, as a short phrase
+#       $2 (required): a function that succeeds when it is in place
+#       $3 (required): the advice, such as where to get it
+#       $4... (optional): checks that must pass before this one means anything
+function recommend() {
+    if [[ $# -lt 3 ]]; then
+        script_exit 'Missing required argument to recommend()!' 2
+    fi
+
+    local what="$1" check="$2" advice="$3" need
+    shift 3
+    for need in "$@"; do
+        if ! "$need" > /dev/null 2>&1; then
+            return 0
+        fi
+    done
+
+    if "$check" > /dev/null 2>&1; then
+        pretty_print "ok    $what"
+        return 0
+    fi
+    pretty_print "warn  $what" "${fg_yellow-}"
+    pretty_print "      $advice" "${fg_yellow-}"
+}
+
 # ---- Licence of the original bash-script-template ----
 #
 # The MIT License (MIT)

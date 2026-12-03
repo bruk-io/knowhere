@@ -7,6 +7,7 @@
   changes nothing, and `setup` runs each failing step's fix and checks again. A step
   with no fix, such as connecting to a VPN, says what to do by hand in both. A step
   whose prerequisite fails is skipped. The templates' doctor checks became steps.
+  `recommend` is a step that only warns, for what is worth having but nothing needs.
 - **A skill for the entrypoint and scripts.** `writing-the-entrypoint` holds a bash helper
   library, `scripts/lib.sh`, adapted from Samuel Leslie's bash-script-template under its
   MIT licence, whose notice the library carries. Beside it are a generic entrypoint, a

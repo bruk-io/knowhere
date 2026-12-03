@@ -278,6 +278,7 @@ step_mode="$1" step_problems=0
 step 'fixable thing' fixable fix 'do it by hand'
 step 'manual thing' never '' 'Connect to the VPN.'
 step 'dependent thing' fixable '' '' never
+recommend 'nice thing' never 'Install it from the website.'
 printf 'problems=%%s\\n' "$step_problems"
 """ % (LIBRARY, tmp_path / "fixed"),
         encoding="utf-8",
@@ -287,6 +288,7 @@ printf 'problems=%%s\\n' "$step_problems"
     assert "FAIL  fixable thing\n      Run: ./entrypoint setup" in doctor
     assert "FAIL  manual thing\n      Connect to the VPN." in doctor
     assert "skip  dependent thing" in doctor
+    assert "warn  nice thing\n      Install it from the website." in doctor
     assert not (tmp_path / "fixed").exists()
     setup = subprocess.run([str(script), "fix"], capture_output=True, text=True, check=False)
     assert "fix   fixable thing\nok    fixable thing" in setup.stderr

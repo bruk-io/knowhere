@@ -64,6 +64,12 @@ step 'JFrog CLI signed in' signed_in sign_in 'Run: jf login' jf_installed
 
 That is a description, a check, a fix or `''`, what to do by hand or `''`, and then the checks that must pass first. A step whose prerequisite fails is skipped rather than failed, so one missing tool does not produce a page of failures. In `doctor`, a failing step with a fix says `Run: ./entrypoint setup`, and one without says what to do by hand. In `setup`, the fix runs, the check runs again, and only then does the step fail.
 
+Something worth having that nothing depends on, such as an editor plugin or Claude Code, is a `recommend` instead: a description, a check, the advice, and any checks it needs first. It prints a `warn` line when the check fails, never fails `doctor`, and has no fix, so `setup` leaves it to the person.
+
+```bash
+recommend 'Claude Code installed' claude_installed 'Install it: https://code.claude.com/docs/en/setup'
+```
+
 ## Exit codes
 
 0 for success, 1 when something outside the script failed, 2 when the script itself is wrong, such as a command that is not written yet, and 64 when the script was called wrongly. `script_exit message code` ends a script with one of them.
