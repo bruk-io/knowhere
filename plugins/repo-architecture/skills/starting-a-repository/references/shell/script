@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# A starting point for a script other than the entrypoint, written to the
+# conventions in references/shell.md. The layout follows Maciej Radzikowski's
+# minimal safe Bash template: https://betterdev.blog/minimal-safe-bash-script-template/
+# Rename it, replace the example flag, parameter and work, and delete what you
+# don't use.
+set -Eeuo pipefail
+trap cleanup SIGINT SIGTERM ERR EXIT
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
+
+usage() {
+  cat <<USAGE
+usage: $(basename "${BASH_SOURCE[0]}") [-h] [-v] [--no-color] [-f] -p value arg...
+
+Says what the script does in one line.
+
+  -h, --help      print this help and exit
+  -v, --verbose   print each command as it runs
+      --no-color  print without colour
+  -f, --flag      an example flag
+  -p, --param     an example parameter that takes a value
+USAGE
+}
+
+# Runs on every exit, so it must cope with work that only got halfway.
+cleanup() {
+  trap - SIGINT SIGTERM ERR EXIT
+  [[ -n "${tmp_dir:-}" ]] && rm -rf "$tmp_dir"
+  return 0
+}
+
+# Colour only for a person at a terminal: stderr is a terminal, NO_COLOR is unset
+# and TERM is not dumb.
+setup_colors() {
+  if [[ -t 2 && -z "${NO_COLOR:-}" && "${TERM:-}" != "dumb" ]]; then
+    red=$'\033[0;31m' green=$'\033[0;32m' reset=$'\033[0m'
+  else
+    red='' green='' reset=''
+  fi
+}
+
+# Messages go to stderr, so stdout holds only the script's results.
+msg() {
+  printf '%s\n' "$*" >&2
+}
+
+# Colours may not be set up yet when parse_params dies, hence the defaults.
+die() {
+  local message="$1" code="${2:-1}"
+  msg "${red:-}${message}${reset:-}"
+  exit "$code"
+}
+
+parse_params() {
+  flag=0
+  param=''
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -h|--help)    usage; exit 0 ;;
+      -v|--verbose) set -x ;;
+      --no-color)   NO_COLOR=1 ;;
+      -f|--flag)    flag=1 ;;
+      -p|--param)
+        [[ $# -ge 2 ]] || die "$1 needs a value" 64
+        param="$2"
+        shift ;;
+      --)           shift; break ;;
+      -?*)          die "unknown option: $1" 64 ;;
+      *)            break ;;
+    esac
+    shift
+  done
+  # Bash 3.2 calls an empty array unbound under set -u, so check the count before
+  # keeping the arguments.
+  [[ -n "$param" ]] || die "missing required parameter: --param" 64
+  [[ $# -gt 0 ]] || die "missing script arguments" 64
+  args=("$@")
+}
+
+main() {
+  parse_params "$@"
+  setup_colors
+
+  for tool in mktemp; do
+    command -v "$tool" >/dev/null 2>&1 || die "$tool is not installed"
+  done
+  tmp_dir="$(mktemp -d)"
+
+  # The script's work goes here. Results go to stdout.
+  msg "${green}flag=${flag} param=${param}${reset}"
+  printf '%s\n' "${args[@]}"
+}
+
+main "$@"

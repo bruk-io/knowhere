@@ -2,6 +2,8 @@
 
 How the entrypoint and any other script in a repository is written when it is shell. Most of it follows Maciej Radzikowski's [Minimal safe Bash script template](https://betterdev.blog/minimal-safe-bash-script-template/). `tests/test_plugin.py` fails a template that breaks the rules a program can see.
 
+`shell/script` beside this file is a starting point for any script other than the entrypoint, laid out the way the author's [gist](https://gist.github.com/m-radzikowski/53e0b39e9a59a1518990e76c2bff8038) is: `usage`, `cleanup`, `setup_colors`, `msg`, `die`, `parse_params`, then `main`. It was written for this plugin rather than copied, because the gist states no licence, and it differs where the gist would break a rule here: `msg` prints with `printf` instead of interpreting escapes, and the arguments are counted before they are kept, so an empty array never meets `set -u` on bash 3.2.
+
 ## Which shell
 
 Bash 3.2 or later. That is what a stock Mac has, and the Debian and Ubuntu images the Dockerfiles start from have a later one. Alpine and distroless images have no bash, so a repository that uses one gives its image an entrypoint the image can run.

@@ -154,7 +154,7 @@ def test_every_entrypoint_template_meets_the_contract_for_an_unknown_command() -
 # What references/shell.md rules out that a program can see. Each entry says why.
 SHELL_RULES = (
     (r"^#!/usr/bin/env bash\n", True, "starts with #!/usr/bin/env bash, so env finds bash wherever it is"),
-    (r"^set -euo pipefail$", True, "sets -euo pipefail, so a failure anywhere stops the script"),
+    (r"^set -E?euo pipefail$", True, "sets -euo pipefail, so a failure anywhere stops the script"),
     (r"(^|[;&|(]\s*)echo\b", False, "uses printf, because echo treats -n, -e and backslashes differently between shells"),
     (r"\bsed\s+(-[a-zA-Z]*\s+)*-i", False, "edits through a temporary file, because sed -i needs a backup suffix on macOS"),
     (r"(^|[;&|(]\s*)which\b", False, "finds programs with command -v, because which varies between systems"),

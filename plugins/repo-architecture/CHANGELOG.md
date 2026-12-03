@@ -6,7 +6,8 @@
   following Maciej Radzikowski's minimal safe Bash template: `set -euo pipefail`, a
   function per command, `printf` in place of `echo`, and portable tools. The entrypoint
   templates and the Go import check follow it, and a test fails a template that breaks
-  a rule a program can see.
+  a rule a program can see. `references/shell/script` is a starting point for other
+  scripts, laid out like the template's gist, and was run with good and bad arguments.
 - **`doctor` joins the entrypoint contract.** It says what a developer's machine is
   missing to build and run the repository and how to fix each problem, asks for nothing,
   and then runs `check-config`. Anything that has to ask, such as signing in, goes in a
