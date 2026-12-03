@@ -21,7 +21,8 @@ cd "$(dirname "$0")"
 - `env` finds bash wherever it is installed.
 - `-e` stops at the first failing command, `-u` at an unset variable, and `pipefail` makes a pipeline fail when any part of it does.
 - Add `-E` when the script has an `ERR` trap, so functions inherit it.
-- The entrypoint moves to the repository root so every command can use paths relative to it. A script that is called from elsewhere and must not move finds its own folder with `"$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"` instead.
+- The entrypoint moves to the repository root so every command can use paths relative to it. That is safe because it is always run from the root and its arguments are command names, not paths.
+- Any other script stays where it was called from, because moving breaks a relative path passed as an argument. It finds its own folder with `script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"`: the `cd` runs inside the command substitution's subshell, so the caller's directory is untouched, and the script builds its own paths from `$script_dir`.
 
 ## Commands, flags and help
 
