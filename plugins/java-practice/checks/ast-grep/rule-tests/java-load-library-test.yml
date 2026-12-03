@@ -1,0 +1,32 @@
+id: java-load-library
+valid:
+  - |
+    import java.util.ServiceLoader;
+    import java.util.Properties;
+
+    class Libs2 {
+        void a(Properties p, java.io.InputStream in) throws Exception {
+            p.load(in);
+        }
+
+        void b() {
+            ServiceLoader.load(Runnable.class);
+            Runtime.getRuntime().availableProcessors();
+            Runtime.getRuntime().gc();
+        }
+
+        void c(Loader loader) {
+            loader.load("data");
+            System.getProperty("java.library.path");
+        }
+    }
+invalid:
+  - |
+    class Libs {
+        static {
+            System.loadLibrary("foo");
+            System.load("/opt/lib/libfoo.so");
+            Runtime.getRuntime().loadLibrary("bar");
+            Runtime.getRuntime().load("/opt/lib/libbar.so");
+        }
+    }

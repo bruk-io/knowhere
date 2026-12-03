@@ -1,0 +1,26 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: money-as-floating-point
+language: java
+severity: hint
+message: 'Money-like value held in a `float` or `double`.'
+note: |
+  Binary floating point cannot represent most decimal fractions exactly, so sums of
+  prices drift by fractions of a cent. Use `BigDecimal` with an explicit scale and
+  rounding mode, or a `long` count of the smallest currency unit.
+  Wrongly matches non-money values whose names contain a money word, such as
+  `totalDistance`: the rule goes by name only.
+  (Effective Java, item 60)
+rule:
+  any:
+    - kind: field_declaration
+      all:
+        - has: { field: type, kind: floating_point_type }
+        - has: { field: declarator, has: { field: name, regex: '(?i)(price|amount|balance|cost|total|salary|fee|money|tax)' } }
+    - kind: local_variable_declaration
+      all:
+        - has: { field: type, kind: floating_point_type }
+        - has: { field: declarator, has: { field: name, regex: '(?i)(price|amount|balance|cost|total|salary|fee|money|tax)' } }
+    - kind: formal_parameter
+      all:
+        - has: { field: type, kind: floating_point_type }
+        - has: { field: name, regex: '(?i)(price|amount|balance|cost|total|salary|fee|money|tax)' }

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PMD 7 ruleset for Java on JDK 25. Tested with PMD 7.30.0 by tests/linters in the
+  java-practice plugin, which fails when a rule here stops behaving as recorded.
+
+  Two settings live in the build, not in this file, and both matter:
+
+  - PMD's Java language version must be 25. A ruleset cannot set it. With the Maven PMD
+    plugin set <targetJdk>25</targetJdk>. At 21, PMD fails to parse `_`, statements
+    before super(...) and compact source files, and stops reading `///` as doc comments;
+    the Maven plugin then skips those files without failing the build. Gradle passes no
+    version to PMD 7, which then parses at the newest version it knows (27 for 7.30.0).
+  - The PMD version. maven-pmd-plugin 3.28.0 bundles PMD 7.17.0 and Gradle 8.14 defaults
+    to PMD 6.55.0; override both to 7.30.0. Several rules below do not exist in older
+    versions, and PMD 6 knows no Java syntax newer than Java 20.
+
+  Rules are grouped by topic. Each one is here because a research note relies on it;
+  the comment above a rule says why when the reason is not its name. Every rule keeps
+  its default properties unless a comment says otherwise.
+
+  Left out on purpose:
+  - AvoidSynchronizedAtMethodLevel and AvoidSynchronizedStatement. Their premise, that
+    synchronized pins virtual threads, stopped being true in JDK 24 (JEP 491), and
+    AvoidSynchronizedStatement also fires on every correct volatile double-checked lock.
+  - AvoidUsingVolatile: it flags every volatile field, including correct ones.
+  - DoNotUseThreads: aimed at Java EE containers; it flags the virtual-thread executor
+    too.
+  - UseExplicitTypes and LocalVariableCouldBeFinal: style stances on `var` and `final`
+    that the plugin does not take.
+  - NoPackage: it fires on every compact source file (JEP 512), which cannot declare a
+    package.
+  - The Finalize* rules: Error Prone Finalize, Checkstyle NoFinalizer and javac's
+    removal warning already flag any finalizer.
+-->
+<ruleset name="java-practice"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+  <description>Java practice checks for JDK 25 (java-practice plugin).</description>
+
+  <!-- Objects, equals and records -->
+  <!-- Keep this even with Error Prone: Error Prone EqualsHashCode, SpotBugs and javac
+       all miss a record that overrides equals without hashCode; this rule catches it. -->
+  <rule ref="category/java/errorprone.xml/OverrideBothEqualsAndHashcode"/>
+  <rule ref="category/java/errorprone.xml/CompareObjectsWithEquals"/>
+  <rule ref="category/java/bestpractices.xml/MissingOverride"/>
+  <rule ref="category/java/errorprone.xml/ProperCloneImplementation"/>
+  <rule ref="category/java/errorprone.xml/CloneMethodMustImplementCloneable"/>
+  <!-- These two check ordinary classes only: they never fire on record components.
+       SpotBugs EI_EXPOSE_REP and EI_EXPOSE_REP2 cover records. -->
+  <rule ref="category/java/bestpractices.xml/ArrayIsStoredDirectly"/>
+  <rule ref="category/java/bestpractices.xml/MethodReturnsInternalArray"/>
+
+  <!-- Classes and inheritance -->
+  <rule ref="category/java/design.xml/ClassWithOnlyPrivateConstructorsShouldBeFinal"/>
+  <!-- Current name; UseUtilityClass is kept only as a deprecated alias. -->
+  <rule ref="category/java/design.xml/InstantiableUtilityClass"/>
+  <rule ref="category/java/errorprone.xml/ConstructorCallsOverridableMethod"/>
+  <rule ref="category/java/bestpractices.xml/ConstantsInInterface"/>
+
+  <!-- Switches, enums and sealed types -->
+  <!-- Flags a default in a switch that already covers every enum constant or sealed
+       subtype written as type patterns. It misses the same switch written with record
+       patterns; the ast-grep rule default-in-pattern-switch covers that. -->
+  <rule ref="category/java/bestpractices.xml/ExhaustiveSwitchHasDefault"/>
+  <!-- Requires a default only where the switch is not exhaustive; silent on an
+       exhaustive switch over a sealed type, so it does not push the other way. -->
+  <rule ref="category/java/bestpractices.xml/NonExhaustiveSwitch"/>
+  <rule ref="category/java/bestpractices.xml/UseEnumCollections"/>
+
+  <!-- Types in declarations -->
+  <!-- Silent on `var` locals, which have no declared type to check. -->
+  <rule ref="category/java/bestpractices.xml/LooseCoupling"/>
+  <!-- Current name; ReplaceVectorWithList is kept only as a deprecated alias. -->
+  <rule ref="category/java/bestpractices.xml/ReplaceJavaUtilVector"/>
+  <rule ref="category/java/bestpractices.xml/ReplaceHashtableWithMap"/>
+
+  <!-- Serialization -->
+  <!-- Safe with records: PMD 7.30.0 does not report a Serializable record. -->
+  <rule ref="category/java/errorprone.xml/MissingSerialVersionUID"/>
+
+  <!-- Resources -->
+  <rule ref="category/java/errorprone.xml/CloseResource"/>
+  <rule ref="category/java/bestpractices.xml/UseTryWithResources"/>
+
+  <!-- Concurrency -->
+  <!-- Silent on a volatile field, both the plain and the local-variable form. -->
+  <rule ref="category/java/multithreading.xml/DoubleCheckedLocking"/>
+  <rule ref="category/java/multithreading.xml/NonThreadSafeSingleton"/>
+  <rule ref="category/java/multithreading.xml/UseNotifyAllInsteadOfNotify"/>
+
+  <!-- Exceptions -->
+  <!-- allowCommentedBlocks: a comment saying why the exception is ignored is the
+       accepted form, as in Checkstyle EmptyCatchBlock (default) and the ast-grep rule
+       empty-catch. A catch parameter named `_` alone is not enough for any tool. -->
+  <rule ref="category/java/errorprone.xml/EmptyCatchBlock">
+    <properties>
+      <property name="allowCommentedBlocks" value="true"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/AvoidThrowingRawExceptionTypes"/>
+  <rule ref="category/java/design.xml/AvoidThrowingNullPointerException"/>
+  <rule ref="category/java/bestpractices.xml/PreserveStackTrace"/>
+  <rule ref="category/java/design.xml/AvoidRethrowingException"/>
+  <rule ref="category/java/design.xml/ExceptionAsFlowControl"/>
+  <rule ref="category/java/design.xml/DoNotExtendJavaLangError"/>
+  <rule ref="category/java/errorprone.xml/ReturnEmptyCollectionRatherThanNull"/>
+
+  <!-- Strings, boxing and numbers -->
+  <!-- Reports both `s += x` and `s = s + x` in a loop. -->
+  <rule ref="category/java/performance.xml/UseStringBufferForStringAppends"/>
+  <rule ref="category/java/performance.xml/InefficientStringBuffering"/>
+  <rule ref="category/java/performance.xml/StringInstantiation"/>
+  <rule ref="category/java/bestpractices.xml/PrimitiveWrapperInstantiation"/>
+  <rule ref="category/java/errorprone.xml/InvalidLogMessageFormat"/>
+  <rule ref="category/java/errorprone.xml/AvoidDecimalLiteralsInBigDecimalConstructor"/>
+  <rule ref="category/java/errorprone.xml/ComparisonWithNaN"/>
+
+  <!-- Reflection, JDK internals and native code -->
+  <rule ref="category/java/errorprone.xml/AvoidAccessibilityAlteration"/>
+  <rule ref="category/java/errorprone.xml/UnsupportedJdkApiUsage"/>
+  <!-- Flags System.loadLibrary only; the ast-grep rules java-load-library and
+       java-native-method cover System.load and native declarations. -->
+  <rule ref="category/java/codestyle.xml/AvoidUsingNativeCode"/>
+
+  <!-- Lambdas and loops -->
+  <!-- Stays silent where a method reference would be ambiguous between overloads. -->
+  <rule ref="category/java/codestyle.xml/LambdaCanBeMethodReference"/>
+  <rule ref="category/java/bestpractices.xml/ForLoopCanBeForeach"/>
+
+  <!-- Names -->
+  <!-- Applies to records too. -->
+  <rule ref="category/java/codestyle.xml/ClassNamingConventions"/>
+
+  <!-- Documentation -->
+  <!-- The doc-presence check to use on JDK 25: at language level 25 it accepts `///`
+       Markdown comments, which Checkstyle's Javadoc checks do not read. Fields are
+       ignored so that private state needs no comment; classes, enums and public or
+       protected methods still need one. Drop this rule from modules that publish no
+       API. -->
+  <rule ref="category/java/documentation.xml/CommentRequired">
+    <properties>
+      <property name="fieldCommentRequirement" value="Ignored"/>
+    </properties>
+  </rule>
+</ruleset>

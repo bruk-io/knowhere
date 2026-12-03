@@ -1,0 +1,30 @@
+id: stateless-abstract-class
+snapshots:
+  "abstract class Event {\n    abstract String describe();\n}\n":
+    labels:
+    - source: |-
+        abstract class Event {
+            abstract String describe();
+        }
+      style: primary
+      start: 0
+      end: 56
+    - source: abstract
+      style: secondary
+      start: 0
+      end: 8
+  "public abstract class Visitor {\n    public abstract void visit(String node);\n\n    public void done() {}\n}\n":
+    labels:
+    - source: |-
+        public abstract class Visitor {
+            public abstract void visit(String node);
+
+            public void done() {}
+        }
+      style: primary
+      start: 0
+      end: 105
+    - source: public abstract
+      style: secondary
+      start: 0
+      end: 15

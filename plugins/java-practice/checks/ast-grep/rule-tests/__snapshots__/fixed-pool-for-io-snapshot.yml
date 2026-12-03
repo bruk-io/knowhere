@@ -1,0 +1,20 @@
+id: fixed-pool-for-io
+snapshots:
+  "import java.util.concurrent.*;\n\nclass Pools {\n    ExecutorService http() {\n        return Executors.newFixedThreadPool(64);\n    }\n}\n":
+    labels:
+    - source: Executors.newFixedThreadPool(64)
+      style: primary
+      start: 90
+      end: 122
+  "import java.util.concurrent.*;\n\nclass Pools {\n    ExecutorService named(ThreadFactory f) {\n        return Executors.newFixedThreadPool(16, f);\n    }\n}\n":
+    labels:
+    - source: Executors.newFixedThreadPool(16, f)
+      style: primary
+      start: 106
+      end: 141
+  "import java.util.concurrent.*;\n\nclass Pools2 {\n    ExecutorService cpu() {\n        return Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());\n    }\n\n    ExecutorService cpuNamed(ThreadFactory f) {\n        return Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() - 1, f);\n    }\n\n    ExecutorService io() {\n        return Executors.newVirtualThreadPerTaskExecutor();\n    }\n\n    ExecutorService single() {\n        return Executors.newSingleThreadExecutor();\n    }\n\n    ScheduledExecutorService timer() {\n        return Executors.newScheduledThreadPool(1);\n    }\n\n    // sized from a CPU count held in a variable: the rule cannot see where the number came from\n    ExecutorService cores() {\n        int cores = Runtime.getRuntime().availableProcessors();\n        return Executors.newFixedThreadPool(cores);\n    }\n}\n":
+    labels:
+    - source: Executors.newFixedThreadPool(cores)
+      style: primary
+      start: 810
+      end: 845

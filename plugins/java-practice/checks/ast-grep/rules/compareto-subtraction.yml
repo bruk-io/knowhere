@@ -1,0 +1,16 @@
+# Tested: no known false positives on its test cases.
+id: compareto-subtraction
+language: java
+severity: warning
+message: '`compareTo` returns a subtraction, which overflows when the values are far apart.'
+note: |
+  `a - b` wraps around for large or opposite-signed values and then returns the wrong
+  sign. Use `Integer.compare(a, b)` or `Long.compare(a, b)`, or build the order with
+  `Comparator.comparingInt(...)`.
+  (Effective Java, item 14)
+rule:
+  pattern: return $A - $B;
+  inside:
+    kind: method_declaration
+    has: { field: name, regex: '^compareTo$' }
+    stopBy: end

@@ -1,0 +1,57 @@
+id: compareto-subtraction
+valid:
+  - |
+    class Safe implements Comparable<Safe> {
+        int n;
+
+        public int compareTo(Safe o) {
+            return Integer.compare(n, o.n);
+        }
+
+        // subtraction in other methods is fine
+        int gap(Safe o) {
+            return n - o.n;
+        }
+
+        int size() {
+            return n - 1;
+        }
+    }
+
+    class Signum implements Comparable<Signum> {
+        long n;
+
+        public int compareTo(Signum o) {
+            return Long.signum(n - o.n);
+        }
+    }
+
+    class Explicit implements Comparable<Explicit> {
+        int n;
+
+        public int compareTo(Explicit o) {
+            if (n < o.n) {
+                return -1;
+            }
+            return n == o.n ? 0 : 1;
+        }
+    }
+invalid:
+  - |
+    class Money implements Comparable<Money> {
+        int n;
+        String s;
+
+        public int compareTo(Money o) {
+            return this.n - o.n;
+        }
+    }
+  - |
+    class Word implements Comparable<Word> {
+        String s;
+
+        @Override
+        public int compareTo(Word o) {
+            return s.length() - o.s.length();
+        }
+    }

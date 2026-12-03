@@ -1,0 +1,37 @@
+id: compareto-subtraction
+snapshots:
+  "class Money implements Comparable<Money> {\n    int n;\n    String s;\n\n    public int compareTo(Money o) {\n        return this.n - o.n;\n    }\n}\n":
+    labels:
+    - source: return this.n - o.n;
+      style: primary
+      start: 113
+      end: 133
+    - source: compareTo
+      style: secondary
+      start: 84
+      end: 93
+    - source: |-
+        public int compareTo(Money o) {
+                return this.n - o.n;
+            }
+      style: secondary
+      start: 73
+      end: 139
+  "class Word implements Comparable<Word> {\n    String s;\n\n    @Override\n    public int compareTo(Word o) {\n        return s.length() - o.s.length();\n    }\n}\n":
+    labels:
+    - source: return s.length() - o.s.length();
+      style: primary
+      start: 113
+      end: 146
+    - source: compareTo
+      style: secondary
+      start: 85
+      end: 94
+    - source: |-
+        @Override
+            public int compareTo(Word o) {
+                return s.length() - o.s.length();
+            }
+      style: secondary
+      start: 60
+      end: 152

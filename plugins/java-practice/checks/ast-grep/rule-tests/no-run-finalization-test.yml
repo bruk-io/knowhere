@@ -1,0 +1,34 @@
+id: no-run-finalization
+valid:
+  - |
+    import java.lang.ref.Cleaner;
+
+    class Fin2 {
+        void a() {
+            System.gc();
+            Runtime.getRuntime().gc();
+            Runtime.getRuntime().availableProcessors();
+        }
+
+        void b(Cleaner cleaner, Object o) {
+            cleaner.register(o, () -> {});
+        }
+
+        void c(Worker w) {
+            w.finalizeWork();
+            w.runFinishing();
+        }
+    }
+invalid:
+  - |
+    class Fin {
+        void a() {
+            System.runFinalization();
+        }
+    }
+  - |
+    class Fin {
+        void b() {
+            Runtime.getRuntime().runFinalization();
+        }
+    }

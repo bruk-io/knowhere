@@ -1,0 +1,36 @@
+id: java-sun-misc-unsafe
+snapshots:
+  "class Mem {\n    Class<?> k() throws Exception {\n        return Class.forName(\"sun.misc.Unsafe\");\n    }\n}\n":
+    labels:
+    - source: Class.forName("sun.misc.Unsafe")
+      style: primary
+      start: 63
+      end: 95
+    - source: "\"sun.misc.Unsafe\""
+      style: secondary
+      start: 77
+      end: 94
+    - source: "\"sun.misc.Unsafe\""
+      style: secondary
+      start: 77
+      end: 94
+  "class Mem {\n    Class<?> k2(ClassLoader cl) throws Exception {\n        return Class.forName(\"sun.misc.Unsafe\", true, cl);\n    }\n}\n":
+    labels:
+    - source: Class.forName("sun.misc.Unsafe", true, cl)
+      style: primary
+      start: 78
+      end: 120
+    - source: "\"sun.misc.Unsafe\""
+      style: secondary
+      start: 92
+      end: 109
+    - source: "\"sun.misc.Unsafe\""
+      style: secondary
+      start: 92
+      end: 109
+  "import sun.misc.Unsafe;\n\nclass Mem {\n}\n":
+    labels:
+    - source: import sun.misc.Unsafe;
+      style: primary
+      start: 0
+      end: 23

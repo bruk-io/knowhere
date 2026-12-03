@@ -1,0 +1,49 @@
+id: threadlocal-cache
+snapshots:
+  "class Contexts {\n    // cheap context holders with a constant default\n    static final ThreadLocal<Integer> DEPTH = ThreadLocal.withInitial(() -> 0);\n    static final ThreadLocal<String> NAME = ThreadLocal.withInitial(() -> \"main\");\n    static final ThreadLocal<Boolean> FLAG = ThreadLocal.withInitial(() -> Boolean.FALSE);\n\n    // plain ThreadLocal without withInitial\n    static final ThreadLocal<Object> PLAIN = new ThreadLocal<>();\n\n    // a different type's factory\n    static final Cache<String> CACHE = Cache.withInitial(() -> new Object());\n\n    // a cheap per-thread counter: new object, but nothing expensive to rebuild\n    static final ThreadLocal<AtomicInteger> HITS = ThreadLocal.withInitial(() -> new AtomicInteger());\n}\n":
+    labels:
+    - source: ThreadLocal.withInitial(() -> new AtomicInteger())
+      style: primary
+      start: 681
+      end: 731
+    - source: new AtomicInteger()
+      style: secondary
+      start: 711
+      end: 730
+  "import java.text.SimpleDateFormat;\nimport java.security.MessageDigest;\n\nclass Caches {\n    static final ThreadLocal<MessageDigest> DIGEST = ThreadLocal.withInitial(() -> {\n        try {\n            return MessageDigest.getInstance(\"SHA-256\");\n        } catch (Exception e) {\n            throw new IllegalStateException(e);\n        }\n    });\n}\n":
+    labels:
+    - source: |-
+        ThreadLocal.withInitial(() -> {
+                try {
+                    return MessageDigest.getInstance("SHA-256");
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            })
+      style: primary
+      start: 140
+      end: 339
+    - source: MessageDigest.getInstance("SHA-256")
+      style: secondary
+      start: 205
+      end: 241
+  "import java.text.SimpleDateFormat;\nimport java.security.MessageDigest;\n\nclass Caches {\n    static final ThreadLocal<SimpleDateFormat> FORMAT =\n        ThreadLocal.withInitial(() -> new SimpleDateFormat(\"yyyy-MM-dd\"));\n}\n":
+    labels:
+    - source: ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd"))
+      style: primary
+      start: 151
+      end: 216
+    - source: new SimpleDateFormat("yyyy-MM-dd")
+      style: secondary
+      start: 181
+      end: 215
+  "import java.text.SimpleDateFormat;\nimport java.security.MessageDigest;\n\nclass Caches {\n    static final ThreadLocal<StringBuilder> BUFFER = ThreadLocal.withInitial(StringBuilder::new);\n}\n":
+    labels:
+    - source: ThreadLocal.withInitial(StringBuilder::new)
+      style: primary
+      start: 140
+      end: 183
+    - source: StringBuilder::new
+      style: secondary
+      start: 164
+      end: 182

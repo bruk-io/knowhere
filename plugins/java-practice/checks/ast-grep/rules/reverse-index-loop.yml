@@ -1,0 +1,29 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: reverse-index-loop
+language: java
+severity: hint
+message: 'Index loop that walks a list or array backwards.'
+note: |
+  Since JDK 21 a list can be walked in reverse with a for-each loop over
+  `list.reversed()`, with no index arithmetic to get wrong. Loops that call
+  `list.remove(i)` are skipped.
+  Wrongly matches a loop that needs the index itself, for example to report positions or
+  to read neighbouring elements.
+  (Effective Java, item 58)
+rule:
+  kind: for_statement
+  all:
+    - has:
+        field: init
+        any:
+          - pattern: int $I = $L.size() - 1
+          - pattern: int $I = $L.length - 1
+          - pattern: int $I = $L.length() - 1
+    - has: { field: condition, regex: '>=\s*0$' }
+    - has: { field: update, regex: '--' }
+    - not:
+        has:
+          field: body
+          has:
+            stopBy: end
+            pattern: $L.remove($I)

@@ -1,0 +1,280 @@
+id: blocking-in-static-initialiser
+snapshots:
+  "class Config {\n    static final List<String> LINES;\n\n    static {\n        try {\n            LINES = Files.readAllLines(Path.of(\"app.conf\"));\n        } catch (IOException e) {\n            throw new UncheckedIOException(e);\n        }\n    }\n}\n":
+    labels:
+    - source: Files.readAllLines(Path.of("app.conf"))
+      style: primary
+      start: 100
+      end: 139
+    - source: |-
+        static {
+                try {
+                    LINES = Files.readAllLines(Path.of("app.conf"));
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }
+      style: secondary
+      start: 57
+      end: 237
+    - source: Files
+      style: secondary
+      start: 100
+      end: 105
+    - source: readAllLines
+      style: secondary
+      start: 106
+      end: 118
+  "class Connects {\n    static final Socket SOCKET = new Socket(\"db\", 5432);\n}\n":
+    labels:
+    - source: new Socket("db", 5432)
+      style: primary
+      start: 50
+      end: 72
+    - source: static
+      style: secondary
+      start: 21
+      end: 27
+    - source: static final
+      style: secondary
+      start: 21
+      end: 33
+    - source: static final Socket SOCKET = new Socket("db", 5432);
+      style: secondary
+      start: 21
+      end: 73
+  "class Done {\n    static final String VALUE = CompletableFuture.completedFuture(\"x\").join();\n}\n":
+    labels:
+    - source: CompletableFuture.completedFuture("x").join()
+      style: primary
+      start: 45
+      end: 90
+    - source: static
+      style: secondary
+      start: 17
+      end: 23
+    - source: static final
+      style: secondary
+      start: 17
+      end: 29
+    - source: static final String VALUE = CompletableFuture.completedFuture("x").join();
+      style: secondary
+      start: 17
+      end: 91
+  "class Joined {\n    static final Thread WORKER = new Thread(() -> {});\n\n    static {\n        WORKER.start();\n        try {\n            WORKER.join();\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n}\n":
+    labels:
+    - source: WORKER.join()
+      style: primary
+      start: 134
+      end: 147
+    - source: |-
+        static {
+                WORKER.start();
+                try {
+                    WORKER.join();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+      style: secondary
+      start: 75
+      end: 255
+  "class Lines {\n    static final long COUNT = Files.lines(Path.of(\"a.txt\")).count();\n}\n":
+    labels:
+    - source: Files.lines(Path.of("a.txt"))
+      style: primary
+      start: 44
+      end: 73
+    - source: static
+      style: secondary
+      start: 18
+      end: 24
+    - source: static final
+      style: secondary
+      start: 18
+      end: 30
+    - source: static final long COUNT = Files.lines(Path.of("a.txt")).count();
+      style: secondary
+      start: 18
+      end: 82
+    - source: Files
+      style: secondary
+      start: 44
+      end: 49
+    - source: lines
+      style: secondary
+      start: 50
+      end: 55
+  "class Memory {\n    static final int FIRST = new ByteArrayInputStream(new byte[] {1}).read();\n}\n":
+    labels:
+    - source: new ByteArrayInputStream(new byte[] {1}).read()
+      style: primary
+      start: 44
+      end: 91
+    - source: static
+      style: secondary
+      start: 19
+      end: 25
+    - source: static final
+      style: secondary
+      start: 19
+      end: 31
+    - source: static final int FIRST = new ByteArrayInputStream(new byte[] {1}).read();
+      style: secondary
+      start: 19
+      end: 92
+  "class Pooled {\n    static final String VALUE = POOL.submit(() -> \"x\").get();\n}\n":
+    labels:
+    - source: POOL.submit(() -> "x").get()
+      style: primary
+      start: 47
+      end: 75
+    - source: static
+      style: secondary
+      start: 19
+      end: 25
+    - source: static final
+      style: secondary
+      start: 19
+      end: 31
+    - source: static final String VALUE = POOL.submit(() -> "x").get();
+      style: secondary
+      start: 19
+      end: 76
+    - source: submit
+      style: secondary
+      start: 52
+      end: 58
+    - source: POOL.submit(() -> "x")
+      style: secondary
+      start: 47
+      end: 69
+  "class Reads {\n    static final int FIRST;\n\n    static {\n        try {\n            FIRST = System.in.read();\n        } catch (IOException e) {\n            throw new UncheckedIOException(e);\n        }\n    }\n}\n":
+    labels:
+    - source: System.in.read()
+      style: primary
+      start: 90
+      end: 106
+    - source: |-
+        static {
+                try {
+                    FIRST = System.in.read();
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            }
+      style: secondary
+      start: 47
+      end: 204
+  "class Remote {\n    static final HttpResponse<String> SETTINGS = fetch();\n    static final String BODY = CLIENT.send(REQUEST, HttpResponse.BodyHandlers.ofString()).body();\n}\n":
+    labels:
+    - source: CLIENT.send(REQUEST, HttpResponse.BodyHandlers.ofString())
+      style: primary
+      start: 104
+      end: 162
+    - source: static
+      style: secondary
+      start: 77
+      end: 83
+    - source: static final
+      style: secondary
+      start: 77
+      end: 89
+    - source: >-
+        static final String BODY = CLIENT.send(REQUEST,
+        HttpResponse.BodyHandlers.ofString()).body();
+      style: secondary
+      start: 77
+      end: 170
+    - source: HttpResponse.BodyHandlers.ofString()
+      style: secondary
+      start: 125
+      end: 161
+    - source: HttpResponse.BodyHandlers.ofString()
+      style: secondary
+      start: 125
+      end: 161
+  "class Timed {\n    static final String VALUE = FUTURE.get(5, TimeUnit.SECONDS);\n}\n":
+    labels:
+    - source: FUTURE.get(5, TimeUnit.SECONDS)
+      style: primary
+      start: 46
+      end: 77
+    - source: static
+      style: secondary
+      start: 18
+      end: 24
+    - source: static final
+      style: secondary
+      start: 18
+      end: 30
+    - source: static final String VALUE = FUTURE.get(5, TimeUnit.SECONDS);
+      style: secondary
+      start: 18
+      end: 78
+  "class Waits {\n    static final CompletableFuture<String> READY = new CompletableFuture<>();\n    static final String VALUE;\n\n    static {\n        try {\n            VALUE = READY.get();\n        } catch (Exception e) {\n            throw new IllegalStateException(e);\n        }\n    }\n}\n":
+    labels:
+    - source: READY.get()
+      style: primary
+      start: 171
+      end: 182
+    - source: |-
+        static {
+                try {
+                    VALUE = READY.get();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+      style: secondary
+      start: 128
+      end: 279
+    - source: CompletableFuture<String>
+      style: secondary
+      start: 31
+      end: 56
+    - source: READY
+      style: secondary
+      start: 57
+      end: 62
+    - source: READY
+      style: secondary
+      start: 57
+      end: 62
+    - source: static final CompletableFuture<String> READY = new CompletableFuture<>();
+      style: secondary
+      start: 18
+      end: 91
+    - source: |
+        class Waits {
+            static final CompletableFuture<String> READY = new CompletableFuture<>();
+            static final String VALUE;
+
+            static {
+                try {
+                    VALUE = READY.get();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+      style: secondary
+      start: 0
+      end: 282
+  "class Warmup {\n    static {\n        try {\n            Thread.sleep(300);\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n}\n":
+    labels:
+    - source: Thread.sleep(300)
+      style: primary
+      start: 54
+      end: 71
+    - source: |-
+        static {
+                try {
+                    Thread.sleep(300);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+      style: secondary
+      start: 19
+      end: 179

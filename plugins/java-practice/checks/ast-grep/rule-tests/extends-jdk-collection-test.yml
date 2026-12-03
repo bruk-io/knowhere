@@ -1,0 +1,39 @@
+id: extends-jdk-collection
+valid:
+  - |
+    import java.util.*;
+
+    class Worker extends Thread {}
+
+    abstract class Skeleton<E> extends AbstractList<E> {}
+
+    class Mine<E> extends MyList<E> {}
+
+    class Listener extends ArrayListener<String> {}
+
+    class Composed {
+        private final List<String> items = new ArrayList<>();
+    }
+
+    class Impl implements List<String> {}
+invalid:
+  - |
+    import java.util.*;
+
+    class Names extends ArrayList<String> {}
+  - |
+    import java.util.*;
+
+    class Registry<K, V> extends HashMap<K, V> {}
+  - |
+    import java.util.*;
+
+    class Raw extends ArrayList {}
+  - |
+    import java.util.*;
+
+    class Sorted extends java.util.TreeSet<String> {}
+  - |
+    import java.util.*;
+
+    class Stk extends Stack<Integer> {}

@@ -1,0 +1,27 @@
+# Tested: no known false positives on its test cases.
+id: class-with-equals-maybe-record
+language: java
+severity: warning
+message: 'Class with a hand-written `equals` and only final fields; consider a record.'
+note: |
+  A record generates `equals`, `hashCode`, `toString` and the accessors from its
+  components, so they cannot drift apart as fields are added. Convert the class to a
+  record unless it must extend another class, hide its representation, or keep object
+  identity (JPA entities, for example).
+  (Effective Java, item 10)
+rule:
+  kind: class_declaration
+  all:
+    - has:
+        field: body
+        has:
+          kind: method_declaration
+          has: { field: name, regex: '^equals$' }
+    - not: { has: { kind: superclass } }
+    - not: { has: { kind: modifiers, regex: '\babstract\b' } }
+    - not:
+        has:
+          field: body
+          has:
+            kind: field_declaration
+            not: { has: { kind: modifiers, regex: '\b(final|static)\b' } }

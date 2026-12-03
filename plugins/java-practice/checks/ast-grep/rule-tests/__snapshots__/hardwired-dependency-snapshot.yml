@@ -1,0 +1,30 @@
+id: hardwired-dependency
+snapshots:
+  "class HardwiredPositive {\n    private final Dictionary dictionary = new EnglishDictionary();\n}\n":
+    labels:
+    - source: private final Dictionary dictionary = new EnglishDictionary();
+      style: primary
+      start: 30
+      end: 92
+    - source: new EnglishDictionary()
+      style: secondary
+      start: 68
+      end: 91
+    - source: dictionary = new EnglishDictionary()
+      style: secondary
+      start: 55
+      end: 91
+  "class HardwiredPositive {\n    private final PaymentGateway gateway = new StripeGateway(\"key\");\n}\n":
+    labels:
+    - source: private final PaymentGateway gateway = new StripeGateway("key");
+      style: primary
+      start: 30
+      end: 94
+    - source: new StripeGateway("key")
+      style: secondary
+      start: 69
+      end: 93
+    - source: gateway = new StripeGateway("key")
+      style: secondary
+      start: 59
+      end: 93

@@ -1,0 +1,15 @@
+# Tested: no known false positives on its test cases.
+id: wrapper-constructor
+language: java
+severity: warning
+message: 'Calls a primitive wrapper constructor.'
+note: |
+  The wrapper constructors are deprecated, always allocate a new object, and skip the
+  cache that `valueOf` uses. Use `Integer.valueOf(...)` and its siblings, a `parse`
+  method, or autoboxing.
+  (Effective Java, item 6)
+rule:
+  kind: object_creation_expression
+  has:
+    field: type
+    regex: '^(Integer|Long|Double|Float|Short|Byte|Character|Boolean)$'

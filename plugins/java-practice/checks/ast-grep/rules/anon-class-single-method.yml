@@ -1,0 +1,20 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: anon-class-single-method
+language: java
+severity: hint
+message: 'Anonymous class with a single method; a lambda may say the same thing in one line.'
+note: |
+  An anonymous class that only implements one method carries boilerplate that a lambda
+  or method reference avoids, and inside it `this` means the anonymous object, not the
+  enclosing one. Replace it with a lambda when the type is a functional interface.
+  Wrongly matches an anonymous subclass of an abstract class with one method, such as
+  `TimerTask`, which cannot become a lambda; leave those as they are.
+  (Effective Java, item 42)
+rule:
+  kind: object_creation_expression
+  has:
+    kind: class_body
+    all:
+      - has: { kind: method_declaration }
+      - not: { has: { kind: field_declaration } }
+      - not: { has: { kind: method_declaration, nthChild: 2 } }

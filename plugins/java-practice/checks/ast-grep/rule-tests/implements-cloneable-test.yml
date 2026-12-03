@@ -1,0 +1,40 @@
+id: implements-cloneable
+valid:
+  - |
+    import java.io.Serializable;
+
+    class Plain implements Comparable<Plain>, Serializable {
+        public int compareTo(Plain o) {
+            return 0;
+        }
+    }
+
+    // Cloneable only appears as a type argument or a field type
+    class Box<T extends Cloneable> {
+        T value;
+    }
+
+    class Holder implements java.util.function.Supplier<Cloneable> {
+        public Cloneable get() {
+            return null;
+        }
+    }
+
+    class CloneableFactory implements Runnable {
+        public void run() {}
+    }
+
+    interface Marker extends Cloneable {}
+invalid:
+  - |
+    class Sheep implements Cloneable {
+        int legs;
+    }
+  - |
+    class Pair implements java.lang.Cloneable, Comparable<Pair> {
+        public int compareTo(Pair o) {
+            return 0;
+        }
+    }
+  - |
+    class Multi implements java.io.Serializable, Cloneable {}

@@ -1,0 +1,73 @@
+id: reverse-index-loop
+valid:
+  - |
+    import java.util.List;
+invalid:
+  - |
+    import java.util.List;
+
+    class Rev {
+        void a(List<String> l) {
+            for (int i = l.size() - 1; i >= 0; i--) System.out.println(l.get(i));
+        }
+    }
+  - |
+    import java.util.List;
+
+    class Rev {
+        void b(int[] xs) {
+            for (int i = xs.length - 1; i >= 0; i--) {
+                System.out.println(xs[i]);
+            }
+        }
+    }
+  - |
+    import java.util.List;
+
+    class Rev {
+        void c(String s) {
+            for (int i = s.length() - 1; i >= 0; --i) {
+                System.out.println(s.charAt(i));
+            }
+        }
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    import java.util.List;
+
+    class Rev2 {
+        void a(List<String> l) {
+            for (int i = 0; i < l.size(); i++) {
+                System.out.println(l.get(i));
+            }
+        }
+
+        void b(List<String> l) {
+            for (String s : l.reversed()) {
+                System.out.println(s);
+            }
+        }
+
+        // removal while iterating: the reverse index is the correct tool
+        void c(List<String> l) {
+            for (int i = l.size() - 1; i >= 0; i--) {
+                if (l.get(i).isEmpty()) {
+                    l.remove(i);
+                }
+            }
+        }
+
+        // not a reverse loop over a collection
+        void d(int n) {
+            for (int i = n; i < 10; i++) {}
+            for (int i = 10; i >= 0; i--) {}
+        }
+
+        // the index is used for something else (rule cannot tell)
+        void e(List<String> l) {
+            for (int i = l.size() - 1; i >= 0; i--) {
+                System.out.println(i + ": " + l.get(i));
+            }
+        }
+    }

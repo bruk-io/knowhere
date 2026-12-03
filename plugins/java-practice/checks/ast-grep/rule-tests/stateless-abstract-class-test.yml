@@ -1,0 +1,51 @@
+id: stateless-abstract-class
+valid:
+  - |
+    // has state
+    abstract class Account {
+        private long balance;
+
+        abstract void audit();
+    }
+
+    // has a constructor
+    abstract class Named {
+        Named() {}
+
+        abstract String name();
+    }
+
+    // extends a class: cannot become an interface
+    abstract class Child extends Base {
+        abstract void run();
+    }
+
+    // skeletal implementation with a protected helper: must stay a class
+    abstract class AbstractTask {
+        protected void log(String msg) {
+            System.out.println(msg);
+        }
+
+        abstract void run();
+    }
+
+    // not abstract
+    class Concrete {
+        void run() {}
+    }
+
+    // interface already
+    interface Done {
+        void run();
+    }
+invalid:
+  - |
+    abstract class Event {
+        abstract String describe();
+    }
+  - |
+    public abstract class Visitor {
+        public abstract void visit(String node);
+
+        public void done() {}
+    }

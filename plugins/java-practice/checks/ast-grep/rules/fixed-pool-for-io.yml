@@ -1,0 +1,19 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: fixed-pool-for-io
+language: java
+severity: hint
+message: 'Fixed-size thread pool not sized from the processor count; check whether its tasks block.'
+note: |
+  A fixed pool caps concurrency at its size, so blocking I/O tasks queue behind each
+  other. For blocking work use `Executors.newVirtualThreadPerTaskExecutor()` and bound
+  concurrency with a `Semaphore`. Keep fixed pools for CPU-bound work, sized by
+  `availableProcessors()`.
+  Wrongly matches a CPU-bound pool sized from a variable that holds the processor count,
+  such as `newFixedThreadPool(cores)`.
+  (Effective Java, item 80)
+rule:
+  pattern: Executors.newFixedThreadPool($$$ARGS)
+  not:
+    has:
+      stopBy: end
+      pattern: $R.availableProcessors()

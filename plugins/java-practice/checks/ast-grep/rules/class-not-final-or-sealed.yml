@@ -1,0 +1,42 @@
+# Tested: no known false positives on its test cases.
+id: class-not-final-or-sealed
+language: java
+severity: warning
+message: 'Public class is open to subclassing without saying so.'
+note: |
+  A public class that is not `final`, `sealed`, `non-sealed` or `abstract` lets any code
+  extend it, and every overridable method it calls on itself becomes part of its
+  contract. Make it `final`, or `sealed` with the subclasses it allows, or document how to
+  extend it and declare that choice. Classes and methods carrying common JPA and Spring
+  annotations are skipped, because those frameworks subclass them at run time.
+  (Effective Java, item 19)
+rule:
+  kind: class_declaration
+  all:
+    - has: { kind: modifiers, regex: '\bpublic\b' }
+    - not: { has: { kind: modifiers, regex: '\b(final|sealed|non-sealed|abstract)\b' } }
+    # JPA and Spring subclass these at runtime
+    - not:
+        has:
+          kind: modifiers
+          has:
+            any:
+              - kind: marker_annotation
+              - kind: annotation
+            has:
+              field: name
+              regex: '(^|\.)(Entity|MappedSuperclass|Embeddable|Configuration|SpringBootApplication|Component|Service|Repository|Controller|RestController|DgsComponent|Transactional|Cacheable|Async|Validated)$'
+    - not:
+        has:
+          field: body
+          has:
+            kind: method_declaration
+            has:
+              kind: modifiers
+              has:
+                any:
+                  - kind: marker_annotation
+                  - kind: annotation
+                has:
+                  field: name
+                  regex: '(^|\.)(Transactional|Cacheable|CachePut|CacheEvict|Async)$'

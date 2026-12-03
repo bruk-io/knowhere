@@ -1,0 +1,52 @@
+id: collectors-tolist
+valid:
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class ToL2 {
+        List<String> a(List<String> src) {
+            return src.stream().toList();
+        }
+
+        Set<String> b(List<String> src) {
+            return src.stream().collect(Collectors.toSet());
+        }
+
+        // as a downstream collector it is not a plain toList
+        Map<Integer, List<String>> c(List<String> src) {
+            return src.stream().collect(Collectors.groupingBy(String::length, Collectors.toList()));
+        }
+
+        String d(List<String> src) {
+            return src.stream().collect(Collectors.joining(","));
+        }
+    }
+invalid:
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class ToL {
+        List<String> a(List<String> src) {
+            return src.stream().map(String::trim).collect(Collectors.toList());
+        }
+    }
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class ToL {
+        List<Integer> b(Stream<Integer> s) {
+            return s.collect(Collectors.toList());
+        }
+    }
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class ToL {
+        List<Integer> c(Stream<Integer> s) {
+            return s.collect(toList());
+        }
+    }

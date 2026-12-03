@@ -1,0 +1,79 @@
+id: anon-class-single-method
+snapshots:
+  "import java.util.Comparator;\n\nclass Anon {\n    Comparator<String> c = new Comparator<String>() {\n        @Override\n        public int compare(String a, String b) {\n            return a.length() - b.length();\n        }\n    };\n}\n":
+    labels:
+    - source: |-
+        new Comparator<String>() {
+                @Override
+                public int compare(String a, String b) {
+                    return a.length() - b.length();
+                }
+            }
+      style: primary
+      start: 70
+      end: 223
+    - source: |-
+        @Override
+                public int compare(String a, String b) {
+                    return a.length() - b.length();
+                }
+      style: secondary
+      start: 105
+      end: 217
+    - source: |-
+        {
+                @Override
+                public int compare(String a, String b) {
+                    return a.length() - b.length();
+                }
+            }
+      style: secondary
+      start: 95
+      end: 223
+  "import java.util.Comparator;\n\nclass Anon {\n    Runnable r = new Runnable() {\n        public void run() {\n            System.out.println(\"x\");\n        }\n    };\n}\n":
+    labels:
+    - source: |-
+        new Runnable() {
+                public void run() {
+                    System.out.println("x");
+                }
+            }
+      style: primary
+      start: 60
+      end: 157
+    - source: |-
+        public void run() {
+                    System.out.println("x");
+                }
+      style: secondary
+      start: 85
+      end: 151
+    - source: |-
+        {
+                public void run() {
+                    System.out.println("x");
+                }
+            }
+      style: secondary
+      start: 75
+      end: 157
+  "import java.util.Comparator;\n\nclass Anon2 {\n    // has a field\n    Runnable counted = new Runnable() {\n        int calls;\n\n        public void run() {\n            calls++;\n        }\n    };\n\n    // two methods\n    Object two = new Object() {\n        public String toString() {\n            return \"x\";\n        }\n\n        public int hashCode() {\n            return 1;\n        }\n    };\n\n    // no body\n    Object plain = new Object();\n\n    // lambda\n    Runnable lambda = () -> {};\n\n    // named class with one method\n    static class Named {\n        void run() {}\n    }\n\n    // anonymous subclass of an abstract class: cannot become a lambda\n    java.util.TimerTask task = new java.util.TimerTask() {\n        public void run() {}\n    };\n}\n":
+    labels:
+    - source: |-
+        new java.util.TimerTask() {
+                public void run() {}
+            }
+      style: primary
+      start: 670
+      end: 732
+    - source: public void run() {}
+      style: secondary
+      start: 706
+      end: 726
+    - source: |-
+        {
+                public void run() {}
+            }
+      style: secondary
+      start: 696
+      end: 732

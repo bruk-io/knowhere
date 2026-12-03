@@ -1,0 +1,26 @@
+# Tested: no known false positives on its test cases.
+id: executor-not-in-twr
+language: java
+severity: warning
+message: 'Local executor service is created but not closed by try-with-resources.'
+note: |
+  Since JDK 19 `ExecutorService` is `AutoCloseable`, and `close()` waits for submitted
+  tasks and then shuts the pool down. A local pool that is never closed leaks its
+  threads. Create it in a try-with-resources header. A pool returned to the caller is
+  skipped.
+  (Effective Java, item 9)
+rule:
+  kind: local_variable_declaration
+  all:
+    - has:
+        field: declarator
+        all:
+          - has: { field: name, pattern: $E }
+          - has:
+              field: value
+              pattern: Executors.$M($$$A)
+    - not:
+        precedes:
+          stopBy: end
+          kind: return_statement
+          has: { pattern: $E }

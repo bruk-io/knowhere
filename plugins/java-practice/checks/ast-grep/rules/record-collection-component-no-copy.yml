@@ -1,0 +1,32 @@
+# Tested: no known false positives on its test cases.
+id: record-collection-component-no-copy
+language: java
+severity: warning
+message: 'Record has a collection component that no constructor copies.'
+note: |
+  A record is only shallowly immutable: the caller keeps a reference to the list it
+  passed in and can change the record's contents afterwards. Copy it in a compact
+  constructor (`items = List.copyOf(items);`), which also rejects null elements.
+  (Effective Java, item 17)
+rule:
+  kind: record_declaration
+  all:
+    - has:
+        field: parameters
+        has:
+          kind: formal_parameter
+          has:
+            field: type
+            kind: generic_type
+            regex: '^(java\.util\.)?(List|Set|Map|Collection)<'
+    - not:
+        has:
+          field: body
+          has:
+            any:
+              - kind: compact_constructor_declaration
+              - kind: constructor_declaration
+            has:
+              stopBy: end
+              kind: method_invocation
+              regex: '\b(copyOf|unmodifiable(List|Set|Map|Collection|SortedSet|SortedMap))\('

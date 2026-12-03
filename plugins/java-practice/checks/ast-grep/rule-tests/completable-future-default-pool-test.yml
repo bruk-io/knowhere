@@ -1,0 +1,77 @@
+id: completable-future-default-pool
+valid:
+  - |
+    import java.util.concurrent.*;
+
+    class Async2 {
+        private final ExecutorService io = Executors.newVirtualThreadPerTaskExecutor();
+
+        // the two-argument form names its executor
+        CompletableFuture<String> fetch(Client client, String id) {
+            return CompletableFuture.supplyAsync(() -> client.get(id), io);
+        }
+
+        CompletableFuture<Void> send(Mailer mailer, String to, Executor executor) {
+            return CompletableFuture.runAsync(() -> mailer.send(to), executor);
+        }
+
+        // CPU-only work on the common pool, chosen explicitly
+        CompletableFuture<Long> sum(long[] values) {
+            return CompletableFuture.supplyAsync(() -> java.util.Arrays.stream(values).sum(), ForkJoinPool.commonPool());
+        }
+
+        // not an async factory
+        CompletableFuture<String> done() {
+            return CompletableFuture.completedFuture("x");
+        }
+
+        // another type's method with the same name
+        Promise<String> other(Client client) {
+            return Promises.supplyAsync(() -> client.get("y"));
+        }
+
+        // a method of this class named runAsync
+        void runAsync(Runnable r) {
+            io.submit(r);
+        }
+
+        void caller(Runnable r) {
+            runAsync(r);
+            this.runAsync(r);
+        }
+    }
+invalid:
+  - |
+    import java.util.concurrent.CompletableFuture;
+
+    class Async {
+        CompletableFuture<String> fetch(Client client, String id) {
+            return CompletableFuture.supplyAsync(() -> client.get(id));
+        }
+    }
+  - |
+    import java.util.concurrent.CompletableFuture;
+
+    class Async {
+        CompletableFuture<Void> alert(Mailer mailer, String to) {
+            return CompletableFuture.runAsync(() -> mailer.send(to));
+        }
+    }
+  - |
+    import java.util.concurrent.CompletableFuture;
+
+    class Async {
+        CompletableFuture<byte[]> load(Store store) {
+            return java.util.concurrent.CompletableFuture.supplyAsync(store::read);
+        }
+    }
+  - |
+    import java.util.concurrent.CompletableFuture;
+
+    class Async {
+        void chained(Client client) {
+            CompletableFuture.supplyAsync(client::token)
+                .thenApply(String::length)
+                .join();
+        }
+    }

@@ -1,0 +1,88 @@
+id: thread-scheduler
+snapshots:
+  "class Sched {\n    void a() {\n        Thread.yield();\n    }\n}\n":
+    labels:
+    - source: Thread.yield()
+      style: primary
+      start: 37
+      end: 51
+  "class Sched {\n    void b(Thread t) {\n        t.setPriority(Thread.MAX_PRIORITY);\n    }\n}\n":
+    labels:
+    - source: t.setPriority(Thread.MAX_PRIORITY)
+      style: primary
+      start: 45
+      end: 79
+  "class Sched {\n    void c() {\n        Thread.currentThread().setPriority(3);\n    }\n}\n":
+    labels:
+    - source: Thread.currentThread().setPriority(3)
+      style: primary
+      start: 37
+      end: 74
+  "class Sched {\n    void d(Runnable r) {\n        Thread worker = new Thread(r);\n        worker.setPriority(2);\n        worker.start();\n    }\n}\n":
+    labels:
+    - source: worker.setPriority(2);
+      style: primary
+      start: 86
+      end: 108
+    - source: worker.setPriority(2)
+      style: secondary
+      start: 86
+      end: 107
+    - source: worker
+      style: secondary
+      start: 54
+      end: 60
+    - source: worker
+      style: secondary
+      start: 54
+      end: 60
+    - source: Thread
+      style: secondary
+      start: 67
+      end: 73
+    - source: new Thread(r)
+      style: secondary
+      start: 63
+      end: 76
+    - source: new Thread(r)
+      style: secondary
+      start: 63
+      end: 76
+    - source: Thread worker = new Thread(r);
+      style: secondary
+      start: 47
+      end: 77
+  "class Sched {\n    void e(Runnable r) {\n        var worker = new Thread(r);\n        worker.setPriority(Thread.MIN_PRIORITY);\n    }\n}\n":
+    labels:
+    - source: worker.setPriority(Thread.MIN_PRIORITY);
+      style: primary
+      start: 83
+      end: 123
+    - source: worker.setPriority(Thread.MIN_PRIORITY)
+      style: secondary
+      start: 83
+      end: 122
+    - source: worker
+      style: secondary
+      start: 51
+      end: 57
+    - source: worker
+      style: secondary
+      start: 51
+      end: 57
+    - source: Thread
+      style: secondary
+      start: 64
+      end: 70
+    - source: new Thread(r)
+      style: secondary
+      start: 60
+      end: 73
+    - source: new Thread(r)
+      style: secondary
+      start: 60
+      end: 73
+    - source: var worker = new Thread(r);
+      style: secondary
+      start: 47
+      end: 74

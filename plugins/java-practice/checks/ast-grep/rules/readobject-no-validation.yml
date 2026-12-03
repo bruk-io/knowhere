@@ -1,0 +1,25 @@
+# Tested: no known false positives on its test cases.
+id: readobject-no-validation
+language: java
+severity: warning
+message: '`readObject` restores fields without checking them.'
+note: |
+  `readObject` acts as a constructor: a crafted byte stream can give any field any
+  value and skip the checks the real constructors make. After `defaultReadObject()`, copy
+  mutable fields defensively and check the invariants, throwing
+  `InvalidObjectException` on bad data, or use a serialization proxy. Checks made in a
+  helper method are invisible to this rule.
+  (Effective Java, item 88)
+rule:
+  kind: method_declaration
+  all:
+    - has: { field: name, regex: '^readObject$' }
+    - has: { field: body, has: { stopBy: end, pattern: $IN.defaultReadObject() } }
+    - not:
+        has:
+          field: body
+          has:
+            stopBy: end
+            any:
+              - kind: throw_statement
+              - pattern: Objects.requireNonNull($$$A)

@@ -1,0 +1,26 @@
+id: completable-future-default-pool
+snapshots:
+  "import java.util.concurrent.CompletableFuture;\n\nclass Async {\n    CompletableFuture<String> fetch(Client client, String id) {\n        return CompletableFuture.supplyAsync(() -> client.get(id));\n    }\n}\n":
+    labels:
+    - source: CompletableFuture.supplyAsync(() -> client.get(id))
+      style: primary
+      start: 141
+      end: 192
+  "import java.util.concurrent.CompletableFuture;\n\nclass Async {\n    CompletableFuture<Void> alert(Mailer mailer, String to) {\n        return CompletableFuture.runAsync(() -> mailer.send(to));\n    }\n}\n":
+    labels:
+    - source: CompletableFuture.runAsync(() -> mailer.send(to))
+      style: primary
+      start: 139
+      end: 188
+  "import java.util.concurrent.CompletableFuture;\n\nclass Async {\n    CompletableFuture<byte[]> load(Store store) {\n        return java.util.concurrent.CompletableFuture.supplyAsync(store::read);\n    }\n}\n":
+    labels:
+    - source: java.util.concurrent.CompletableFuture.supplyAsync(store::read)
+      style: primary
+      start: 127
+      end: 190
+  "import java.util.concurrent.CompletableFuture;\n\nclass Async {\n    void chained(Client client) {\n        CompletableFuture.supplyAsync(client::token)\n            .thenApply(String::length)\n            .join();\n    }\n}\n":
+    labels:
+    - source: CompletableFuture.supplyAsync(client::token)
+      style: primary
+      start: 104
+      end: 148

@@ -1,0 +1,17 @@
+# Tested: no known false positives on its test cases.
+id: completable-future-default-pool
+language: java
+severity: warning
+message: '`supplyAsync` or `runAsync` without an executor runs the task on the common fork-join pool.'
+note: |
+  The common pool is small, sized for CPU work and shared by the whole JVM, so blocking
+  tasks on it stall parallel streams and other async stages. Pass an executor: a
+  virtual-thread-per-task executor for blocking work. For a short CPU-only task, passing
+  `ForkJoinPool.commonPool()` explicitly records the choice and silences this rule.
+  (Effective Java, item 80)
+rule:
+  any:
+    - pattern: CompletableFuture.supplyAsync($TASK)
+    - pattern: CompletableFuture.runAsync($TASK)
+    - pattern: java.util.concurrent.CompletableFuture.supplyAsync($TASK)
+    - pattern: java.util.concurrent.CompletableFuture.runAsync($TASK)

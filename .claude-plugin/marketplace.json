@@ -26,6 +26,15 @@
       "source": "./plugins/c4-architecture"
     },
     {
+      "name": "java-practice",
+      "description": "Java practice for JDK 25: skills for types, APIs, method bodies, concurrency, serialization and resources, tested check configurations for a repository to adopt, and rules to install into a project.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "development",
+      "source": "./plugins/java-practice"
+    },
+    {
       "name": "philosophy",
       "description": "The standing constraints every session, code, Python and board rules when a matching file is touched, small composable skills for each step of the work loop following Anthropic's AI-native SDLC plays, and the scripts and reviewer agent that check and close the work.",
       "author": {

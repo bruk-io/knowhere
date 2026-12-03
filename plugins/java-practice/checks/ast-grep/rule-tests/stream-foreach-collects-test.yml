@@ -1,0 +1,63 @@
+id: stream-foreach-collects
+valid:
+  - |
+    import java.util.*;
+
+    class Collect2 {
+        void a(List<String> src) {
+            src.stream().forEach(System.out::println);
+            src.stream().forEach(x -> System.out.println(x));
+        }
+
+        // mutates each element, not an outer sink
+        void b(List<List<Integer>> rows) {
+            rows.stream().forEach(r -> r.add(0));
+        }
+
+        void c(List<String> src, Counter counter) {
+            src.stream().forEach(x -> counter.increment());
+        }
+
+        List<String> d(List<String> src) {
+            return src.stream().map(String::trim).toList();
+        }
+
+        void e(List<String> src, List<String> out) {
+            for (String s : src) {
+                out.add(s);
+            }
+        }
+    }
+invalid:
+  - |
+    import java.util.*;
+
+    class Collect {
+        void a(List<String> src, List<String> out) {
+            src.stream().forEach(x -> out.add(x));
+        }
+    }
+  - |
+    import java.util.*;
+
+    class Collect {
+        void b(List<String> src, Map<String, Integer> out) {
+            src.stream().forEach(x -> out.put(x, x.length()));
+        }
+    }
+  - |
+    import java.util.*;
+
+    class Collect {
+        void c(List<List<String>> src, List<String> out) {
+            src.stream().forEach(x -> out.addAll(x));
+        }
+    }
+  - |
+    import java.util.*;
+
+    class Collect {
+        void d(List<String> src, List<String> out) {
+            src.stream().forEach(out::add);
+        }
+    }

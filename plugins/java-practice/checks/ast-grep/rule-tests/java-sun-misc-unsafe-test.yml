@@ -1,0 +1,40 @@
+id: java-sun-misc-unsafe
+valid:
+  - |
+    import java.util.concurrent.atomic.AtomicInteger;
+    import com.acme.Unsafe;
+    import sun.misc.Signal;
+
+    class Mem2 {
+        Class<?> k() throws Exception {
+            return Class.forName("com.acme.Unsafe");
+        }
+
+        Class<?> n(String name) throws Exception {
+            return Class.forName(name);
+        }
+
+        String s = "sun.misc.Unsafe is deprecated";
+
+        Class<?> k3(ClassLoader cl) throws Exception {
+            return Class.forName("com.acme.Unsafe", true, cl);
+        }
+    }
+invalid:
+  - |
+    import sun.misc.Unsafe;
+
+    class Mem {
+    }
+  - |
+    class Mem {
+        Class<?> k() throws Exception {
+            return Class.forName("sun.misc.Unsafe");
+        }
+    }
+  - |
+    class Mem {
+        Class<?> k2(ClassLoader cl) throws Exception {
+            return Class.forName("sun.misc.Unsafe", true, cl);
+        }
+    }

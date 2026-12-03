@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Copy this plugin's rules to where Claude Code loads rules from.
+
+    install [--project [DIR] | --user] [--dry-run] [--force] [--remove]
+
+Claude Code does not load a plugin's `rules/` folder. It loads `.claude/rules/` in a
+project and in the user's own configuration, and scopes each rule by the `paths` in its
+frontmatter. This script copies the plugin's rule files into one of the two:
+
+    --project [DIR]   <DIR>/.claude/rules/<plugin>/   the default. DIR defaults to the git
+                      checkout that holds the current directory, or the directory itself.
+    --user            ~/.claude/rules/<plugin>/       for every project on this machine. The
+                      rules then load wherever a matching path is touched, whether or not
+                      that repository follows the pattern.
+
+A copy that is already there and identical is left alone. A copy that differs is kept
+unless --force is given, because someone may have edited it. --remove deletes the copies
+this script would have made, with the same care. --dry-run prints what would happen.
+
+Exit codes: 0 when everything asked for was done or already true, 1 when a differing
+copy was kept, 2 on a usage error. Written for Python 3.9, standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import NamedTuple, Optional
+
+PLUGIN_ROOT = Path(__file__).resolve().parent.parent
+FLAGS = ("--project", "--user", "--dry-run", "--force", "--remove")
+
+
+class Options(NamedTuple):
+    target: Path
+    dry_run: bool
+    force: bool
+    remove: bool
+
+
+class UsageError(Exception):
+    """The arguments do not make sense together."""
+
+
+def plugin_name(root: Path) -> str:
+    manifest = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    return str(manifest["name"])
+
+
+def checkout(start: Path) -> Path:
+    """The git checkout that holds a directory, or the directory itself when there is none."""
+    for folder in (start, *start.parents):
+        if (folder / ".git").exists():
+            return folder
+    return start
+
+
+def user_config(environ: dict[str, str]) -> Path:
+    return Path(environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+
+
+def parse(arguments: list[str], cwd: Path, environ: dict[str, str], name: str) -> Options:
+    """Turn the command line into what to do.
+
+    Raises:
+        UsageError: an unknown option, or both --project and --user.
+    """
+    project: Optional[Path] = None
+    seen = set()
+    position = 0
+    while position < len(arguments):
+        argument = arguments[position]
+        position += 1
+        if argument not in FLAGS:
+            raise UsageError("unknown argument: %s" % argument)
+        seen.add(argument)
+        if argument == "--project" and position < len(arguments) and not arguments[position].startswith("--"):
+            project = Path(arguments[position]).expanduser()
+            position += 1
+    if {"--project", "--user"} <= seen:
+        raise UsageError("--project and --user are two different places: pick one")
+    if "--user" in seen:
+        base = user_config(environ)
+    else:
+        base = (project if project is not None else checkout(cwd)).resolve() / ".claude"
+    return Options(base / "rules" / name, "--dry-run" in seen, "--force" in seen, "--remove" in seen)
+
+
+def plan(sources: dict[str, bytes], existing: dict[str, bytes], force: bool, remove: bool) -> dict[str, str]:
+    """Decide what happens to each rule file. Pure: bytes in, one word per file out."""
+    actions = {}
+    for name, content in sorted(sources.items()):
+        there = existing.get(name)
+        same = there == content
+        if remove:
+            actions[name] = "absent" if there is None else "remove" if same or force else "kept"
+        else:
+            actions[name] = (
+                "unchanged" if same else "install" if there is None else "replace" if force else "kept"
+            )
+    return actions
+
+
+WORDS = {
+    "install": "installed",
+    "replace": "replaced",
+    "unchanged": "already there",
+    "kept": "differs from the plugin's copy and was kept (--force replaces or removes it)",
+    "remove": "removed",
+    "absent": "not there",
+}
+WOULD = {"install": "would be installed", "replace": "would be replaced", "remove": "would be removed"}
+
+
+def apply(target: Path, sources: dict[str, bytes], actions: dict[str, str]) -> None:
+    for name, action in actions.items():
+        if action in ("install", "replace"):
+            target.mkdir(parents=True, exist_ok=True)
+            (target / name).write_bytes(sources[name])
+        elif action == "remove":
+            (target / name).unlink()
+    if target.is_dir() and not any(target.iterdir()):
+        target.rmdir()
+
+
+def main(arguments: list[str]) -> int:
+    if arguments and arguments[0] in ("-h", "--help"):
+        print((__doc__ or "").strip())
+        return 0
+    try:
+        options = parse(arguments, Path.cwd(), dict(os.environ), plugin_name(PLUGIN_ROOT))
+    except UsageError as error:
+        print("%s\n\n%s" % (error, (__doc__ or "").strip().split("\n\n")[1]), file=sys.stderr)
+        return 2
+    sources = {path.name: path.read_bytes() for path in sorted((PLUGIN_ROOT / "rules").glob("*.md"))}
+    existing = {
+        name: (options.target / name).read_bytes() for name in sources if (options.target / name).is_file()
+    }
+    actions = plan(sources, existing, options.force, options.remove)
+    if not options.dry_run:
+        apply(options.target, sources, actions)
+    print("%s%s" % ("dry run, nothing written: " if options.dry_run else "", options.target))
+    for name, action in actions.items():
+        print("  %s: %s" % (name, WOULD.get(action, WORDS[action]) if options.dry_run else WORDS[action]))
+    if not options.remove and not options.dry_run and "kept" not in actions.values():
+        print(
+            "Claude Code loads each rule when a file matching its `paths` is read or edited. Start a new session to be sure they are picked up."
+        )
+    return 1 if "kept" in actions.values() else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

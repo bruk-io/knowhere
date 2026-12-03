@@ -1,0 +1,28 @@
+id: boxed-accumulator
+snapshots:
+  "class BoxedAccumulatorPositive {\n    long sum(long[] values) {\n        Long total = 0L;\n        for (long v : values) {\n            total += v;\n        }\n        return total;\n    }\n}\n":
+    labels:
+    - source: Long total = 0L;
+      style: primary
+      start: 71
+      end: 87
+    - source: Long
+      style: secondary
+      start: 71
+      end: 75
+    - source: total
+      style: secondary
+      start: 76
+      end: 81
+    - source: total
+      style: secondary
+      start: 76
+      end: 81
+    - source: total += v
+      style: secondary
+      start: 132
+      end: 142
+    - source: total += v
+      style: secondary
+      start: 132
+      end: 142

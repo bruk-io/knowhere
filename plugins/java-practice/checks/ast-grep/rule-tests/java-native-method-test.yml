@@ -1,0 +1,38 @@
+id: java-native-method
+valid:
+  - |
+    import java.lang.foreign.*;
+
+    class Ffm {
+        // names and annotations that mention the word
+        int nativeCall() {
+            return 0;
+        }
+
+        @Description("native speaker")
+        void speak() {}
+
+        static final int NATIVE_ORDER = 1;
+
+        void run() {
+            Linker linker = Linker.nativeLinker();
+        }
+
+        interface Callbacks {
+            void onNative(int code);
+        }
+    }
+invalid:
+  - |
+    class Jni {
+        private static native int add(int a, int b);
+    }
+  - |
+    class Jni {
+        public native void run();
+    }
+  - |
+    class Jni {
+        @Deprecated
+        native String name();
+    }

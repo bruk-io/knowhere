@@ -1,0 +1,54 @@
+id: executor-not-in-twr
+valid:
+  - |
+    import java.util.concurrent.*;
+
+    class Exec2 {
+        // a field: the owner decides the lifetime
+        private final ExecutorService pool = Executors.newFixedThreadPool(2);
+
+        // try-with-resources
+        void run(Runnable r) {
+            try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {
+                ex.submit(r);
+            }
+        }
+
+        void run2(Runnable r) {
+            try (ExecutorService ex = Executors.newFixedThreadPool(4)) {
+                ex.submit(r);
+            }
+        }
+
+        // handed to the caller
+        ExecutorService create() {
+            ExecutorService ex = Executors.newCachedThreadPool();
+            return ex;
+        }
+
+        // not an executor
+        void other() {
+            Object o = Collections.emptyList();
+            var list = Arrays.asList(1, 2);
+        }
+    }
+invalid:
+  - |
+    import java.util.concurrent.*;
+
+    class Exec {
+        void run(Runnable r) {
+            ExecutorService ex = Executors.newFixedThreadPool(4);
+            ex.submit(r);
+            ex.shutdown();
+        }
+    }
+  - |
+    import java.util.concurrent.*;
+
+    class Exec {
+        void runVar(Runnable r) {
+            var ex = Executors.newVirtualThreadPerTaskExecutor();
+            ex.submit(r);
+        }
+    }

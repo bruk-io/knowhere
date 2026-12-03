@@ -1,0 +1,56 @@
+# Tested: no known false positives on its test cases.
+id: final-on-proxied-type
+language: java
+severity: warning
+message: '`final` on a type or method that a framework subclasses at run time: a final class fails at startup, and a final method is silently not advised.'
+note: |
+  Spring (CGLIB proxies for `@Configuration`, `@Transactional`, `@Cacheable`, `@Async`,
+  `@Validated`, stereotype beans) and Hibernate (lazy-loading proxies for entities)
+  work by generating a subclass at run time. A `final` class cannot be subclassed, so
+  the context or the persistence unit fails at startup. A `final` method is inherited
+  as is: the proxy cannot override it, so calls through the proxy skip the
+  transaction, cache or validation, and nothing reports it. Leave these classes and
+  their public and protected methods non-final; `private` and `static` methods are
+  never proxied and are not matched.
+  (Effective Java, item 19)
+utils:
+  proxied-class-annotation:
+    any:
+      - kind: marker_annotation
+      - kind: annotation
+    has:
+      field: name
+      regex: '(^|\.)(Entity|MappedSuperclass|Embeddable|Configuration|Component|Service|Repository|Controller|RestController|DgsComponent|Transactional|Cacheable|CachePut|CacheEvict|Async|Validated)$'
+  advice-annotation:
+    any:
+      - kind: marker_annotation
+      - kind: annotation
+    has:
+      field: name
+      regex: '(^|\.)(Transactional|Cacheable|CachePut|CacheEvict|Async|Validated)$'
+  final-keyword:
+    kind: modifiers
+    has: { regex: '^final$' }
+rule:
+  any:
+    - kind: class_declaration
+      all:
+        - has: { matches: final-keyword }
+        - any:
+            - has: { kind: modifiers, has: { matches: proxied-class-annotation } }
+            - has:
+                field: body
+                has:
+                  kind: method_declaration
+                  has: { kind: modifiers, has: { matches: advice-annotation } }
+    - kind: method_declaration
+      all:
+        - has: { matches: final-keyword }
+        - not: { has: { kind: modifiers, has: { regex: '^(static|private)$' } } }
+        - any:
+            - has: { kind: modifiers, has: { matches: advice-annotation } }
+            - inside:
+                kind: class_body
+                inside:
+                  kind: class_declaration
+                  has: { kind: modifiers, has: { matches: proxied-class-annotation } }

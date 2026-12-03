@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""Check that a Java build wires in this plugin's checks/ the way they were tested.
+
+    verify-adoption [PROJECT_DIR | BUILD_FILE]
+
+Reads `pom.xml`, or else `build.gradle.kts` or `build.gradle`, in PROJECT_DIR (default:
+the current directory), and the PMD and Checkstyle files the build points at. Prints one
+problem per line, each with its reason, and checks:
+
+- the javac lint option is passed;
+- Error Prone: its flags sit inside the one -Xplugin:ErrorProne argument, and Maven
+  also passes -XDcompilePolicy=simple, --should-stop=ifError=FLOW and the
+  --add-exports/--add-opens set (in .mvn/jvm.config, or as -J arguments when javac
+  forks); the Gradle plugin net.ltgt.errorprone does those itself;
+- PMD: language level 25 under Maven, and PMD and Checkstyle pinned to at least the
+  tested versions instead of the versions the build tool bundles;
+- SpotBugs runs with an exclude filter;
+- the rules the plugin leaves out on purpose have not been added back.
+
+Gradle files are read as text, not run, so a value computed in code is not seen.
+
+Exit codes: 0 when nothing is wrong, 1 when problems were found, 2 on a usage error.
+Written for Python 3.9, standard library only.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Tuple
+
+# The tool versions the plugin's tests run. skills/setting-up-java-checks/references and
+# tests/linters/pom.xml must agree with this table (tests/test_verify_adoption.py checks).
+VERSIONS: Dict[str, str] = {
+    "pmd": "7.30.0",
+    "checkstyle": "14.5.0",
+    "errorprone": "2.53.0",
+    "spotbugs": "4.10.5",
+    "maven-compiler-plugin": "3.16.0",
+    "maven-pmd-plugin": "3.28.0",
+    "maven-checkstyle-plugin": "3.6.0",
+    "spotbugs-maven-plugin": "4.10.5.0",
+    "properties-maven-plugin": "1.2.1",
+    "gradle-spotbugs-plugin": "6.4.8",
+    "gradle-errorprone-plugin": "4.3.0",
+}
+
+# What the build tools use when nobody pins a version.
+BUNDLED: Dict[str, str] = {
+    "maven-pmd-plugin 3.28.0 PMD": "7.17.0",
+    "maven-checkstyle-plugin 3.6.0 Checkstyle": "9.3",
+    "Gradle 8.14 PMD": "6.55.0",
+    "Gradle 8.14 Checkstyle": "9.3",
+}
+
+LEFT_OUT_PMD: Dict[str, str] = {
+    "AvoidSynchronizedAtMethodLevel": "its virtual-thread pinning premise ended with JDK 24 (JEP 491)",
+    "AvoidSynchronizedStatement": "its pinning premise ended with JDK 24, and it flags correct double-checked locking",
+    "AvoidUsingVolatile": "it flags every volatile field, correct ones included",
+    "DoNotUseThreads": "it is aimed at Java EE containers and flags the virtual-thread executor",
+}
+LEFT_OUT_CHECKSTYLE: Dict[str, str] = {
+    "MissingSwitchDefault": "it demands the default that Error Prone and PMD ask to remove from a complete enum switch",
+    "MissingJavadocMethod": "Checkstyle reads `///` doc comments as plain comments and reports documented code",
+    "MissingJavadocType": "Checkstyle reads `///` doc comments as plain comments and reports documented code",
+}
+
+JVM_CONFIG = Path(__file__).resolve().parent.parent / "checks" / "errorprone" / "jvm.config"
+
+
+# ---- pure checks ----
+
+
+def version_tuple(text: str) -> Tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", text))
+
+
+def too_old(found: str, wanted: str) -> bool:
+    return version_tuple(found) < version_tuple(wanted)
+
+
+def pmd_ruleset_problems(where: str, text: str) -> List[str]:
+    problems = []
+    for rule, reason in LEFT_OUT_PMD.items():
+        if re.search(r'ref="[^"]*/%s"' % rule, text):
+            problems.append("%s: PMD rule %s is added back. It is left out because %s." % (where, rule, reason))
+    if re.search(r'ref="category/java/multithreading\.xml"', text):
+        excluded = set(re.findall(r'<exclude\s+name="(\w+)"', text))
+        for rule, reason in LEFT_OUT_PMD.items():
+            if rule not in excluded:
+                problems.append(
+                    "%s: the whole multithreading category brings in %s without an <exclude>. "
+                    "It is left out because %s." % (where, rule, reason)
+                )
+    return problems
+
+
+def checkstyle_problems(where: str, text: str) -> List[str]:
+    return [
+        "%s: Checkstyle check %s is added back. It is left out because %s." % (where, check, reason)
+        for check, reason in LEFT_OUT_CHECKSTYLE.items()
+        if re.search(r'<module\s+name="%s"' % check, text)
+    ]
+
+
+def error_prone_arg_problems(where: str, args: List[str]) -> List[str]:
+    """Problems with Error Prone's javac arguments, for a build that passes them itself."""
+    problems = []
+    plugin_args = [arg for arg in args if arg.strip().startswith("-Xplugin:ErrorProne")]
+    if not plugin_args:
+        problems.append("%s: no -Xplugin:ErrorProne argument. Error Prone does not run without it." % where)
+    elif len(plugin_args) > 1:
+        problems.append(
+            "%s: %d -Xplugin:ErrorProne arguments. javac loads the plugin once; keep one argument holding every flag."
+            % (where, len(plugin_args))
+        )
+    for arg in args:
+        if re.match(r"\s*-Xep", arg):
+            problems.append(
+                "%s: Error Prone flag %s is a separate argument. Error Prone reads its flags only from inside "
+                "the -Xplugin:ErrorProne argument, so this one is ignored." % (where, arg.strip())
+            )
+    if "-XDcompilePolicy=simple" not in [arg.strip() for arg in args]:
+        problems.append("%s: -XDcompilePolicy=simple is missing. Error Prone's installation requires it." % where)
+    return problems
+
+
+def missing_jvm_options(present: str, wanted: Iterable[str], prefix: str = "") -> List[str]:
+    return [option for option in wanted if prefix + option not in present]
+
+
+def jvm_option_problem(where: str, missing: List[str], total: int) -> List[str]:
+    if not missing:
+        return []
+    return [
+        "%s: %d of the %d --add-exports/--add-opens options Error Prone needs on JDK 16+ are missing (first: %s). "
+        "Without them javac fails to load Error Prone." % (where, len(missing), total, missing[0])
+    ]
+
+
+# ---- Maven ----
+
+
+def strip_namespaces(root: ET.Element) -> ET.Element:
+    for element in root.iter():
+        if isinstance(element.tag, str) and "}" in element.tag:
+            element.tag = element.tag.split("}", 1)[1]
+    return root
+
+
+def text_of(element: Optional[ET.Element]) -> str:
+    return (element.text or "").strip() if element is not None else ""
+
+
+def interpolate(text: str, properties: Dict[str, str]) -> str:
+    for _ in range(5):
+        replaced = re.sub(r"\$\{([^}]+)\}", lambda m: properties.get(m.group(1), m.group(0)), text)
+        if replaced == text:
+            break
+        text = replaced
+    return text
+
+
+def maven_root(pom_dir: Path) -> Path:
+    for folder in [pom_dir, *pom_dir.parents]:
+        if (folder / ".mvn").is_dir():
+            return folder
+    return pom_dir
+
+
+def plugins_by_id(root: ET.Element) -> Dict[str, List[ET.Element]]:
+    found: Dict[str, List[ET.Element]] = {}
+    for plugin in root.iter("plugin"):
+        found.setdefault(text_of(plugin.find("artifactId")), []).append(plugin)
+    return found
+
+
+def dependency_versions(plugins: List[ET.Element], group: str, properties: Dict[str, str]) -> Dict[str, str]:
+    versions = {}
+    for plugin in plugins:
+        for dependency in plugin.iter("dependency"):
+            if text_of(dependency.find("groupId")) == group:
+                versions[text_of(dependency.find("artifactId"))] = interpolate(text_of(dependency.find("version")), properties)
+    return versions
+
+
+def config_values(plugins: List[ET.Element], tag: str, properties: Dict[str, str]) -> List[str]:
+    return [interpolate(text_of(element), properties) for plugin in plugins for element in plugin.iter(tag)]
+
+
+def check_maven(pom: Path, read=lambda p: p.read_text(), jvm_options: Optional[List[str]] = None) -> List[str]:
+    where = pom.name
+    jvm_options = jvm_options if jvm_options is not None else JVM_CONFIG.read_text().split()
+    pom_text = read(pom)
+    root = strip_namespaces(ET.fromstring(pom_text))
+    declared = {child.tag: text_of(child) for block in root.findall("properties") for child in block}
+    root_dir = maven_root(pom.parent)
+    properties = dict(declared)
+    properties.update({
+        "project.basedir": str(pom.parent),
+        "basedir": str(pom.parent),
+        "maven.multiModuleProjectDirectory": str(root_dir),
+    })
+    plugins = plugins_by_id(root)
+    problems: List[str] = []
+
+    # javac and Error Prone
+    compiler = plugins.get("maven-compiler-plugin", [])
+    args = [text_of(arg) for plugin in compiler for arg in plugin.iter("arg")]
+    if not any("-Xlint" in arg or "javac.lint" in arg for arg in args):
+        problems.append("%s: no javac -Xlint option in maven-compiler-plugin's compilerArgs (javac.lint)." % where)
+    for name in ("javac.lint", "errorprone.flags"):
+        if name in declared:
+            problems.append(
+                "%s: the pom defines the property %s. Maven substitutes the pom's value before "
+                "properties-maven-plugin reads the shipped file, so the file changes nothing." % (where, name)
+            )
+    if not any(text_of(a) == "error_prone_core" for a in root.iter("artifactId")):
+        problems.append("%s: Error Prone (error_prone_core) is not on the compiler's processor path." % where)
+    else:
+        problems += error_prone_arg_problems(where, args)
+        if "--should-stop=ifError=FLOW" not in [arg.strip() for arg in args]:
+            problems.append("%s: --should-stop=ifError=FLOW is missing. Error Prone's installation requires it." % where)
+        forks = "true" in config_values(compiler, "fork", properties)
+        if forks:
+            problems += jvm_option_problem(
+                where + " (-J compiler arguments, javac forks)",
+                missing_jvm_options("\n".join(args), jvm_options, "-J"),
+                len(jvm_options),
+            )
+        else:
+            jvm_config = root_dir / ".mvn" / "jvm.config"
+            present = read(jvm_config) if jvm_config.is_file() else ""
+            problems += jvm_option_problem(
+                str(jvm_config.relative_to(root_dir) if jvm_config.is_file() else ".mvn/jvm.config"),
+                missing_jvm_options(present, jvm_options),
+                len(jvm_options),
+            )
+
+    # PMD
+    pmd = plugins.get("maven-pmd-plugin", [])
+    if not pmd:
+        problems.append("%s: maven-pmd-plugin is not set up." % where)
+    else:
+        levels = config_values(pmd, "targetJdk", properties) or ([properties["targetJdk"]] if "targetJdk" in properties else [])
+        if "25" not in levels:
+            problems.append(
+                "%s: PMD targetJdk is %s, not 25. Below 25 PMD cannot parse `_`, statements before super(...) "
+                "or compact source files, and the Maven plugin skips those files without failing."
+                % (where, levels[0] if levels else "not set")
+            )
+        problems += pinned_problems(where, "PMD", dependency_versions(pmd, "net.sourceforge.pmd", properties),
+                                    ("pmd-core", "pmd-java"), VERSIONS["pmd"], BUNDLED["maven-pmd-plugin 3.28.0 PMD"])
+        for ruleset in config_values(pmd, "ruleset", properties):
+            problems += referenced_file_problems(where, pom.parent, ruleset, "PMD ruleset", pmd_ruleset_problems, read)
+
+    # Checkstyle
+    checkstyle = plugins.get("maven-checkstyle-plugin", [])
+    if not checkstyle:
+        problems.append("%s: maven-checkstyle-plugin is not set up." % where)
+    else:
+        problems += pinned_problems(where, "Checkstyle", dependency_versions(checkstyle, "com.puppycrawl.tools", properties),
+                                    ("checkstyle",), VERSIONS["checkstyle"], BUNDLED["maven-checkstyle-plugin 3.6.0 Checkstyle"])
+        for config in config_values(checkstyle, "configLocation", properties):
+            problems += referenced_file_problems(where, pom.parent, config, "Checkstyle configuration", checkstyle_problems, read)
+
+    # SpotBugs
+    spotbugs = plugins.get("spotbugs-maven-plugin", [])
+    if not spotbugs:
+        problems.append("%s: spotbugs-maven-plugin is not set up." % where)
+    elif not config_values(spotbugs, "excludeFilterFile", properties):
+        problems.append("%s: SpotBugs has no excludeFilterFile, so its false positives on `var _` and record patterns report." % where)
+
+    problems += pmd_ruleset_problems(where, pom_text) + checkstyle_problems(where, pom_text)
+    return problems
+
+
+def pinned_problems(where: str, tool: str, versions: Dict[str, str], required: Tuple[str, ...],
+                    wanted: str, bundled: str) -> List[str]:
+    problems = []
+    for artifact in required:
+        found = versions.get(artifact)
+        if not found:
+            problems.append(
+                "%s: %s is not pinned (%s). The build tool's bundled %s %s predates rules and syntax the "
+                "shipped configuration needs; pin %s or later." % (where, tool, artifact, tool, bundled, wanted)
+            )
+    for artifact, found in sorted(versions.items()):
+        if too_old(found, wanted):
+            problems.append("%s: %s %s is %s, older than the tested %s." % (where, tool, artifact, found, wanted))
+    return problems
+
+
+def is_classpath_resource(name: str) -> bool:
+    return name.startswith(("category/", "rulesets/", "/category/", "sun_checks", "google_checks", "classpath:"))
+
+
+def referenced_file_problems(where: str, base: Path, name: str, kind: str, check, read) -> List[str]:
+    if is_classpath_resource(name) or re.match(r"https?://", name):
+        return []
+    path = (base / name) if not Path(name).is_absolute() else Path(name)
+    if not path.is_file():
+        return ["%s: %s %s not found, so it was not checked." % (where, kind, name)]
+    return check(str(path), read(path))
+
+
+# ---- Gradle ----
+
+
+def block(text: str, name: str) -> str:
+    """The body of the first top-level `name { ... }` block, or ''."""
+    match = re.search(r"(?m)^\s*%s\s*\{" % re.escape(name), text)
+    if not match:
+        return ""
+    depth, start = 1, match.end()
+    for index in range(start, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[index], 0)
+        if depth == 0:
+            return text[start:index]
+    return text[start:]
+
+
+def applies(text: str, plugin_id: str) -> bool:
+    core = re.escape(plugin_id)
+    plugins = block(text, "plugins")
+    return bool(
+        re.search(r"(?m)^\s*`?%s`?\s*$" % core, plugins)
+        or re.search(r"""\bid\s*\(?\s*["']%s["']""" % core, plugins)
+        or re.search(r"""apply\s*\(?\s*plugin\s*[:=]\s*["']%s["']""" % core, text)
+    )
+
+
+def tool_version(text: str, extension: str, group: str) -> Optional[str]:
+    match = re.search(r"""toolVersion\s*=?\s*["']([^"']+)["']""", block(text, extension))
+    if match:
+        return match.group(1)
+    match = re.search(r"""["']%s:[\w-]+:([\d.]+)["']""" % re.escape(group), text)
+    return match.group(1) if match else None
+
+
+def string_literals(text: str) -> List[str]:
+    return re.findall(r"""["']([^"'\n$]+)["']""", text)
+
+
+def check_gradle(build: Path, read=lambda p: p.read_text(), jvm_options: Optional[List[str]] = None) -> List[str]:
+    where = build.name
+    jvm_options = jvm_options if jvm_options is not None else JVM_CONFIG.read_text().split()
+    text = read(build)
+    problems: List[str] = []
+
+    if "-Xlint" not in text and "javac.lint" not in text:
+        problems.append("%s: no javac -Xlint option is added to the compile tasks (javac.lint)." % where)
+
+    # Error Prone
+    if applies(text, "net.ltgt.errorprone"):
+        if "-Xplugin:ErrorProne" in text:
+            problems.append(
+                "%s: -Xplugin:ErrorProne is added by hand although net.ltgt.errorprone adds it. Pass the flags "
+                "through options.errorprone instead." % where
+            )
+        if "errorprone.flags" not in text and "options.errorprone" not in text:
+            problems.append("%s: the shipped Error Prone flags (errorprone.flags) are not passed to options.errorprone." % where)
+        if "error_prone_core" not in text:
+            problems.append("%s: no errorprone(\"com.google.errorprone:error_prone_core:...\") dependency." % where)
+    elif "-Xplugin:ErrorProne" in text:
+        args = string_literals(text)
+        problems += error_prone_arg_problems(where, args)
+        problems += jvm_option_problem(where, missing_jvm_options(text, jvm_options), len(jvm_options))
+    else:
+        problems.append("%s: Error Prone is not set up (plugin net.ltgt.errorprone)." % where)
+
+    # PMD
+    if not applies(text, "pmd"):
+        problems.append("%s: the pmd plugin is not applied." % where)
+    else:
+        found = tool_version(text, "pmd", "net.sourceforge.pmd")
+        if found is None:
+            problems.append(
+                "%s: PMD toolVersion is not set, so Gradle runs PMD %s, which knows no Java syntax newer than 20 "
+                "and lacks rules the shipped ruleset uses; set %s or later." % (where, BUNDLED["Gradle 8.14 PMD"], VERSIONS["pmd"])
+            )
+        elif too_old(found, VERSIONS["pmd"]):
+            problems.append("%s: PMD toolVersion is %s, older than the tested %s." % (where, found, VERSIONS["pmd"]))
+
+    # Checkstyle
+    if not applies(text, "checkstyle"):
+        problems.append("%s: the checkstyle plugin is not applied." % where)
+    else:
+        found = tool_version(text, "checkstyle", "com.puppycrawl.tools")
+        if found is None:
+            problems.append(
+                "%s: Checkstyle toolVersion is not set, so Gradle runs Checkstyle %s, which predates the checks "
+                "for unnamed variables; set %s or later." % (where, BUNDLED["Gradle 8.14 Checkstyle"], VERSIONS["checkstyle"])
+            )
+        elif too_old(found, VERSIONS["checkstyle"]):
+            problems.append("%s: Checkstyle toolVersion is %s, older than the tested %s." % (where, found, VERSIONS["checkstyle"]))
+
+    # SpotBugs
+    if not applies(text, "com.github.spotbugs"):
+        problems.append("%s: the com.github.spotbugs plugin is not applied." % where)
+    elif "excludeFilter" not in text:
+        problems.append("%s: SpotBugs has no excludeFilter, so its false positives on `var _` and record patterns report." % where)
+
+    # Configuration files the build names, looked for under the project and under any
+    # folder the build names (such as config/checks).
+    base = build.parent
+    literals = string_literals(text)
+    folders = [base] + [base / lit for lit in literals if (base / lit).is_dir()]
+    seen = set()
+    candidates = [lit for lit in literals if lit.endswith(".xml")] + ["config/checkstyle/checkstyle.xml"]
+    for literal in candidates:
+        for folder in folders:
+            path = folder / literal
+            if path.is_file() and path not in seen:
+                seen.add(path)
+                content = read(path)
+                problems += pmd_ruleset_problems(str(path), content) + checkstyle_problems(str(path), content)
+    problems += gradle_ruleset_problems(where, text)
+    return problems
+
+
+def gradle_ruleset_problems(where: str, text: str) -> List[str]:
+    """PMD rulesets named in `ruleSets`, which cannot carry an <exclude>."""
+    problems = []
+    for reference in re.findall(r"""["'](category/java/[\w/.]+)["']""", text):
+        rule = reference.rsplit("/", 1)[-1]
+        if rule in LEFT_OUT_PMD:
+            problems.append("%s: PMD rule %s is added back. It is left out because %s." % (where, rule, LEFT_OUT_PMD[rule]))
+        elif reference == "category/java/multithreading.xml":
+            problems.append(
+                "%s: ruleSets brings in the whole multithreading category, including %s, which the plugin "
+                "leaves out. Reference the shipped ruleset instead." % (where, ", ".join(LEFT_OUT_PMD))
+            )
+    return problems
+
+
+# ---- shell ----
+
+
+def find_build(target: Path) -> Optional[Path]:
+    if target.is_file():
+        return target
+    for name in ("pom.xml", "build.gradle.kts", "build.gradle"):
+        if (target / name).is_file():
+            return target / name
+    return None
+
+
+def main(argv: List[str]) -> int:
+    if len(argv) > 1 or (argv and argv[0] in ("-h", "--help")):
+        print(__doc__.strip().splitlines()[2], file=sys.stderr)
+        return 2
+    target = Path(argv[0] if argv else ".")
+    build = find_build(target)
+    if build is None:
+        print("verify-adoption: no pom.xml, build.gradle.kts or build.gradle in %s" % target, file=sys.stderr)
+        return 2
+    try:
+        problems = check_maven(build) if build.name == "pom.xml" else check_gradle(build)
+    except ET.ParseError as error:
+        print("verify-adoption: %s is not valid XML: %s" % (build, error), file=sys.stderr)
+        return 2
+    for problem in problems:
+        print(problem)
+    if not problems:
+        print("verify-adoption: %s wires in the checks as tested." % build)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

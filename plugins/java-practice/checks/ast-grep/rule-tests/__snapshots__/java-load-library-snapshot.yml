@@ -1,0 +1,8 @@
+id: java-load-library
+snapshots:
+  "class Libs {\n    static {\n        System.loadLibrary(\"foo\");\n        System.load(\"/opt/lib/libfoo.so\");\n        Runtime.getRuntime().loadLibrary(\"bar\");\n        Runtime.getRuntime().load(\"/opt/lib/libbar.so\");\n    }\n}\n":
+    labels:
+    - source: System.loadLibrary("foo")
+      style: primary
+      start: 34
+      end: 59

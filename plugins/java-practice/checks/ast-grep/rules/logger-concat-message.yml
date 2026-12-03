@@ -1,0 +1,28 @@
+# Tested: no known false positives on its test cases.
+id: logger-concat-message
+language: java
+severity: warning
+message: 'Log message built by string concatenation.'
+note: |
+  The concatenation runs even when the level is switched off, and each message becomes
+  a different string, so log tools cannot group them by template. Use the logger's
+  placeholders: `log.info("loaded {} rows", count)`.
+  (Effective Java, item 63)
+rule:
+  kind: method_invocation
+  all:
+    - has: { field: object, regex: '(?i)^(log|logger)$' }
+    - has: { field: name, regex: '^(trace|debug|info|warn|error)$' }
+    - has:
+        field: arguments
+        has:
+          nthChild: 1
+          kind: binary_expression
+          all:
+            - has: { stopBy: end, kind: string_literal }
+            - has:
+                stopBy: end
+                any:
+                  - kind: identifier
+                  - kind: method_invocation
+                  - kind: field_access

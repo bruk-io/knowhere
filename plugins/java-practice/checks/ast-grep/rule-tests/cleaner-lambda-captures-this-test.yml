@@ -1,0 +1,110 @@
+id: cleaner-lambda-captures-this
+valid:
+  - |
+    import java.lang.ref.Cleaner;
+
+    class Handle2 implements AutoCloseable {
+        private static final Cleaner CLEANER = Cleaner.create();
+        private final State state;
+        private final Cleaner.Cleanable cleanable;
+
+        // the cleaning action is a static nested class holding only the resource
+        private static final class State implements Runnable {
+            private final long fd;
+
+            State(long fd) {
+                this.fd = fd;
+            }
+
+            public void run() {
+                Handle2.release(fd);
+            }
+        }
+
+        Handle2(long fd) {
+            this.state = new State(fd);
+            this.cleanable = CLEANER.register(this, state);
+        }
+
+        // a lambda over a local copy, not over this
+        Handle2(long fd, boolean copy) {
+            long local = fd;
+            this.state = new State(local);
+            this.cleanable = CLEANER.register(this, () -> release(local));
+        }
+
+        // registers another object
+        static void other(Object o, long fd) {
+            CLEANER.register(o, () -> release(fd));
+        }
+
+        static void release(long fd) {}
+
+        public void close() {
+            cleanable.clean();
+        }
+    }
+invalid:
+  - |
+    import java.lang.ref.Cleaner;
+
+    class Handle implements AutoCloseable {
+        private static final Cleaner CLEANER = Cleaner.create();
+        private final long fd;
+        private final Cleaner.Cleanable cleanable;
+
+        Handle(long fd) {
+            this.fd = fd;
+            this.cleanable = CLEANER.register(this, () -> release(this.fd));
+        }
+
+        void cleanup() {}
+
+        static void release(long fd) {}
+
+        public void close() {
+            cleanable.clean();
+        }
+    }
+  - |
+    import java.lang.ref.Cleaner;
+
+    class Handle implements AutoCloseable {
+        private static final Cleaner CLEANER = Cleaner.create();
+        private final long fd;
+        private final Cleaner.Cleanable cleanable;
+
+        Handle() {
+            this.fd = 0;
+            this.cleanable = CLEANER.register(this, this::cleanup);
+        }
+
+        void cleanup() {}
+
+        static void release(long fd) {}
+
+        public void close() {
+            cleanable.clean();
+        }
+    }
+  - |
+    import java.lang.ref.Cleaner;
+
+    class Handle implements AutoCloseable {
+        private static final Cleaner CLEANER = Cleaner.create();
+        private final long fd;
+        private final Cleaner.Cleanable cleanable;
+
+        Handle(int unused) {
+            this.fd = 0;
+            this.cleanable = CLEANER.register(this, () -> cleanup());
+        }
+
+        void cleanup() {}
+
+        static void release(long fd) {}
+
+        public void close() {
+            cleanable.clean();
+        }
+    }

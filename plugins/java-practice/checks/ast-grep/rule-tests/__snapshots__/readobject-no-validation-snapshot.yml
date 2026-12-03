@@ -1,0 +1,23 @@
+id: readobject-no-validation
+snapshots:
+  "import java.io.IOException;\nimport java.io.ObjectInputStream;\nimport java.io.Serializable;\n\nclass Window implements Serializable {\n    private long opens;\n    private long closes;\n\n    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {\n        in.defaultReadObject();\n    }\n}\n":
+    labels:
+    - source: |-
+        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+                in.defaultReadObject();
+            }
+      style: primary
+      start: 185
+      end: 313
+    - source: readObject
+      style: secondary
+      start: 198
+      end: 208
+    - source: in.defaultReadObject()
+      style: secondary
+      start: 284
+      end: 306
+    - source: in.defaultReadObject()
+      style: secondary
+      start: 284
+      end: 306

@@ -1,0 +1,64 @@
+id: raw-thread-start
+valid:
+  - |
+    import java.util.concurrent.*;
+
+    class Starter2 {
+        void virtual(Runnable r) {
+            Thread.ofVirtual().start(r);
+            Thread.startVirtualThread(r);
+        }
+
+        void unstarted(Runnable r) {
+            Thread t = Thread.ofVirtual().unstarted(r);
+            t.start();
+        }
+
+        void executor(Runnable r) {
+            try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {
+                ex.submit(r);
+            }
+        }
+
+        Process process(ProcessBuilder pb) throws Exception {
+            Process p = pb.start();
+            return p;
+        }
+
+        void others(Server server, Timer timer) {
+            server.start();
+            timer.start();
+        }
+
+        void builder() {
+            Thread.ofPlatform().name("main-loop").start(() -> {});
+        }
+    }
+invalid:
+  - |
+    class Starter {
+        void direct(Runnable r) {
+            new Thread(r).start();
+        }
+    }
+  - |
+    class Starter {
+        void named(Runnable r) {
+            new Thread(r, "worker").start();
+        }
+    }
+  - |
+    class Starter {
+        void viaVariable(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            t.start();
+        }
+    }
+  - |
+    class Starter {
+        void viaVar(Runnable r) {
+            var t = new Thread(r);
+            t.start();
+        }
+    }

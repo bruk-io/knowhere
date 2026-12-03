@@ -1,0 +1,30 @@
+# Tested: no known false positives on its test cases.
+id: thread-scheduler
+language: java
+severity: warning
+message: 'Code relies on thread priorities or `Thread.yield()`.'
+note: |
+  Priorities and `yield` are hints the scheduler is free to ignore, and virtual threads
+  ignore priorities entirely, so behaviour built on them changes from machine to
+  machine. Coordinate with `java.util.concurrent` tools such as latches, semaphores and
+  executors.
+  (Effective Java, item 84)
+rule:
+  any:
+    - pattern: Thread.yield()
+    - pattern: Thread.currentThread().setPriority($P)
+    - pattern: $T.setPriority(Thread.$P)
+    - kind: expression_statement
+      has:
+        pattern: $T.setPriority($P)
+      follows:
+        stopBy: end
+        kind: local_variable_declaration
+        all:
+          - has: { field: declarator, has: { field: name, pattern: $T } }
+          - has:
+              field: declarator
+              has:
+                field: value
+                kind: object_creation_expression
+                has: { field: type, regex: '^Thread$' }

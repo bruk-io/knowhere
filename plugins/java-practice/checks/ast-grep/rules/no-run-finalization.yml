@@ -1,0 +1,14 @@
+# Tested: no known false positives on its test cases.
+id: no-run-finalization
+language: java
+severity: warning
+message: 'Calls `runFinalization()`, which is deprecated for removal.'
+note: |
+  Finalization is deprecated for removal (JEP 421), and this call promises nothing about
+  when or whether finalizers run. Release resources explicitly with try-with-resources,
+  and keep a `Cleaner` only as a safety net.
+  (Effective Java, item 8)
+rule:
+  any:
+    - pattern: System.runFinalization()
+    - pattern: Runtime.getRuntime().runFinalization()

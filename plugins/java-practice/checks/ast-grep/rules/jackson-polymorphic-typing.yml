@@ -1,0 +1,28 @@
+# Tested: no known false positives on its test cases.
+id: jackson-polymorphic-typing
+language: java
+severity: warning
+message: 'Jackson is configured to take class names from the payload.'
+note: |
+  Default typing and `@JsonTypeInfo(use = CLASS)` or `MINIMAL_CLASS` let the incoming
+  document choose which class Jackson builds, which is how gadget-chain attacks start.
+  Use `@JsonTypeInfo(use = Id.NAME)` with `@JsonSubTypes`. If default typing has to stay
+  for stored data, pass a `BasicPolymorphicTypeValidator` with a narrow allow-list and
+  suppress this rule with a comment naming it.
+  (Effective Java, item 85)
+rule:
+  any:
+    - kind: method_invocation
+      has:
+        field: name
+        regex: '^((activate|enable)DefaultTyping(AsProperty)?|setDefaultTyping)$'
+    - kind: annotation
+      all:
+        - has: { field: name, regex: '(^|\.)JsonTypeInfo$' }
+        - has:
+            field: arguments
+            has:
+              kind: element_value_pair
+              all:
+                - has: { field: key, regex: '^use$' }
+                - has: { field: value, regex: '(^|\.)(MINIMAL_)?CLASS$' }

@@ -1,0 +1,32 @@
+id: logger-concat-message
+snapshots:
+  "class LoggerConcatPositive {\n    void log(org.slf4j.Logger log, org.slf4j.Logger LOGGER, String id, Order order) {\n        log.info(\"user \" + id + \" logged in\");\n        LOGGER.warn(\"order failed: \" + order.id());\n    }\n}\n":
+    labels:
+    - source: log.info("user " + id + " logged in")
+      style: primary
+      start: 123
+      end: 160
+    - source: log
+      style: secondary
+      start: 123
+      end: 126
+    - source: info
+      style: secondary
+      start: 127
+      end: 131
+    - source: "\"user \""
+      style: secondary
+      start: 132
+      end: 139
+    - source: id
+      style: secondary
+      start: 142
+      end: 144
+    - source: "\"user \" + id + \" logged in\""
+      style: secondary
+      start: 132
+      end: 159
+    - source: "\"user \" + id + \" logged in\""
+      style: secondary
+      start: 132
+      end: 159

@@ -1,0 +1,82 @@
+id: raw-thread-start
+snapshots:
+  "class Starter {\n    void direct(Runnable r) {\n        new Thread(r).start();\n    }\n}\n":
+    labels:
+    - source: new Thread(r).start()
+      style: primary
+      start: 54
+      end: 75
+  "class Starter {\n    void named(Runnable r) {\n        new Thread(r, \"worker\").start();\n    }\n}\n":
+    labels:
+    - source: new Thread(r, "worker").start()
+      style: primary
+      start: 53
+      end: 84
+  "class Starter {\n    void viaVar(Runnable r) {\n        var t = new Thread(r);\n        t.start();\n    }\n}\n":
+    labels:
+    - source: t.start();
+      style: primary
+      start: 85
+      end: 95
+    - source: t.start()
+      style: secondary
+      start: 85
+      end: 94
+    - source: t
+      style: secondary
+      start: 58
+      end: 59
+    - source: t
+      style: secondary
+      start: 58
+      end: 59
+    - source: Thread
+      style: secondary
+      start: 66
+      end: 72
+    - source: new Thread(r)
+      style: secondary
+      start: 62
+      end: 75
+    - source: new Thread(r)
+      style: secondary
+      start: 62
+      end: 75
+    - source: var t = new Thread(r);
+      style: secondary
+      start: 54
+      end: 76
+  "class Starter {\n    void viaVariable(Runnable r) {\n        Thread t = new Thread(r);\n        t.setDaemon(true);\n        t.start();\n    }\n}\n":
+    labels:
+    - source: t.start();
+      style: primary
+      start: 120
+      end: 130
+    - source: t.start()
+      style: secondary
+      start: 120
+      end: 129
+    - source: t
+      style: secondary
+      start: 66
+      end: 67
+    - source: t
+      style: secondary
+      start: 66
+      end: 67
+    - source: Thread
+      style: secondary
+      start: 74
+      end: 80
+    - source: new Thread(r)
+      style: secondary
+      start: 70
+      end: 83
+    - source: new Thread(r)
+      style: secondary
+      start: 70
+      end: 83
+    - source: Thread t = new Thread(r);
+      style: secondary
+      start: 59
+      end: 84

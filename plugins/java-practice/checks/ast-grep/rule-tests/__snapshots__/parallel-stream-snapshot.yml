@@ -1,0 +1,38 @@
+id: parallel-stream
+snapshots:
+  "import java.util.*;\nimport java.util.stream.*;\n\nclass Par {\n    long a(List<Integer> l) {\n        return l.parallelStream().count();\n    }\n}\n":
+    labels:
+    - source: l.parallelStream()
+      style: primary
+      start: 105
+      end: 123
+  "import java.util.*;\nimport java.util.stream.*;\n\nclass Par {\n    long b(List<Integer> l) {\n        return l.stream().parallel().count();\n    }\n}\n":
+    labels:
+    - source: l.stream().parallel()
+      style: primary
+      start: 105
+      end: 126
+    - source: l.stream()
+      style: secondary
+      start: 105
+      end: 115
+  "import java.util.*;\nimport java.util.stream.*;\n\nclass Par {\n    long c() {\n        return IntStream.range(0, 10).parallel().sum();\n    }\n}\n":
+    labels:
+    - source: IntStream.range(0, 10).parallel()
+      style: primary
+      start: 90
+      end: 123
+    - source: IntStream.range(0, 10)
+      style: secondary
+      start: 90
+      end: 112
+  "import java.util.*;\nimport java.util.stream.*;\n\nclass Par {\n    long d(int[] xs) {\n        return Arrays.stream(xs).filter(x -> x > 0).parallel().count();\n    }\n}\n":
+    labels:
+    - source: Arrays.stream(xs).filter(x -> x > 0).parallel()
+      style: primary
+      start: 98
+      end: 145
+    - source: Arrays.stream(xs)
+      style: secondary
+      start: 98
+      end: 115

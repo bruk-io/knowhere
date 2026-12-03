@@ -1,0 +1,50 @@
+id: empty-catch
+snapshots:
+  "import java.io.*;\n\nclass Catches {\n    void a() {\n        try {\n            work();\n        } catch (IOException e) {\n        }\n    }\n\n    void work() throws IOException {}\n}\n":
+    labels:
+    - source: |-
+        catch (IOException e) {
+                }
+      style: primary
+      start: 94
+      end: 127
+    - source: |-
+        {
+                }
+      style: secondary
+      start: 116
+      end: 127
+  "import java.io.*;\n\nclass Catches {\n    void b() {\n        try {\n            work();\n        } catch (IOException e) {}\n    }\n\n    void work() throws IOException {}\n}\n":
+    labels:
+    - source: catch (IOException e) {}
+      style: primary
+      start: 94
+      end: 118
+    - source: "{}"
+      style: secondary
+      start: 116
+      end: 118
+  "import java.io.*;\n\nclass Catches {\n    void c() {\n        try {\n            work();\n        } catch (NumberFormatException _) {}\n    }\n\n    void work() throws IOException {}\n}\n":
+    labels:
+    - source: catch (NumberFormatException _) {}
+      style: primary
+      start: 94
+      end: 128
+    - source: "{}"
+      style: secondary
+      start: 126
+      end: 128
+  "import java.io.*;\n\nclass Catches {\n    void d() {\n        try {\n            work();\n        } catch (IOException | RuntimeException e) {\n        }\n    }\n\n    void work() throws IOException {}\n}\n":
+    labels:
+    - source: |-
+        catch (IOException | RuntimeException e) {
+                }
+      style: primary
+      start: 94
+      end: 146
+    - source: |-
+        {
+                }
+      style: secondary
+      start: 135
+      end: 146

@@ -1,0 +1,22 @@
+# ast-grep rule pack for Java on JDK 25: checks the other linters do not make.
+#
+# Copy this folder into the repository (for example to `tools/ast-grep/`) and run, from
+# that folder:
+#
+#   ast-grep scan <path-to-sources>   # report findings
+#   ast-grep test                     # prove the rules still match their test cases
+#
+# Rule ids follow the research sketches and are the ids the plugin's skills refer to.
+# Severity: `warning` for rules tested to match nothing in their valid cases; `hint` for
+# heuristics, whose note says what they wrongly match. `ast-grep scan` exits non-zero
+# only on `error`, so neither level fails a build; add `--error=<id>` per rule once its
+# findings are fixed.
+#
+# Suppress one finding with `// ast-grep-ignore: <rule-id>` on the line above it, with a
+# comment saying why.
+ruleDirs:
+  - rules
+testConfigs:
+  # Snapshots in rule-tests/__snapshots__ record where each invalid case matches.
+  # `ast-grep test -U` rewrites them; review the diff before committing it.
+  - testDir: rule-tests

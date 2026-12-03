@@ -1,0 +1,312 @@
+# Expected tool behaviour on the fixtures, with the shipped configurations in ../../checks.
+# Read by checker/CheckReports.java during `mvn verify`.
+#
+# Columns (tab-separated): tool, rule, fixture, fires (yes|no), optional message substring.
+#   tool     javac | errorprone | pmd | checkstyle | spotbugs, each running its shipped
+#            configuration | checkstyle-probe (probes/checkstyle-javadoc.xml, not shipped)
+#   fixture  path under src/main/java/fixtures/ without .java
+#   fires    whether the rule reports at least one finding anywhere in that file
+#   message  when given, at least one finding's message must contain it (case-insensitive)
+#
+# Every `no` row needs a `yes` row for the same rule (a positive control), so a misspelt or
+# unconfigured rule cannot pass. Canary rules (see CheckReports.CANARIES) are checked on
+# every fixture file without rows here. javac is checked exactly: any lint warning not
+# listed here fails.
+#
+# Rows record what the tools do. Change a row only to record a confirmed change in a tool
+# or a deliberate change to a shipped configuration, never to get a green build.
+#
+# Started from the research linter harness. Rows for rules the shipped configurations
+# leave out were dropped (PMD AvoidSynchronizedAtMethodLevel, AvoidSynchronizedStatement
+# and quickstart; Checkstyle MissingSwitchDefault and FinalLocalVariable). Rows whose
+# answer the shipped configuration changes on purpose say so where they stand.
+
+# ---- Part 1: each JDK 25 construct parses in each tool (canary fires in the construct's file) ----
+errorprone	DeadException	parse/StatementsBeforeSuper	yes
+errorprone	DeadException	parse/UnnamedCatch	yes
+errorprone	DeadException	parse/MarkdownDocComment	yes
+errorprone	DeadException	parse/RecordCompact	yes
+errorprone	DeadException	parse/SealedSwitch	yes
+errorprone	DeadException	parse/VarLocal	yes
+pmd	StringInstantiation	parse/StatementsBeforeSuper	yes
+pmd	StringInstantiation	parse/UnnamedCatch	yes
+pmd	StringInstantiation	parse/MarkdownDocComment	yes
+pmd	StringInstantiation	parse/RecordCompact	yes
+pmd	StringInstantiation	parse/SealedSwitch	yes
+pmd	StringInstantiation	parse/VarLocal	yes
+checkstyle	MethodName	parse/StatementsBeforeSuper	yes
+checkstyle	MethodName	parse/UnnamedCatch	yes
+checkstyle	MethodName	parse/MarkdownDocComment	yes
+checkstyle	MethodName	parse/RecordCompact	yes
+checkstyle	MethodName	parse/SealedSwitch	yes
+checkstyle	MethodName	parse/VarLocal	yes
+spotbugs	DM_STRING_CTOR	parse/StatementsBeforeSuper	yes
+spotbugs	DM_STRING_CTOR	parse/UnnamedCatch	yes
+spotbugs	DM_STRING_CTOR	parse/MarkdownDocComment	yes
+spotbugs	DM_STRING_CTOR	parse/RecordCompact	yes
+spotbugs	DM_STRING_CTOR	parse/SealedSwitch	yes
+spotbugs	DM_STRING_CTOR	parse/VarLocal	yes
+
+# ---- Q1 PMD ExhaustiveSwitchHasDefault: partly. Type-pattern sealed switches yes, record-pattern switches no ----
+pmd	ExhaustiveSwitchHasDefault	q01/EnumAllCasesWithDefault	yes
+pmd	ExhaustiveSwitchHasDefault	q01/SealedTypePatternsWithDefault	yes
+pmd	ExhaustiveSwitchHasDefault	q01/SealedStatementWithDefault	yes
+pmd	ExhaustiveSwitchHasDefault	q01/SealedRecordPatternsWithDefault	no
+pmd	ExhaustiveSwitchHasDefault	q01/SealedPartialWithDefault	no
+pmd	ExhaustiveSwitchHasDefault	q01/SealedNoDefault	no
+# Error Prone UnnecessaryDefaultInEnumSwitch is OFF by default in 2.53.0; errorprone.properties enables it. Enum only, not sealed.
+errorprone	UnnecessaryDefaultInEnumSwitch	q01/SealedTypePatternsWithDefault	no
+errorprone	UnnecessaryDefaultInEnumSwitch	q01/EnumAllCasesWithDefault	yes	default case can be omitted
+
+# ---- A1 PMD NonExhaustiveSwitch and SpotBugs SF_SWITCH_NO_DEFAULT skip exhaustive pattern switch statements ----
+pmd	NonExhaustiveSwitch	a01/IntSwitchNoDefault	yes
+pmd	NonExhaustiveSwitch	a01/SealedStatementNoDefault	no
+spotbugs	SF_SWITCH_NO_DEFAULT	a01/IntSwitchNoDefault	yes
+spotbugs	SF_SWITCH_NO_DEFAULT	a01/SealedStatementNoDefault	no
+
+# ---- Q2 PMD MissingSerialVersionUID on a Serializable record: no ----
+pmd	MissingSerialVersionUID	q02/SerializableClassNoUid	yes
+pmd	MissingSerialVersionUID	q02/SerializableRecord	no
+pmd	MissingSerialVersionUID	q02/SerializableClassWithUid	no
+spotbugs	SE_NO_SERIALVERSIONID	q02/SerializableClassNoUid	yes
+spotbugs	SE_NO_SERIALVERSIONID	q02/SerializableRecord	no
+javac	serial	q02/SerializableClassNoUid	yes	has no definition of serialVersionUID
+javac	serial	q02/SerializableRecord	no
+
+# ---- Q3 PMD CloseResource: quiet on try-with-resources, fires on never closed ----
+pmd	CloseResource	q03/TryWithResourcesHeader	no
+pmd	CloseResource	q03/NeverClosed	yes	FileInputStream
+pmd	CloseResource	q03/TryFinallyClose	no
+pmd	UseTryWithResources	q03/TryFinallyClose	yes
+pmd	UseTryWithResources	q03/TryWithResourcesHeader	no
+spotbugs	OS_OPEN_STREAM	q03/NeverClosed	yes
+spotbugs	OS_OPEN_STREAM	q03/TryWithResourcesHeader	no
+spotbugs	OBL_UNSATISFIED_OBLIGATION	q03/NeverClosed	yes
+spotbugs	OBL_UNSATISFIED_OBLIGATION	q03/TryWithResourcesHeader	no
+
+# ---- Q4 double-checked locking: every tool quiet with volatile, fires without ----
+pmd	DoubleCheckedLocking	q04/NonVolatileDcl	yes
+pmd	DoubleCheckedLocking	q04/VolatileDcl	no
+pmd	DoubleCheckedLocking	q04/VolatileDclLocal	no
+errorprone	DoubleCheckedLocking	q04/NonVolatileDcl	yes	non-volatile
+errorprone	DoubleCheckedLocking	q04/VolatileDcl	no
+errorprone	DoubleCheckedLocking	q04/VolatileDclLocal	no
+spotbugs	DC_DOUBLECHECK	q04/NonVolatileDcl	yes
+spotbugs	DC_DOUBLECHECK	q04/VolatileDcl	no
+spotbugs	DC_DOUBLECHECK	q04/VolatileDclLocal	no
+spotbugs	DC_PARTIALLY_CONSTRUCTED	q04/VolatileDcl	no
+spotbugs	DC_PARTIALLY_CONSTRUCTED	q04/VolatileDclLocal	no
+
+# ---- Q5 PMD LooseCoupling: no on `var`, yes on field, parameter and explicit local ----
+pmd	LooseCoupling	q05/VarArrayList	no
+pmd	LooseCoupling	q05/ArrayListField	yes	ArrayList
+pmd	LooseCoupling	q05/ArrayListParameter	yes	ArrayList
+pmd	LooseCoupling	q05/ArrayListLocal	yes	ArrayList
+pmd	LooseCoupling	q05/ListField	no
+pmd	LooseCoupling	q18/UsesVector	yes	Vector
+# Checkstyle IllegalType: the shipped list adds ArrayList (the default list leaves it out); `var` has no declared type
+checkstyle	IllegalType	q05/ArrayListField	yes	'ArrayList'
+checkstyle	IllegalType	q05/ArrayListParameter	yes	'ArrayList'
+checkstyle	IllegalType	q05/ArrayListLocal	yes	'ArrayList'
+checkstyle	IllegalType	q05/VarArrayList	no
+checkstyle	IllegalType	q05/ListField	no
+checkstyle	IllegalType	a03/HashMapField	yes	HashMap
+checkstyle	IllegalType	q18/UsesVector	yes	Vector
+# Error Prone NonApiType: parameters only
+errorprone	NonApiType	q05/ArrayListParameter	yes	java.util.List
+errorprone	NonApiType	q05/ArrayListField	no
+errorprone	NonApiType	q05/ArrayListLocal	no
+errorprone	NonApiType	q05/VarArrayList	no
+
+# ---- Q6 empty catch with `_`: not exempt in PMD, Checkstyle or Error Prone ----
+pmd	EmptyCatchBlock	q06/EmptyCatchUnnamed	yes
+pmd	EmptyCatchBlock	q06/EmptyCatchNamed	yes
+pmd	EmptyCatchBlock	q06/EmptyCatchIgnored	no
+checkstyle	EmptyCatchBlock	q06/EmptyCatchUnnamed	yes
+checkstyle	EmptyCatchBlock	q06/EmptyCatchNamed	yes
+checkstyle	EmptyCatchBlock	q06/EmptyCatchIgnored	yes
+errorprone	EmptyCatch	q06/EmptyCatchUnnamed	yes
+errorprone	EmptyCatch	q06/EmptyCatchNamed	yes
+errorprone	EmptyCatch	q06/EmptyCatchIgnored	yes
+checkstyle	UnusedCatchParameterShouldBeUnnamed	q06/EmptyCatchNamed	yes	'e'
+checkstyle	UnusedCatchParameterShouldBeUnnamed	q06/EmptyCatchIgnored	yes	'ignored'
+checkstyle	UnusedCatchParameterShouldBeUnnamed	q06/EmptyCatchUnnamed	no
+
+# ---- Q7 `///` doc comments: PMD CommentRequired accepts them; Checkstyle (probe only) does not ----
+pmd	CommentRequired	q07/Undocumented	yes
+pmd	CommentRequired	q07/MarkdownDocumented	no
+pmd	CommentRequired	q07/JavadocDocumented	no
+checkstyle-probe	MissingJavadocMethod	q07/Undocumented	yes
+checkstyle-probe	MissingJavadocMethod	q07/MarkdownDocumented	yes	'greet'
+checkstyle-probe	MissingJavadocMethod	q07/JavadocDocumented	no
+checkstyle-probe	MissingJavadocType	q07/Undocumented	yes
+checkstyle-probe	MissingJavadocType	q07/MarkdownDocumented	yes
+checkstyle-probe	MissingJavadocType	q07/JavadocDocumented	no
+
+# ---- Q8 SpotBugs EI_EXPOSE_REP / EI_EXPOSE_REP2 on records ----
+spotbugs	EI_EXPOSE_REP	q08/ClassListFieldNoCopy	yes
+spotbugs	EI_EXPOSE_REP2	q08/ClassListFieldNoCopy	yes
+spotbugs	EI_EXPOSE_REP	q08/ListComponentNoCopy	yes	items()
+spotbugs	EI_EXPOSE_REP2	q08/ListComponentNoCopy	yes
+spotbugs	EI_EXPOSE_REP	q08/ListComponentCopied	no
+spotbugs	EI_EXPOSE_REP2	q08/ListComponentCopied	no
+spotbugs	EI_EXPOSE_REP	q08/ArrayComponentNoCopy	yes	samples()
+spotbugs	EI_EXPOSE_REP2	q08/ArrayComponentNoCopy	yes
+spotbugs	EI_EXPOSE_REP	q08/ArrayComponentCopied	yes	samples()
+spotbugs	EI_EXPOSE_REP2	q08/ArrayComponentCopied	no
+spotbugs	EI_EXPOSE_REP	q08/ArrayComponentCopiedBothWays	no
+spotbugs	EI_EXPOSE_REP2	q08/ArrayComponentCopiedBothWays	no
+# Error Prone ArrayRecordComponent flags every array component, copied or not
+errorprone	ArrayRecordComponent	q08/ArrayComponentNoCopy	yes
+errorprone	ArrayRecordComponent	q08/ArrayComponentCopied	yes
+errorprone	ArrayRecordComponent	q08/ArrayComponentCopiedBothWays	yes
+errorprone	ArrayRecordComponent	q08/ListComponentNoCopy	no
+# PMD's array rules never look at record components
+pmd	ArrayIsStoredDirectly	q08/ClassArrayFieldNoCopy	yes
+pmd	ArrayIsStoredDirectly	q08/ArrayComponentNoCopy	no
+pmd	MethodReturnsInternalArray	q08/ClassArrayFieldNoCopy	yes
+pmd	MethodReturnsInternalArray	q08/ArrayComponentNoCopy	no
+pmd	MethodReturnsInternalArray	q08/ArrayComponentCopied	no
+
+# ---- Q9 `==` on boxed Integer: SpotBugs RC_REF_COMPARISON ----
+spotbugs	RC_REF_COMPARISON	q09/BoxedIntegerEquality	yes	Integer references
+spotbugs	RC_REF_COMPARISON	q09/BoxedLongEquality	yes	Long references
+spotbugs	RC_REF_COMPARISON	q09/BoxedIntegerEquals	no
+errorprone	BoxedPrimitiveEquality	q09/BoxedIntegerEquality	yes
+errorprone	BoxedPrimitiveEquality	q09/BoxedLongEquality	yes
+errorprone	BoxedPrimitiveEquality	q09/BoxedIntegerEquals	no
+errorprone	ReferenceEquality	q09/BoxedIntegerEquality	yes
+pmd	CompareObjectsWithEquals	q09/BoxedIntegerEquality	yes
+pmd	CompareObjectsWithEquals	q09/BoxedIntegerEquals	no
+
+# ---- Q10 records: Checkstyle EqualsHashCode yes, VisibilityModifier no ----
+checkstyle	EqualsHashCode	q10/ClassEqualsOnly	yes
+checkstyle	EqualsHashCode	q10/RecordEqualsOnly	yes
+checkstyle	VisibilityModifier	q10/ClassPublicField	yes	'x'
+checkstyle	VisibilityModifier	q10/RecordComponents	no
+checkstyle	VisibilityModifier	q10/RecordEqualsOnly	no
+pmd	OverrideBothEqualsAndHashcode	q10/ClassEqualsOnly	yes
+pmd	OverrideBothEqualsAndHashcode	q10/RecordEqualsOnly	yes
+errorprone	EqualsHashCode	q10/ClassEqualsOnly	yes
+errorprone	EqualsHashCode	q10/RecordEqualsOnly	no
+spotbugs	HE_EQUALS_USE_HASHCODE	q10/ClassEqualsOnly	yes
+spotbugs	HE_EQUALS_USE_HASHCODE	q10/RecordEqualsOnly	no
+
+spotbugs	HE_EQUALS_USE_HASHCODE	a03/AbstractEqualsOnly	yes
+javac	overrides	q10/ClassEqualsOnly	yes	overrides equals
+javac	overrides	q10/RecordEqualsOnly	no
+
+# ---- Q11 Error Prone UnnecessaryStringBuilder: quiet on a loop builder ----
+errorprone	UnnecessaryStringBuilder	q11/BuilderSingleExpression	yes
+errorprone	UnnecessaryStringBuilder	q11/BuilderInLoop	no
+# Added: loop concatenation, both spellings, under PMD and SpotBugs (javac emits invokedynamic concat)
+pmd	UseStringBufferForStringAppends	q11/PlusEqualsInLoop	yes
+pmd	UseStringBufferForStringAppends	q11/ReassignConcatInLoop	yes
+pmd	UseStringBufferForStringAppends	q11/BuilderInLoop	no
+spotbugs	SBSC_USE_STRINGBUFFER_CONCATENATION	q11/PlusEqualsInLoop	yes
+spotbugs	SBSC_USE_STRINGBUFFER_CONCATENATION	q11/ReassignConcatInLoop	yes
+spotbugs	SBSC_USE_STRINGBUFFER_CONCATENATION	q11/BuilderInLoop	no
+
+# ---- Q12 PMD synchronized rules: left out of the shipped ruleset (tests/test_checks.py checks they stay out) ----
+
+# ---- Q13 javac -Xlint:all (exact: any other javac warning fails the build) ----
+javac	identity	q13/SynchronizeOnInteger	yes	value-based class
+javac	removal	q13/FinalizeOverride	yes	marked for removal
+javac	deprecation	q13/WrapperConstructor	yes	Integer(int)
+javac	removal	q13/WrapperConstructor	no
+javac	rawtypes	q13/RawAndUnchecked	yes
+javac	unchecked	q13/RawAndUnchecked	yes
+javac	serial	q13/RecordReadObject	yes	not effective in a record class
+javac	this-escape	q13/ThisEscape	yes
+javac	fallthrough	q13/FallthroughAndCast	yes
+javac	cast	q13/FallthroughAndCast	yes	redundant cast
+# The same fixtures under Error Prone and SpotBugs
+errorprone	LockOnBoxedPrimitive	q13/SynchronizeOnInteger	yes
+errorprone	Finalize	q13/FinalizeOverride	yes
+errorprone	BoxedPrimitiveConstructor	q13/WrapperConstructor	yes
+spotbugs	DL_SYNCHRONIZATION_ON_BOXED_PRIMITIVE	q13/SynchronizeOnInteger	yes
+spotbugs	DM_NUMBER_CTOR	q13/WrapperConstructor	yes
+
+# ---- Q14 (added) PMD LambdaCanBeMethodReference: quiet where the reference would be ambiguous ----
+pmd	LambdaCanBeMethodReference	q14/LambdaPlain	yes	String::isBlank
+pmd	LambdaCanBeMethodReference	q14/LambdaOverloadAmbiguous	no
+
+# ---- Q15 (added) PMD ClassNamingConventions applies to records ----
+pmd	ClassNamingConventions	q15/BadClassName	yes	class name 'money_amount'
+pmd	ClassNamingConventions	q15/BadRecordName	yes	record name 'money_amount'
+pmd	ClassNamingConventions	q15/GoodRecordName	no
+
+# ---- Q16 (added) Checkstyle and `_`: no check flags it; positive controls in BadNames and NamedUnused ----
+checkstyle	CatchParameterName	q16/BadNames	yes
+checkstyle	CatchParameterName	q16/UnnamedVariables	no
+checkstyle	LambdaParameterName	q16/BadNames	yes
+checkstyle	LambdaParameterName	q16/UnnamedVariables	no
+checkstyle	LocalVariableName	q16/BadNames	yes
+checkstyle	LocalVariableName	q16/UnnamedVariables	no
+checkstyle	LocalFinalVariableName	q16/BadNames	yes
+checkstyle	LocalFinalVariableName	q16/UnnamedVariables	no
+checkstyle	PatternVariableName	q16/BadNames	yes
+checkstyle	PatternVariableName	q16/UnnamedVariables	no
+checkstyle	IllegalIdentifierName	q16/BadNames	yes	'var'
+checkstyle	IllegalIdentifierName	q16/UnnamedVariables	no
+checkstyle	UnusedLocalVariable	q16/NamedUnused	yes	'removed'
+checkstyle	UnusedLocalVariable	q16/UnnamedVariables	no
+checkstyle	UnusedCatchParameterShouldBeUnnamed	q16/NamedUnused	yes
+checkstyle	UnusedCatchParameterShouldBeUnnamed	q16/UnnamedVariables	no
+checkstyle	UnusedLambdaParameterShouldBeUnnamed	q16/NamedUnused	yes
+checkstyle	UnusedLambdaParameterShouldBeUnnamed	q16/UnnamedVariables	no
+errorprone	UnusedVariable	q16/NamedUnused	yes
+errorprone	UnusedVariable	q16/UnnamedVariables	no
+
+# ---- A2 SpotBugs dead stores to compiler-made slots for `var _` and record patterns: removed by spotbugs/exclude.xml ----
+# A dead store to a named local still reports.
+spotbugs	DLS_DEAD_LOCAL_STORE	q16/NamedUnused	yes	removed
+spotbugs	DLS_DEAD_LOCAL_STORE	q16/UnnamedVariables	no
+spotbugs	DLS_DEAD_LOCAL_STORE	a02/UnnamedLocalDiscard	no
+spotbugs	DLS_DEAD_LOCAL_STORE	q01/SealedRecordPatternsWithDefault	no
+spotbugs	DLS_DEAD_LOCAL_STORE	parse/SealedSwitch	no
+spotbugs	DLS_DEAD_LOCAL_STORE	q01/SealedTypePatternsWithDefault	no
+spotbugs	DLS_DEAD_LOCAL_STORE	q01/SealedNoDefault	no
+
+# ---- Q17 (added) JEP 512 compact source file: every tool analyses it ----
+errorprone	DeadException	q17/CompactMain	yes
+pmd	StringInstantiation	q17/CompactMain	yes
+checkstyle	MethodName	q17/CompactMain	yes
+spotbugs	DM_STRING_CTOR	q17/CompactMain	yes
+# ...and Error Prone DefaultPackage misfires on it, because a compact source file cannot declare a package
+errorprone	DefaultPackage	q17/CompactMain	yes
+
+# ---- Q18 (added) PMD 7 names for renamed rules ----
+pmd	InstantiableUtilityClass	q18/InstantiableUtility	yes
+pmd	ReplaceJavaUtilVector	q18/UsesVector	yes
+
+# ---- Positive controls for `no` rows above whose rule fires on no question fixture ----
+errorprone	UnnecessaryDefaultInEnumSwitch	a03/EnumStatementWithDefault	yes
+spotbugs	DC_PARTIALLY_CONSTRUCTED	a03/PartiallyConstructed	yes
+
+# ---- A4 the shipped configurations' own choices ----
+# Error Prone checks that errorprone.properties switches on (all off by default in 2.53.0)
+errorprone	PrivateConstructorForUtilityClass	a04/UtilityWithoutPrivateConstructor	yes	non-instantiable
+errorprone	PrivateConstructorForUtilityClass	q01/SealedTypePatternsWithDefault	no
+errorprone	BanSerializableRead	a04/ReadsSerializedObject	yes	Serializable
+errorprone	BanSerializableRead	q03/NeverClosed	no
+errorprone	ValueClassIdentity	a04/IdentityOfValueBased	yes	identityHashCode
+errorprone	ValueClassIdentity	q13/SynchronizeOnInteger	yes	synchronizing
+# ValueClassIdentity leaves `==` on boxed numbers to BoxedPrimitiveEquality
+errorprone	ValueClassIdentity	q09/BoxedIntegerEquality	no
+# The same utility class under Checkstyle and PMD
+checkstyle	HideUtilityClassConstructor	a04/UtilityWithoutPrivateConstructor	yes
+checkstyle	HideUtilityClassConstructor	q01/SealedTypePatternsWithDefault	no
+pmd	InstantiableUtilityClass	a04/UtilityWithoutPrivateConstructor	yes
+# An enum switch statement that lists every constant and has no default: nothing asks for a default
+pmd	NonExhaustiveSwitch	a04/EnumStatementAllCasesNoDefault	no
+spotbugs	SF_SWITCH_NO_DEFAULT	a04/EnumStatementAllCasesNoDefault	no
+errorprone	UnnecessaryDefaultInEnumSwitch	a04/EnumStatementAllCasesNoDefault	no
+pmd	ExhaustiveSwitchHasDefault	a04/EnumStatementAllCasesNoDefault	no
+# A commented empty catch with `_`: accepted by every tool (PMD through allowCommentedBlocks)
+pmd	EmptyCatchBlock	a04/EmptyCatchCommented	no
+checkstyle	EmptyCatchBlock	a04/EmptyCatchCommented	no
+errorprone	EmptyCatch	a04/EmptyCatchCommented	no
+checkstyle	UnusedCatchParameterShouldBeUnnamed	a04/EmptyCatchCommented	no
+# PMD CommentRequired with fieldCommentRequirement=Ignored: an undocumented private field is fine
+pmd	CommentRequired	a04/UndocumentedPrivateField	no

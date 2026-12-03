@@ -1,0 +1,117 @@
+id: class-not-final-or-sealed
+valid:
+  - |
+    public final class Money {
+        private final long cents;
+
+        public Money(long cents) {
+            this.cents = cents;
+        }
+    }
+
+    public sealed class Payment permits Card, Cash {}
+
+    public non-sealed class Card extends Payment {}
+
+    public final class Cash extends Payment {}
+
+    public abstract class Template {
+        abstract void run();
+    }
+
+    // not public: out of scope for this rule
+    class Internal {}
+
+    // JPA: Hibernate subclasses entities for lazy proxies
+    @Entity
+    public class Customer {
+        Long id;
+    }
+
+    @jakarta.persistence.Entity
+    public class Invoice {
+        Long id;
+    }
+
+    @MappedSuperclass
+    public class Audited {
+        java.time.Instant createdAt;
+    }
+
+    @Embeddable
+    public class Address {
+        String street;
+    }
+
+    // Spring: CGLIB subclasses these
+    @Configuration
+    public class AppConfig {}
+
+    @SpringBootApplication
+    public class App {}
+
+    @Service
+    public class TransferService {}
+
+    @Component
+    public class Clock {}
+
+    @Repository
+    public class OrderRepository {}
+
+    @Controller
+    public class HomeController {}
+
+    @RestController
+    public class OrderApi {}
+
+    @DgsComponent
+    public class OrderFetcher {}
+
+    @Transactional
+    public class Ledger {}
+
+    @Validated
+    public class Limits {}
+
+    // unannotated class whose methods carry proxying annotations
+    public class ReportJob {
+        @Async
+        public void run() {}
+    }
+
+    public class PriceCache {
+        @org.springframework.cache.annotation.Cacheable("prices")
+        public long price(String sku) { return 0; }
+    }
+
+    public class Booking {
+        @Transactional(readOnly = true)
+        public void load() {}
+    }
+invalid:
+  - |
+    public class Money {
+        protected long cents;
+
+        public Money(long cents) {
+            this.cents = cents;
+        }
+    }
+  - |
+    public class Utility {
+        private Utility() {}
+    }
+  - |
+    // an annotation that does not mean a framework subclasses it
+    @Deprecated(since = "3.1")
+    public class LegacyRates {
+        public double rate() { return 0.05; }
+    }
+  - |
+    // a component-like class with no proxying annotation on the class or its methods
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public class ShipmentView {
+        @JsonProperty("id")
+        public String id() { return ""; }
+    }

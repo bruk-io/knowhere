@@ -1,0 +1,64 @@
+id: implements-serializable
+snapshots:
+  "import java.io.Serializable;\n\nclass Mixed implements Comparable<Mixed>, Serializable {\n    public int compareTo(Mixed o) {\n        return 0;\n    }\n}\n":
+    labels:
+    - source: |-
+        class Mixed implements Comparable<Mixed>, Serializable {
+            public int compareTo(Mixed o) {
+                return 0;
+            }
+        }
+      style: primary
+      start: 30
+      end: 148
+    - source: Serializable
+      style: secondary
+      start: 72
+      end: 84
+    - source: Comparable<Mixed>, Serializable
+      style: secondary
+      start: 53
+      end: 84
+    - source: Comparable<Mixed>, Serializable
+      style: secondary
+      start: 53
+      end: 84
+  "import java.io.Serializable;\n\nclass Qualified implements java.io.Serializable {}\n":
+    labels:
+    - source: class Qualified implements java.io.Serializable {}
+      style: primary
+      start: 30
+      end: 80
+    - source: java.io.Serializable
+      style: secondary
+      start: 57
+      end: 77
+    - source: java.io.Serializable
+      style: secondary
+      start: 57
+      end: 77
+    - source: java.io.Serializable
+      style: secondary
+      start: 57
+      end: 77
+  "import java.io.Serializable;\n\nclass Settings implements Serializable {\n    int x;\n}\n":
+    labels:
+    - source: |-
+        class Settings implements Serializable {
+            int x;
+        }
+      style: primary
+      start: 30
+      end: 83
+    - source: Serializable
+      style: secondary
+      start: 56
+      end: 68
+    - source: Serializable
+      style: secondary
+      start: 56
+      end: 68
+    - source: Serializable
+      style: secondary
+      start: 56
+      end: 68

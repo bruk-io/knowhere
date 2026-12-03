@@ -1,0 +1,74 @@
+id: bit-field-constant
+valid:
+  - |
+    class Sizes {
+        // a single shifted constant is a size, not a flag set
+        private static final int BUFFER_SIZE = 1 << 16;
+    }
+
+    class Maths {
+        static final int ONE = 1;
+        static final int TWO = 2;
+
+        int shift(int x) {
+            return x << 3;
+        }
+
+        int local() {
+            int mask = 1 << 4;
+            return mask;
+        }
+    }
+
+    class Names {
+        static final String A = "1 << 2";
+        static final int B = 3 << 2;
+    }
+
+    enum Flag { BOLD, ITALIC }
+invalid:
+  - |
+    class Style {
+        public static final int BOLD = 1 << 0;
+        public static final int ITALIC = 1 << 1;
+        public static final int UNDERLINE = 1 << 2;
+    }
+  - |
+    class Perms {
+        static final long READ = 1L << 0;
+        static final long WRITE = 1L << 1;
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    class Sizes {
+        // a single shifted constant is a size, not a flag set
+        private static final int BUFFER_SIZE = 1 << 16;
+    }
+
+    class Maths {
+        static final int ONE = 1;
+        static final int TWO = 2;
+
+        int shift(int x) {
+            return x << 3;
+        }
+
+        int local() {
+            int mask = 1 << 4;
+            return mask;
+        }
+    }
+
+    class Names {
+        static final String A = "1 << 2";
+        static final int B = 3 << 2;
+    }
+
+    enum Flag { BOLD, ITALIC }
+
+    // a pair of sizes: the rule cannot tell these from flags
+    class Units {
+        static final int KB = 1 << 10;
+        static final int MB = 1 << 20;
+    }

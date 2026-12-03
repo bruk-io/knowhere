@@ -1,0 +1,94 @@
+id: instanceof-chain
+valid:
+  - |
+    class NoChain {
+        // different variables: not a switch candidate
+        String two(Object a, Object b) {
+            if (a instanceof Integer) {
+                return "int";
+            } else if (b instanceof String) {
+                return "string";
+            }
+            return "other";
+        }
+
+        // the else branch is not an instanceof test
+        String guard(Object o, boolean flag) {
+            if (o instanceof Integer i) {
+                return "int" + i;
+            } else if (flag) {
+                return "flag";
+            }
+            return "other";
+        }
+
+        // a single test
+        boolean one(Object o) {
+            if (o instanceof String) {
+                return true;
+            }
+            return false;
+        }
+
+        // separate ifs, no else
+        void separate(Object o) {
+            if (o instanceof Integer) {
+                System.out.println("i");
+            }
+            if (o instanceof String) {
+                System.out.println("s");
+            }
+        }
+
+        int braceless(Object a, Object b) {
+            if (a instanceof Integer) return 1;
+            else if (b instanceof String) return 2;
+            return 0;
+        }
+    }
+invalid:
+  - |
+    class Chain {
+        String name(Object o) {
+            if (o instanceof Integer) {
+                return "int";
+            } else if (o instanceof String) {
+                return "string";
+            }
+            return "other";
+        }
+    }
+  - |
+    class Chain {
+        String bound(Object o) {
+            if (o instanceof Integer i) {
+                return "int" + i;
+            } else if (o instanceof String s) {
+                return "string" + s;
+            } else {
+                return "other";
+            }
+        }
+    }
+  - |
+    class Chain {
+        String longer(Object o) {
+            if (o instanceof Integer) {
+                return "a";
+            } else if (o instanceof Long) {
+                return "b";
+            } else if (o instanceof Double) {
+                return "c";
+            } else {
+                return "d";
+            }
+        }
+    }
+  - |
+    class Chain {
+        int braceless(Object o) {
+            if (o instanceof Integer) return 1;
+            else if (o instanceof String) return 2;
+            return 0;
+        }
+    }

@@ -1,0 +1,83 @@
+id: java-class-forname-internal
+valid:
+  - |
+    class Names2 {
+        Class<?> a() throws Exception {
+            return Class.forName("com.example.Driver");
+        }
+
+        Class<?> b(String name) throws Exception {
+            return Class.forName(name);
+        }
+
+        Class<?> c() throws Exception {
+            return Class.forName("org.sunrise.Plugin");
+        }
+
+        Class<?> d() throws Exception {
+            return Class.forName("sunshine.Weather");
+        }
+
+        Class<?> e() throws Exception {
+            return Class.forName("java.util.List");
+        }
+
+        Class<?> f(ClassLoader cl) throws Exception {
+            return Class.forName("com.example.Sun", true, cl);
+        }
+
+        Class<?> g() throws Exception {
+            return Class.forName("com.sun.net.httpserver.HttpServer");
+        }
+
+        Class<?> h() throws Exception {
+            return Class.forName("com.sun.management.OperatingSystemMXBean");
+        }
+
+        Class<?> i() throws Exception {
+            return Class.forName("com.sun.tools.javac.Main");
+        }
+
+        Class<?> j() throws Exception {
+            return Class.forName("sun.misc.Unsafe");
+        }
+
+        Class<?> k(ClassLoader cl) throws Exception {
+            return Class.forName("sun.misc.Unsafe", true, cl);
+        }
+
+        Class<?> l() throws Exception {
+            return Class.forName("sun.reflect.ReflectionFactory");
+        }
+    }
+invalid:
+  - |
+    class Names {
+        Class<?> a() throws Exception {
+            return Class.forName("jdk.internal.misc.Unsafe");
+        }
+    }
+  - |
+    class Names {
+        Class<?> b() throws Exception {
+            return Class.forName("sun.nio.ch.DirectBuffer");
+        }
+    }
+  - |
+    class Names {
+        Class<?> c(ClassLoader cl) throws Exception {
+            return Class.forName("jdk.internal.loader.BootLoader", true, cl);
+        }
+    }
+  - |
+    class Names {
+        Class<?> d() throws Exception {
+            return Class.forName("sun.security.x509.X500Name");
+        }
+    }
+  - |
+    class Names {
+        Class<?> e(ClassLoader cl) throws Exception {
+            return Class.forName("sun.nio.cs.UTF_8", false, cl);
+        }
+    }

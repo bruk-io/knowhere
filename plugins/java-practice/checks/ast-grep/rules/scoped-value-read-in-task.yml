@@ -1,0 +1,36 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: scoped-value-read-in-task
+language: java
+severity: hint
+message: '`ScopedValue.get()` inside a task handed to an executor or an async call, where the binding is not visible.'
+note: |
+  On JDK 25 without preview features, a `ScopedValue` binding is visible only in the
+  thread that bound it (and in `StructuredTaskScope` forks, which are preview). A task
+  passed to `submit`, `execute`, `invokeAll` or `CompletableFuture.supplyAsync` or
+  `runAsync` runs on another thread, where `get()` throws `NoSuchElementException`.
+  Read the value before submitting and pass it into the task. The rule knows the
+  receiver is a scoped value only from a `ScopedValue` field of that name in the same
+  file.
+  Wrongly matches a task that binds the value itself before reading it, such as
+  `submit(() -> ScopedValue.where(KEY, v).call(() -> KEY.get()))`, and calls named
+  `submit` or `execute` on something that is not an executor.
+  (Effective Java, item 80)
+rule:
+  pattern: $SV.get()
+  all:
+    - inside:
+        kind: lambda_expression
+        stopBy: end
+        inside:
+          kind: method_invocation
+          stopBy: end
+          has: { field: name, regex: '^(submit|execute|invokeAll|invokeAny|supplyAsync|runAsync)$' }
+    - inside:
+        kind: program
+        stopBy: end
+        has:
+          kind: field_declaration
+          stopBy: end
+          all:
+            - has: { field: type, regex: '^(java\.lang\.)?ScopedValue<' }
+            - has: { field: declarator, has: { field: name, pattern: $SV } }

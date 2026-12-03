@@ -1,0 +1,40 @@
+id: redis-jdk-serializer
+snapshots:
+  "import org.springframework.context.annotation.Bean;\nimport org.springframework.data.redis.cache.RedisCacheConfiguration;\nimport org.springframework.data.redis.connection.RedisConnectionFactory;\nimport org.springframework.data.redis.core.RedisTemplate;\nimport org.springframework.data.redis.serializer.*;\n\nclass RedisConfig {\n    // JDK serialization chosen by name\n    @Bean\n    RedisCacheConfiguration cache() {\n        return RedisCacheConfiguration.defaultCacheConfig()\n            .serializeValuesWith(RedisSerializationContext.SerializationPair\n                .fromSerializer(new JdkSerializationRedisSerializer()));\n    }\n}\n":
+    labels:
+    - source: new JdkSerializationRedisSerializer()
+      style: primary
+      start: 582
+      end: 619
+  "import org.springframework.context.annotation.Bean;\nimport org.springframework.data.redis.cache.RedisCacheConfiguration;\nimport org.springframework.data.redis.connection.RedisConnectionFactory;\nimport org.springframework.data.redis.core.RedisTemplate;\nimport org.springframework.data.redis.serializer.*;\n\nclass RedisConfig {\n    // cache defaults: values use JDK serialization\n    @Bean\n    RedisCacheConfiguration plainCache() {\n        return RedisCacheConfiguration.defaultCacheConfig().entryTtl(java.time.Duration.ofMinutes(5));\n    }\n}\n":
+    labels:
+    - source: RedisCacheConfiguration.defaultCacheConfig()
+      style: primary
+      start: 445
+      end: 489
+  "import org.springframework.context.annotation.Bean;\nimport org.springframework.data.redis.cache.RedisCacheConfiguration;\nimport org.springframework.data.redis.connection.RedisConnectionFactory;\nimport org.springframework.data.redis.core.RedisTemplate;\nimport org.springframework.data.redis.serializer.*;\n\nclass RedisConfig {\n    // no serializer set: keys, values and hash values all use JDK serialization\n    @Bean\n    RedisTemplate<String, Object> template(RedisConnectionFactory factory) {\n        RedisTemplate<String, Object> template = new RedisTemplate<>();\n        template.setConnectionFactory(factory);\n        return template;\n    }\n}\n":
+    labels:
+    - source: new RedisTemplate<>()
+      style: primary
+      start: 542
+      end: 563
+    - source: RedisTemplate<>
+      style: secondary
+      start: 546
+      end: 561
+  "import org.springframework.context.annotation.Bean;\nimport org.springframework.data.redis.cache.RedisCacheConfiguration;\nimport org.springframework.data.redis.connection.RedisConnectionFactory;\nimport org.springframework.data.redis.core.RedisTemplate;\nimport org.springframework.data.redis.serializer.*;\n\nclass RedisConfig {\n    // value serializer set, hash values still fall back to the JDK default\n    @Bean\n    RedisTemplate<String, Order> orders(RedisConnectionFactory factory) {\n        var template = new RedisTemplate<String, Order>();\n        template.setConnectionFactory(factory);\n        template.setValueSerializer(new JacksonJsonRedisSerializer<>(Order.class));\n        return template;\n    }\n}\n":
+    labels:
+    - source: new RedisTemplate<String, Order>()
+      style: primary
+      start: 508
+      end: 542
+    - source: RedisTemplate<String, Order>
+      style: secondary
+      start: 512
+      end: 540
+  "import org.springframework.context.annotation.Bean;\nimport org.springframework.data.redis.cache.RedisCacheConfiguration;\nimport org.springframework.data.redis.connection.RedisConnectionFactory;\nimport org.springframework.data.redis.core.RedisTemplate;\nimport org.springframework.data.redis.serializer.*;\n\nclass RedisConfig {\n    RedisSerializer<Object> javaSerializer(ClassLoader loader) {\n        return RedisSerializer.java(loader);\n    }\n}\n":
+    labels:
+    - source: RedisSerializer.java(loader)
+      style: primary
+      start: 405
+      end: 433

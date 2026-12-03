@@ -1,0 +1,31 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: bit-field-constant
+language: java
+severity: hint
+message: 'Constants defined as `1 << n` side by side look like a set of bit flags.'
+note: |
+  Flags packed into an `int` or `long` have no type safety, print as bare numbers and
+  cap the set at 32 or 64 members. Model the flags as an enum and pass a combination as
+  an `EnumSet`, which is just as compact.
+  Wrongly matches groups of shifted size or capacity constants (`KB = 1 << 10`,
+  `MB = 1 << 20`) and masks fixed by a wire protocol; leave those as they are.
+  (Effective Java, item 36)
+rule:
+  kind: field_declaration
+  all:
+    - has:
+        kind: variable_declarator
+        has: { field: value, kind: binary_expression, regex: '^1L?\s*<<' }
+    - any:
+        - precedes:
+            stopBy: end
+            kind: field_declaration
+            has:
+              kind: variable_declarator
+              has: { field: value, kind: binary_expression, regex: '^1L?\s*<<' }
+        - follows:
+            stopBy: end
+            kind: field_declaration
+            has:
+              kind: variable_declarator
+              has: { field: value, kind: binary_expression, regex: '^1L?\s*<<' }

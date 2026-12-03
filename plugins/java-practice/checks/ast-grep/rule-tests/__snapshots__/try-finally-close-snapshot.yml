@@ -1,0 +1,75 @@
+id: try-finally-close
+snapshots:
+  "import java.io.*;\n\nclass Closer {\n    String read(String path) throws IOException {\n        BufferedReader r = new BufferedReader(new FileReader(path));\n        try {\n            return r.readLine();\n        } finally {\n            r.close();\n        }\n    }\n}\n":
+    labels:
+    - source: |-
+        try {
+                    return r.readLine();
+                } finally {
+                    r.close();
+                }
+      style: primary
+      start: 161
+      end: 252
+    - source: r.close()
+      style: secondary
+      start: 232
+      end: 241
+    - source: |-
+        finally {
+                    r.close();
+                }
+      style: secondary
+      start: 210
+      end: 252
+    - source: r
+      style: secondary
+      start: 107
+      end: 108
+    - source: r
+      style: secondary
+      start: 107
+      end: 108
+    - source: BufferedReader r = new BufferedReader(new FileReader(path));
+      style: secondary
+      start: 92
+      end: 152
+  "import java.io.*;\n\nclass Closer {\n    void nullCheck(String path) throws IOException {\n        InputStream in = null;\n        try {\n            in = new FileInputStream(path);\n            in.read();\n        } finally {\n            if (in != null) {\n                in.close();\n            }\n        }\n    }\n}\n":
+    labels:
+    - source: |-
+        try {
+                    in = new FileInputStream(path);
+                    in.read();
+                } finally {
+                    if (in != null) {
+                        in.close();
+                    }
+                }
+      style: primary
+      start: 126
+      end: 300
+    - source: in.close()
+      style: secondary
+      start: 265
+      end: 275
+    - source: |-
+        finally {
+                    if (in != null) {
+                        in.close();
+                    }
+                }
+      style: secondary
+      start: 209
+      end: 300
+    - source: in
+      style: secondary
+      start: 107
+      end: 109
+    - source: in
+      style: secondary
+      start: 107
+      end: 109
+    - source: InputStream in = null;
+      style: secondary
+      start: 95
+      end: 117

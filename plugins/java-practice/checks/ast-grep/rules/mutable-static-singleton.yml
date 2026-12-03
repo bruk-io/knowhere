@@ -1,0 +1,24 @@
+# Tested: no known false positives on its test cases.
+id: mutable-static-singleton
+language: java
+severity: warning
+message: 'Singleton instance held in a static field that is not final.'
+note: |
+  A non-final static instance field can be reassigned, and lazy assignment without a
+  lock can create two instances. Make the field `static final` and initialise it
+  eagerly, use a single-element enum, or use a holder class for lazy creation.
+  (Effective Java, item 3)
+rule:
+  kind: field_declaration
+  all:
+    - has: { field: type, pattern: $C }
+    - has: { kind: modifiers, regex: '\bstatic\b' }
+    - not: { has: { kind: modifiers, regex: '\bfinal\b' } }
+    - inside:
+        kind: class_body
+        has:
+          kind: constructor_declaration
+          has: { kind: modifiers, regex: '\bprivate\b' }
+        inside:
+          kind: class_declaration
+          has: { field: name, pattern: $C }

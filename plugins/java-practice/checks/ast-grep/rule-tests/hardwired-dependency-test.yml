@@ -1,0 +1,31 @@
+id: hardwired-dependency
+valid:
+  - |
+    import java.util.HashMap;
+    import java.util.List;
+    import java.util.Map;
+    import java.util.concurrent.atomic.AtomicLong;
+    import java.util.concurrent.locks.ReentrantLock;
+
+    class HardwiredNegative {
+        private static final Dictionary DEFAULT = new EnglishDictionary();
+        private final Object lock = new Object();
+        private final Map<String, Integer> counts = new HashMap<>();
+        private final AtomicLong hits = new AtomicLong();
+        private final StringBuilder buffer = new StringBuilder();
+        private final ReentrantLock guard = new ReentrantLock();
+        private final Dictionary dictionary;
+
+        HardwiredNegative(Dictionary dictionary) {
+            this.dictionary = dictionary;
+        }
+    }
+invalid:
+  - |
+    class HardwiredPositive {
+        private final Dictionary dictionary = new EnglishDictionary();
+    }
+  - |
+    class HardwiredPositive {
+        private final PaymentGateway gateway = new StripeGateway("key");
+    }

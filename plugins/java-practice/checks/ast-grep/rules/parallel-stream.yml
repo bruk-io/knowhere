@@ -1,0 +1,25 @@
+# Tested: no known false positives on its test cases.
+id: parallel-stream
+language: java
+severity: warning
+message: 'Parallel stream.'
+note: |
+  Parallel streams run on the shared common pool and only pay off for large sources
+  that split cheaply, with independent CPU-bound work per element. With blocking or
+  stateful lambdas they are slower or wrong. Stay sequential unless a benchmark shows a
+  gain, and point at that benchmark in the comment that suppresses this rule.
+  (Effective Java, item 48)
+rule:
+  any:
+    - pattern: $S.parallelStream()
+    - all:
+        - pattern: $S.parallel()
+        - has:
+            stopBy: end
+            any:
+              - pattern: $X.stream()
+              - pattern: Stream.$M($$$)
+              - pattern: IntStream.$M($$$)
+              - pattern: LongStream.$M($$$)
+              - pattern: DoubleStream.$M($$$)
+              - pattern: Arrays.stream($$$)

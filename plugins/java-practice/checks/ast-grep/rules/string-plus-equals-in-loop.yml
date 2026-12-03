@@ -1,0 +1,25 @@
+# Tested: no known false positives on its test cases.
+id: string-plus-equals-in-loop
+language: java
+severity: warning
+message: 'String grown with `+=` inside a loop.'
+note: |
+  Each `+=` copies the whole string built so far, so the loop's cost grows with the
+  square of the output. Append to a `StringBuilder`, or use `String.join` or
+  `Collectors.joining`.
+  (Effective Java, item 63)
+rule:
+  pattern: $S += $X
+  inside:
+    stopBy: end
+    any:
+      - kind: for_statement
+      - kind: enhanced_for_statement
+      - kind: while_statement
+      - kind: do_statement
+    follows:
+      stopBy: end
+      kind: local_variable_declaration
+      all:
+        - has: { field: type, regex: '^String$' }
+        - has: { field: declarator, has: { field: name, pattern: $S } }

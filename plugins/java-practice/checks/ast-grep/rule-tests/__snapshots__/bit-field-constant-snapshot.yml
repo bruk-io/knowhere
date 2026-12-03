@@ -1,0 +1,80 @@
+id: bit-field-constant
+snapshots:
+  "class Perms {\n    static final long READ = 1L << 0;\n    static final long WRITE = 1L << 1;\n}\n":
+    labels:
+    - source: static final long READ = 1L << 0;
+      style: primary
+      start: 18
+      end: 51
+    - source: 1L << 0
+      style: secondary
+      start: 43
+      end: 50
+    - source: READ = 1L << 0
+      style: secondary
+      start: 36
+      end: 50
+    - source: 1L << 1
+      style: secondary
+      start: 82
+      end: 89
+    - source: WRITE = 1L << 1
+      style: secondary
+      start: 74
+      end: 89
+    - source: static final long WRITE = 1L << 1;
+      style: secondary
+      start: 56
+      end: 90
+  "class Sizes {\n    // a single shifted constant is a size, not a flag set\n    private static final int BUFFER_SIZE = 1 << 16;\n}\n\nclass Maths {\n    static final int ONE = 1;\n    static final int TWO = 2;\n\n    int shift(int x) {\n        return x << 3;\n    }\n\n    int local() {\n        int mask = 1 << 4;\n        return mask;\n    }\n}\n\nclass Names {\n    static final String A = \"1 << 2\";\n    static final int B = 3 << 2;\n}\n\nenum Flag { BOLD, ITALIC }\n\n// a pair of sizes: the rule cannot tell these from flags\nclass Units {\n    static final int KB = 1 << 10;\n    static final int MB = 1 << 20;\n}\n":
+    labels:
+    - source: static final int KB = 1 << 10;
+      style: primary
+      start: 523
+      end: 553
+    - source: 1 << 10
+      style: secondary
+      start: 545
+      end: 552
+    - source: KB = 1 << 10
+      style: secondary
+      start: 540
+      end: 552
+    - source: 1 << 20
+      style: secondary
+      start: 580
+      end: 587
+    - source: MB = 1 << 20
+      style: secondary
+      start: 575
+      end: 587
+    - source: static final int MB = 1 << 20;
+      style: secondary
+      start: 558
+      end: 588
+  "class Style {\n    public static final int BOLD = 1 << 0;\n    public static final int ITALIC = 1 << 1;\n    public static final int UNDERLINE = 1 << 2;\n}\n":
+    labels:
+    - source: public static final int BOLD = 1 << 0;
+      style: primary
+      start: 18
+      end: 56
+    - source: 1 << 0
+      style: secondary
+      start: 49
+      end: 55
+    - source: BOLD = 1 << 0
+      style: secondary
+      start: 42
+      end: 55
+    - source: 1 << 1
+      style: secondary
+      start: 94
+      end: 100
+    - source: ITALIC = 1 << 1
+      style: secondary
+      start: 85
+      end: 100
+    - source: public static final int ITALIC = 1 << 1;
+      style: secondary
+      start: 61
+      end: 101

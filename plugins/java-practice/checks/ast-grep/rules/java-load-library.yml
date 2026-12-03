@@ -1,0 +1,18 @@
+# Tested: no known false positives on its test cases.
+id: java-load-library
+language: java
+severity: warning
+message: 'Loads a native library through JNI.'
+note: |
+  Since JDK 24 (JEP 472) loading a JNI library is a restricted operation that prints a
+  warning unless native access is enabled for the calling module. Prefer the Foreign
+  Function and Memory API (`SymbolLookup.libraryLookup`). Enable native access
+  (`--enable-native-access`, or `Enable-Native-Access` in the jar manifest) only for the
+  module that needs it.
+  (Effective Java, item 66)
+rule:
+  any:
+    - pattern: System.load($A)
+    - pattern: System.loadLibrary($A)
+    - pattern: Runtime.getRuntime().load($A)
+    - pattern: Runtime.getRuntime().loadLibrary($A)

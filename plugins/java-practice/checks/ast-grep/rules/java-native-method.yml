@@ -1,0 +1,16 @@
+# Tested: no known false positives on its test cases.
+id: java-native-method
+language: java
+severity: warning
+message: 'Declares a `native` method.'
+note: |
+  A JNI method needs hand-written C glue built for each platform and native access
+  enabled at run time. Call native code through the Foreign Function and Memory API
+  (`java.lang.foreign`, final since JDK 22) instead.
+  (Effective Java, item 66)
+rule:
+  kind: method_declaration
+  has:
+    kind: modifiers
+    has:
+      regex: '^native$'

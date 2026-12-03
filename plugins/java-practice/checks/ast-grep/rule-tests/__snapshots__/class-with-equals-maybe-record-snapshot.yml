@@ -1,0 +1,76 @@
+id: class-with-equals-maybe-record
+snapshots:
+  "import java.util.Objects;\n\n// match: hand-written value class, all fields final, no superclass\nfinal class Point {\n    private final int x;\n    private final int y;\n\n    Point(int x, int y) {\n        this.x = x;\n        this.y = y;\n    }\n\n    @Override\n    public boolean equals(Object o) {\n        return o instanceof Point p && p.x == x && p.y == y;\n    }\n\n    @Override\n    public int hashCode() {\n        return Objects.hash(x, y);\n    }\n}\n":
+    labels:
+    - source: |-
+        final class Point {
+            private final int x;
+            private final int y;
+
+            Point(int x, int y) {
+                this.x = x;
+                this.y = y;
+            }
+
+            @Override
+            public boolean equals(Object o) {
+                return o instanceof Point p && p.x == x && p.y == y;
+            }
+
+            @Override
+            public int hashCode() {
+                return Objects.hash(x, y);
+            }
+        }
+      style: primary
+      start: 95
+      end: 443
+    - source: equals
+      style: secondary
+      start: 272
+      end: 278
+    - source: |-
+        @Override
+            public boolean equals(Object o) {
+                return o instanceof Point p && p.x == x && p.y == y;
+            }
+      style: secondary
+      start: 243
+      end: 357
+    - source: |-
+        @Override
+            public boolean equals(Object o) {
+                return o instanceof Point p && p.x == x && p.y == y;
+            }
+      style: secondary
+      start: 243
+      end: 357
+  "import java.util.Objects;\n\n// match: no fields at all\nclass Marker {\n    public boolean equals(Object o) {\n        return o instanceof Marker;\n    }\n}\n":
+    labels:
+    - source: |-
+        class Marker {
+            public boolean equals(Object o) {
+                return o instanceof Marker;
+            }
+        }
+      style: primary
+      start: 54
+      end: 150
+    - source: equals
+      style: secondary
+      start: 88
+      end: 94
+    - source: |-
+        public boolean equals(Object o) {
+                return o instanceof Marker;
+            }
+      style: secondary
+      start: 73
+      end: 148
+    - source: |-
+        public boolean equals(Object o) {
+                return o instanceof Marker;
+            }
+      style: secondary
+      start: 73
+      end: 148

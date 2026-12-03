@@ -1,0 +1,34 @@
+# Tested: no known false positives on its test cases.
+id: optional-field-or-parameter
+language: java
+severity: warning
+message: '`Optional` used as a field or parameter type.'
+note: |
+  `Optional` is meant for return values, to make "no result" impossible to miss. As a
+  field it is not serializable, adds an object per value and still allows the field
+  itself to be null; as a parameter it makes every caller wrap its argument. Keep a
+  nullable field and return `Optional.ofNullable(field)` from its getter; for an
+  optional argument, offer an overload or accept a nullable value. Parameters annotated
+  with Spring MVC's `@RequestParam`, `@RequestHeader`, `@PathVariable`, `@CookieValue`
+  or `@MatrixVariable` are skipped, because Spring documents `Optional` there.
+  (Effective Java, item 55)
+utils:
+  optional-type:
+    regex: '^(java\.util\.)?Optional(Int|Long|Double)?(<|$)'
+rule:
+  any:
+    - kind: field_declaration
+      has: { field: type, matches: optional-type }
+    - kind: formal_parameter
+      all:
+        - has: { field: type, matches: optional-type }
+        - not:
+            has:
+              kind: modifiers
+              has:
+                any:
+                  - kind: marker_annotation
+                  - kind: annotation
+                has:
+                  field: name
+                  regex: '(^|\.)(RequestParam|RequestHeader|PathVariable|CookieValue|MatrixVariable)$'

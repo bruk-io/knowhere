@@ -1,0 +1,15 @@
+# Tested: no known false positives on its test cases.
+id: collectors-tolist
+language: java
+severity: warning
+message: '`collect(Collectors.toList())` can be `Stream.toList()`.'
+note: |
+  Since JDK 16 `Stream.toList()` collects to a list in one call. The list it returns is
+  unmodifiable, so keep a mutable collector, such as
+  `Collectors.toCollection(ArrayList::new)`, where code later adds to, removes from or
+  sorts the result.
+  (Effective Java, item 46)
+rule:
+  any:
+    - pattern: $S.collect(Collectors.toList())
+    - pattern: $S.collect(toList())

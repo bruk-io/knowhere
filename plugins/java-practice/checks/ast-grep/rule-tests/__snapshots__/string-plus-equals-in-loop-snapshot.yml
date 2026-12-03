@@ -1,0 +1,92 @@
+id: string-plus-equals-in-loop
+snapshots:
+  "import java.util.List;\n\nclass Joiner {\n    String join(List<String> parts) {\n        String out = \"\";\n        for (String p : parts) {\n            out += p + \",\";\n        }\n        return out;\n    }\n}\n":
+    labels:
+    - source: out += p + ","
+      style: primary
+      start: 147
+      end: 161
+    - source: String
+      style: secondary
+      start: 85
+      end: 91
+    - source: out
+      style: secondary
+      start: 92
+      end: 95
+    - source: out
+      style: secondary
+      start: 92
+      end: 95
+    - source: String out = "";
+      style: secondary
+      start: 85
+      end: 101
+    - source: |-
+        for (String p : parts) {
+                    out += p + ",";
+                }
+      style: secondary
+      start: 110
+      end: 172
+  "import java.util.List;\n\nclass Joiner {\n    String nested(List<List<String>> rows) {\n        String all = \"\";\n        for (List<String> row : rows) {\n            for (String cell : row) {\n                all += cell;\n            }\n        }\n        return all;\n    }\n}\n":
+    labels:
+    - source: all += cell
+      style: primary
+      start: 203
+      end: 214
+    - source: String
+      style: secondary
+      start: 92
+      end: 98
+    - source: all
+      style: secondary
+      start: 99
+      end: 102
+    - source: all
+      style: secondary
+      start: 99
+      end: 102
+    - source: String all = "";
+      style: secondary
+      start: 92
+      end: 108
+    - source: |-
+        for (List<String> row : rows) {
+                    for (String cell : row) {
+                        all += cell;
+                    }
+                }
+      style: secondary
+      start: 117
+      end: 239
+  "import java.util.List;\n\nclass Joiner {\n    String repeat(int n) {\n        String s = \"\";\n        int i = 0;\n        while (i < n) {\n            s += \"x\";\n            i++;\n        }\n        return s;\n    }\n}\n":
+    labels:
+    - source: s += "x"
+      style: primary
+      start: 144
+      end: 152
+    - source: String
+      style: secondary
+      start: 74
+      end: 80
+    - source: s
+      style: secondary
+      start: 81
+      end: 82
+    - source: s
+      style: secondary
+      start: 81
+      end: 82
+    - source: String s = "";
+      style: secondary
+      start: 74
+      end: 88
+    - source: |-
+        while (i < n) {
+                    s += "x";
+                    i++;
+                }
+      style: secondary
+      start: 116
+      end: 180

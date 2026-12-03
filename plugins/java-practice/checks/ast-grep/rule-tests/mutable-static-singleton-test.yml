@@ -1,0 +1,68 @@
+id: mutable-static-singleton
+valid:
+  - |
+    import java.util.logging.Logger;
+
+    // eager and final
+    class Eager {
+        private static final Eager INSTANCE = new Eager();
+
+        private Eager() {}
+
+        static Eager get() {
+            return INSTANCE;
+        }
+    }
+
+    // utility class: private constructor, a counter and a logger, no instance of itself
+    class Ids {
+        private static final Logger LOG = Logger.getLogger("ids");
+        private static long next;
+
+        private Ids() {}
+    }
+
+    // public constructor: a linked-list node, not a singleton
+    class Node {
+        static Node head;
+
+        Node() {}
+    }
+
+    // no constructor at all
+    class Holder {
+        static Holder current;
+    }
+
+    // instance fields
+    class Plain {
+        private Plain other;
+
+        private Plain() {}
+    }
+
+    enum Mode {
+        ON, OFF;
+
+        private static Mode last;
+    }
+invalid:
+  - |
+    class Config {
+        private static Config instance;
+
+        private Config() {}
+
+        static Config get() {
+            if (instance == null) {
+                instance = new Config();
+            }
+            return instance;
+        }
+    }
+  - |
+    class Registry {
+        private static volatile Registry INSTANCE;
+
+        private Registry() {}
+    }
