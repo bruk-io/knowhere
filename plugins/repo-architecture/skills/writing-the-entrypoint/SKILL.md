@@ -6,7 +6,7 @@ description: 'Writes or changes a repository''s ./entrypoint and the shell scrip
 
 For anyone adding `./entrypoint` to a repository, changing one of its commands, or writing a script for `scripts/`.
 
-The contract is the plugin's `entrypoint` rule, `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md`: six commands, `setup`, `run`, `test`, `check`, `check-config` and `doctor`, the same in every repository. Read it first. A new command changes the contract for every repository, so it is never added in one.
+The contract is the plugin's `entrypoint` rule, `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md`: five commands, `setup`, `run`, `test`, `check` and `doctor`, the same in every repository. Read it first. A new command changes the contract for every repository, so it is never added in one.
 
 ## The files
 
@@ -14,7 +14,7 @@ Copy these from `${CLAUDE_SKILL_DIR}` with `cp`, keeping the executable bit. Nev
 
 | Template | Goes to | What it is |
 |---|---|---|
-| `templates/entrypoint` | `./entrypoint` | The six commands, with a stub for each and the steps `setup` and `doctor` share |
+| `templates/entrypoint` | `./entrypoint` | The five commands, with a stub for each and the steps `setup` and `doctor` share |
 | `templates/scripts/lib.sh` | `./scripts/lib.sh` | The helpers every script sources: traps, exit, colour, cron mode, a lock, printing, dependency checks |
 | `templates/scripts/example` | `./scripts/<name>` | A starting point for any other script |
 | `templates/.shellcheckrc` | `./.shellcheckrc` | Every optional ShellCheck rule but one, and how to find `lib.sh` |

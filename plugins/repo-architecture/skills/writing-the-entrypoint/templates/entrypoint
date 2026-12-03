@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# The same six commands in every repository: setup, run, test, check, check-config
-# and doctor. Only the block of cmd_ functions differs between repositories; the rest
+# The same five commands in every repository: setup, run, test, check and doctor. Only the block of cmd_ functions differs between repositories; the rest
 # is the plugin's template and is kept as it is. The helpers are in scripts/lib.sh.
 
 if [[ ${DEBUG-} =~ ^(1|yes|true)$ ]]; then
@@ -13,15 +12,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/scripts/lib.sh"
 
 function script_usage() {
     cat << 'USAGE'
-usage: entrypoint setup | run | test [unit|integration|e2e] | check | check-config | doctor
+usage: entrypoint setup | run | test [unit|integration|e2e] | check | doctor
 
   setup           make this machine ready to work in the repository, fixing what a
                   script can and listing what is left to do by hand
   run [args]      start the app in the foreground
   test [layer]    run every test, or one layer
   check           run the lint, type and architecture checks
-  check-config    check the settings in the environment without starting the app
-  doctor          report what this machine is missing, without changing anything
+  doctor          report what this machine is missing, and whether the app's
+                  settings load, without changing anything
 
 options, before the command:
   -h, --help       print this help
@@ -48,12 +47,9 @@ function cmd_check() {
     shellcheck entrypoint scripts/*
 }
 
-function cmd_check_config() {
-    script_exit 'check-config is not written yet' 2
-}
-
 # The steps doctor reports and setup fixes, in order. Each is a description, a
 # check, a fix or '', what to do by hand or '', then any checks it needs first.
+# The last step runs the app's own settings check, once the app has one.
 function checks() {
     step 'ShellCheck installed' shellcheck_installed install_shellcheck \
         'Install ShellCheck: https://github.com/koalaman/shellcheck#installing'
@@ -66,13 +62,12 @@ function install_shellcheck() {
     command -v brew > /dev/null 2>&1 && brew install shellcheck
 }
 
-# Reports every problem and asks for nothing, then checks the local settings.
+# Reports every problem and asks for nothing.
 function cmd_doctor() {
     step_mode=check
     step_problems=0
     checks
     [[ $step_problems -eq 0 ]] || exit 1
-    cmd_check_config
 }
 
 # Fixes what a script can, in order, and says what is left to do by hand.
@@ -121,7 +116,6 @@ function main() {
         run) cmd_run "$@" ;;
         test) cmd_test "$@" ;;
         check) cmd_check "$@" ;;
-        check-config) cmd_check_config "$@" ;;
         doctor) cmd_doctor "$@" ;;
         setup) cmd_setup "$@" ;;
         *)

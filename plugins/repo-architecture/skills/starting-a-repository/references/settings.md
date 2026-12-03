@@ -38,7 +38,7 @@ With several apps, one file per app per environment, so each app can run with th
 2. It runs every owner's parser and collects every problem. If there are any, it reports all of them together and does not start.
 3. It constructs the providers with their settings, and hands each resolver its providers and its feature's settings.
 
-`./entrypoint check-config` runs the first two steps and stops. The reference for each language has the function that does this, and in each example it was run with two settings wrong and printed both.
+The app's own settings check runs the first two steps and stops: `tools/check_config.py` in Python, `-check-config` in Go and `--check-config` in Java. `./entrypoint doctor` runs it as its last step. The reference for each language has the function that does this, and in each example it was run with two settings wrong and printed both.
 
 Each owner's parser stops at its own first problem, so the report has one line per owner that found something wrong.
 
@@ -50,7 +50,7 @@ A secret is never committed. On a developer's machine it sits in the environment
 
 - `.env.example` lists exactly the variables the apps read. No example has this check yet.
 - Version control ignores `.env` and `.envs`, and no secret appears anywhere in the repository.
-- Before a rollout, the deploy pipeline runs `./entrypoint check-config` against the target environment. The repository's own check cannot see production values, so this is where a missing one is caught.
+- Before a rollout, the deploy pipeline runs the app's own settings check in the image, against the target environment, for example `docker run --entrypoint ./app <image> -check-config`. The repository's own check cannot see production values, so this is where a missing one is caught.
 
 ## The image
 
@@ -61,9 +61,9 @@ ENTRYPOINT ["./entrypoint"]
 CMD ["run"]
 ```
 
-A Dockerfile that ends this way sits beside each entrypoint template, as `python/Dockerfile`, `go/Dockerfile` and `java/Dockerfile` in this folder. Copy it to the repository root. None of the three has been built into an image, so build one and run `check-config` in it before relying on it. For Python, the commands the image runs were run outside one: `uv sync --locked --no-dev`, then `check-config` and `run` with no sync at start.
+A Dockerfile that ends this way sits beside each entrypoint template, as `python/Dockerfile`, `go/Dockerfile` and `java/Dockerfile` in this folder. Copy it to the repository root. None of the three has been built into an image, so build one and run the app's settings check in it before relying on it. For Python, the commands the image runs were run outside one: `uv sync --locked --no-dev`, then the settings check and `run` with no sync at start.
 
-With several apps that build the same way, the one Dockerfile takes the app as a build argument, and `run` and `check-config` take the app's name:
+With several apps that build the same way, the one Dockerfile takes the app as a build argument, and `run` takes the app's name:
 
 ```dockerfile
 ARG APP

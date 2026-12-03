@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`check-config` leaves the contract.** `doctor` runs the app's own settings check as
+  its last step, so a person sees a bad setting with everything else. A rollout runs
+  the same check in the image directly, without the entrypoint. The contract is five
+  commands: `setup`, `run`, `test`, `check` and `doctor`.
 - **`setup` joins the contract.** A new person runs `./entrypoint setup` first. It and
   `doctor` run the same list of steps through `step` in `lib.sh`: `doctor` reports and
   changes nothing, and `setup` runs each failing step's fix and checks again. A step

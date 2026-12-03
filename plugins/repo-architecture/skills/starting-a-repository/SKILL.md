@@ -26,13 +26,13 @@ Do not create a `features` folder. The three parts work on their own, and the sp
 
 An executable file named `entrypoint` at the repository root is the one way to run anything. People, CI and the image all call it. It is a contract, the same in every repository, and what the file is written in does not matter.
 
-The contract is the plugin's `entrypoint` rule. Read `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md` before writing the file: it has the six commands and what each has to do.
+The contract is the plugin's `entrypoint` rule. Read `${CLAUDE_PLUGIN_ROOT}/rules/entrypoint.md` before writing the file: it has the five commands and what each has to do.
 
 A shell script that meets the contract is in `${CLAUDE_SKILL_DIR}/references/<language>/entrypoint` for each language. Copy it and keep it executable; do not retype it. It sources a helper library, so the `writing-the-entrypoint` skill comes with it: load that skill for the library, the ShellCheck settings and how the scripts are written.
 
 ## Settings and the image
 
-A setting's default lives in code and the environment overrides it. Nothing else supplies a value. On a developer's machine the environment comes from `.env`, which is never committed, and a committed `.env.example` lists every variable the apps read. `${CLAUDE_SKILL_DIR}/references/settings.md` has the files for one app and for several, how the app loads its settings, secrets, and what `check-config` is for at a rollout.
+A setting's default lives in code and the environment overrides it. Nothing else supplies a value. On a developer's machine the environment comes from `.env`, which is never committed, and a committed `.env.example` lists every variable the apps read. `${CLAUDE_SKILL_DIR}/references/settings.md` has the files for one app and for several, how the app loads its settings, secrets, and how the app's settings are checked locally and at a rollout.
 
 The image's entrypoint is `entrypoint` and its default command is `run`. A Dockerfile that ends that way sits beside each entrypoint template, in `${CLAUDE_SKILL_DIR}/references/<language>/Dockerfile`. None of them has been built into an image, so say so to the user when you copy one.
 

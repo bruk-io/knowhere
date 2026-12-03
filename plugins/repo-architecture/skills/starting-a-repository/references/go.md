@@ -25,7 +25,7 @@ With several apps, `main.go` and `/graph` move under `cmd/<app>`. The resolvers 
 
 ## The entrypoint
 
-`go/entrypoint` in this folder meets the contract as a shell script. Copy it to the repository root and keep it executable. `run` and `check-config` use a built binary named `app` when one sits beside the script, which is what the image holds, and `go run .` in a checkout. In the example, `test`, `check` and `check-config` were run through it, from source and from a built binary. `run` was not: the example's `main.go` stops short of serving the graph, because the gqlgen server was never generated.
+`go/entrypoint` in this folder meets the contract as a shell script. Copy it to the repository root and keep it executable. `run` uses a built binary named `app` when one sits beside the script, which is what the image holds, and `go run .` in a checkout. In the example, `test`, `check` and the settings check were run through it, from source and from a built binary. `run` was not: the example's `main.go` stops short of serving the graph, because the gqlgen server was never generated.
 
 ## The check
 

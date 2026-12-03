@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: starting-a-python-service
 expected_outcome: |
-  domain, infra and presentation under src with an app, an executable file named `entrypoint` that takes run, test, check and check-config, and import-linter contracts in pyproject.toml for the import rule and for purity. No features folder, no use-case or service layer and no shared config folder. Infra has a request function and a parser that keeps the service's names, the domain builder takes plain values, and the resolver hands them over. The reply says the check has to be seen to fail once.
+  domain, infra and presentation under src with an app, an executable file named `entrypoint` that takes setup, run, test, check and doctor, with doctor running the app's settings check, and import-linter contracts in pyproject.toml for the import rule and for purity. No features folder, no use-case or service layer and no shared config folder. Infra has a request function and a parser that keeps the service's names, the domain builder takes plain values, and the resolver hands them over. The reply says the check has to be seen to fail once.
