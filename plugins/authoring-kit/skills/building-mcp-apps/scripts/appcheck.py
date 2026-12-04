@@ -1084,4 +1084,13 @@ def main(argv=None, opener=default_opener):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader (`| head`) closed early; that is not an error in the check.
+        # Point stdout at devnull so the interpreter's exit flush stays quiet.
+        import os
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        code = 0
+    sys.exit(code)
