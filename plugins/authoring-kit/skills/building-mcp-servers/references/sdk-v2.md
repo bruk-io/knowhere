@@ -1,6 +1,6 @@
 # SDK v2: what Claude writes from v1 memory
 
-Read before writing or reviewing server code. The baseline here is the v2 SDKs: TypeScript `@modelcontextprotocol/server` 2.x and Python `mcp` 2.x. Training data is mostly v1, so the first draft usually mixes the two. Check npm and PyPI for current versions; do not copy one from here. Authority: the [TypeScript v2 docs](https://ts.sdk.modelcontextprotocol.io/v2/) (the site root is v1) and its upgrade guide. For an existing v1 project, run the official codemod at the package root (`npx @modelcontextprotocol/codemod@latest v1-to-v2 .`), grep for `@mcp-codemod-error` markers, then use the traps below for what it cannot rewrite.
+Read when the server is TypeScript; for Python start at [python-server.md](python-server.md). The baseline here is the v2 SDKs: TypeScript `@modelcontextprotocol/server` 2.x and Python `mcp` 2.x. Training data is mostly v1, so the first draft usually mixes the two. Check npm and PyPI for current versions; do not copy one from here. Authority: the [TypeScript v2 docs](https://ts.sdk.modelcontextprotocol.io/v2/) (the site root is v1) and its upgrade guide. For an existing v1 project, run the official codemod at the package root (`npx @modelcontextprotocol/codemod@latest v1-to-v2 .`), grep for `@mcp-codemod-error` markers, then use the traps below for what it cannot rewrite.
 
 ## TypeScript
 

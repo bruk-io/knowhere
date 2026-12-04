@@ -10,7 +10,7 @@ Authorities: Anthropic's [Get started with MCP Apps](https://claude.com/docs/con
 
 ## The portable core
 
-- **Register through the SDK helpers.** `registerAppTool` and `registerAppResource` from the server entry of `@modelcontextprotocol/ext-apps`. They write the tool's link to the view in the current key and the older flat key for older hosts, and they set the right MIME type. Hand-rolled `registerTool` usually misses one.
+- **Register through the helpers where they exist.** In TypeScript, `registerAppTool` and `registerAppResource` from the server entry of `@modelcontextprotocol/ext-apps` write the tool's link to the view in the current key and the older flat key, and set the MIME type; hand-rolled `registerTool` usually misses one. In Python there is no helper: set `meta={"ui": {"resourceUri": ...}}` on the tool and `mime_type="text/html;profile=mcp-app"` on the resource ([python-server](../building-mcp-servers/references/python-server.md)), then run `appcheck.py meta` to confirm the link. The view itself is JavaScript either way.
 - **MIME type is `text/html;profile=mcp-app`.** Not `text/html`, and not the `text/html+skybridge` of the OpenAI Apps SDK. The link is `_meta.ui.resourceUri` with a `ui://` URI (only the scheme is fixed).
 - **`csp`, `permissions`, `domain` and `prefersBorder` belong on the content item that `resources/read` returns.** Not on the tool, and not only on the registration config. Claude ignores `_meta.ui` on the `resources/list` entry when the content item has one. On the tool, `csp` and `permissions` are invalid.
 - **In the view: build `new App(...)`, assign every handler (`ontoolinput`, `ontoolresult`, host-context changes), then `await app.connect()`.** Handlers set after connect miss events that already fired, and a missing `connect()` is the usual cause of "the tool ran but the app is invisible". Let the SDK pick the transport; call `connect()` with none.
@@ -27,7 +27,7 @@ Behind a capability check and a fallback: asking Claude to open a side panel, th
 
 ## What Claude gets wrong from memory
 
-- **Package line.** Assume `@modelcontextprotocol/ext-apps` 2.x: it needs the split `@modelcontextprotocol/server` and client packages and zod 4.2 or later. Anthropic's quickstart still pins 1.x with the v1 package; the view-side wire protocol is the same, but never mix the two import styles, and do not copy a version number from a page. Server-side traps: [building-mcp-servers sdk-v2](../building-mcp-servers/references/sdk-v2.md).
+- **Package line.** Assume `@modelcontextprotocol/ext-apps` 2.x for the view (bundled into the one HTML file) and `mcp` 2.x on the Python server. A TypeScript server on ext-apps 2.x needs the split `@modelcontextprotocol/server` and client packages and zod 4.2 or later ([sdk-v2](../building-mcp-servers/references/sdk-v2.md)). Anthropic's quickstart pins 1.x with the v1 package; the view-side wire protocol is the same, but never mix import styles and do not copy a version number from a page.
 - **`registerAppTool` (server) versus `app.registerTool` (inside the view).** Different things, different shapes.
 - **Names that do not exist:** `ui/request-teardown` (it is `ui/resource-teardown`), `ui/initialized` (it is a notification, `ui/notifications/initialized`), `window.openai`, `openai/outputTemplate`, snake_case `csp` keys. The OpenAI migration map is on the ext-apps site; link it.
 - **`resource_link` in a download.** The SDK and spec allow it; Claude refuses link-only requests.
