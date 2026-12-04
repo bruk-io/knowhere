@@ -1,6 +1,6 @@
 # authoring-kit
 
-A Claude Code plugin for authoring Claude Code extensions: deciding **which extension type** a thing should be (CLAUDE.md, rule, skill, subagent, hook), **how to author** each, and **how to keep** a growing set honest - with a linter, a hook and a test suite that hold the plugin to its own advice. [PHILOSOPHY.md](PHILOSOPHY.md) is the why, [CHANGELOG.md](CHANGELOG.md) is what changed, and this page is the map.
+A Claude Code plugin for authoring Claude Code extensions: deciding **which extension type** a thing should be (CLAUDE.md, rule, skill, subagent, hook), **how to author** each, and **how to keep** a growing set honest - with a linter, a hook and a test suite that hold the plugin to its own advice. From 0.8.0 it also covers the other thing a plugin often ships: the **MCP connector** Claude uses and the **MCP App** view inside a conversation, as two sets of skills with a probe for each. [PHILOSOPHY.md](PHILOSOPHY.md) is the why, [CHANGELOG.md](CHANGELOG.md) is what changed, and this page is the map.
 
 > **This README is for people, not the agent.** Claude Code does not load a plugin's README into context - it is the detail page for someone browsing or installing. People start from two commands: `/authoring-kit:choosing-extension-types` to decide which extension type something should be, and `/authoring-kit:reviewing-extensions [path]` to audit what exists. The agent reaches the same skills by description and, more dependably, through the rule the hook delivers when it first touches an artifact.
 
@@ -17,7 +17,12 @@ authoring-kit/
 │   ├── authoring-skills/        # + references/body-grammar.md
 │   ├── authoring-agents/
 │   ├── authoring-hooks/         # + scripts/hooktool.py, references/hooks-reference.md
-│   └── wrapping-api-calls/      # reaching API guarantees through a tool
+│   ├── wrapping-api-calls/      # reaching API guarantees through a tool
+│   ├── building-mcp-servers/    # remote MCP server for Claude: transport, SDK generation, reach, testing; + scripts/mcpprobe.py, references/
+│   ├── authenticating-mcp-servers/ # the 401 contract, discovery, CIMD/DCR, tokens, lazy auth; + references/enterprise-managed-auth.md
+│   ├── designing-mcp-tools/     # tool names, annotations, results, errors, review, tool search and programmatic calling
+│   ├── building-mcp-apps/       # ui:// views: wiring, _meta placement, Claude-only features, sandbox; + scripts/appcheck.py
+│   └── designing-mcp-apps/      # what to build, display modes, theming, mobile, states
 ├── agents/authoring-auditor.md  # read-only judgement review; runs the linter for the rest
 ├── scripts/claude-lint          # lint rules, reference tables, hook mode; one stdlib Python file
 ├── hooks/
@@ -92,7 +97,7 @@ The plugin was renamed from `claude-authoring` in 0.2.0, because `claude plugin 
 
 ## Status
 
-`v0.7.0` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
+`v0.8.0` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
 
 Still open:
 

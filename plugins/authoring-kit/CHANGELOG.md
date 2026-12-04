@@ -2,6 +2,16 @@
 
 Versions are the `version` in `.claude-plugin/plugin.json`. Breaking changes are marked.
 
+## 0.8.0 - 2026-12-04
+
+The kit now covers the MCP connector and the MCP App, the parts of a plugin that reach a product. Two sets of skills, researched against Anthropic's connector documentation, the MCP and MCP Apps specifications and the platform tool-use pages (checked 2026-12-04), each with the traps Claude falls into from memory.
+
+- **Connectors.** `building-mcp-servers` (transport, which SDK generation, reachability, testing as a custom connector, the symptom-to-cause map; references for distribution and plugins and for the beta file transfers), `authenticating-mcp-servers` (pick the auth type, the HTTP 401 that starts sign-in and why a 200 `isError` never does, discovery, CIMD versus DCR, redirects, the token endpoint, lazy auth, step-up; a reference for Enterprise Managed Auth) and `designing-mcp-tools` (splitting reads from writes, annotations, descriptions that pass injection review, errors and response shape, and tool search, programmatic tool calling and input examples as they apply to an MCP server).
+- **MCP Apps.** `designing-mcp-apps` (what to build, display modes, transparent theming with host variables, mobile, states; references for theming and display modes) and `building-mcp-apps` (registering the tool and resource, where `_meta` goes, handler order, results; references for the Claude-only features and for the sandbox, content security and the sandbox domain).
+- **Two probes hold the assertable checks**, so the skills keep only judgement: `mcpprobe.py` (reachability, the sign-in contract, discovery, tool definitions; read-only except one flagged unauthenticated call) and `appcheck.py` (view HTML lint, the server's app metadata, the sandbox domain). Each check states its reason and its limit, like `claude-lint rules`.
+- Documentation states what it could not confirm: whether any Claude surface lets code call MCP tools, whether the portal reads a top-level or an annotation title, and where Claude's documented behaviour differs from the specification.
+- The plugin's description and keywords now say it covers MCP.
+
 ## 0.7.0 - 2026-10-15
 
 - Skill descriptions now say when to load relative to the task and what Claude gets wrong without the skill. Measured on Haiku, these were the two changes that moved triggering; third person, example-phrase lists and implementation detail made no difference. `authoring-skills` teaches it (the `description` bullet), the `skill-invariants` rule says it, and all seven model-invoked kit skills follow it. The kit's own skills fire far more often (authoring-hooks 2/11 to 11/11), with no new near-miss firing.

@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "authoring-kit",
-      "description": "For authoring Claude Code extensions (CLAUDE.md, rules, skills, subagents, hooks): skills for choosing the extension type and for the judgement in each, a linter that holds the checkable rules and the reference tables, a hook that delivers the matching rule on first touch and lints on write, and an auditor agent.",
+      "description": "For authoring Claude Code extensions (CLAUDE.md, rules, skills, subagents, hooks) and the MCP connectors and MCP Apps Claude uses: skills for choosing the extension type and for the judgement in each, skills for building remote MCP servers, their sign-in and tools, and MCP App views, a linter and two probes that hold the checkable rules, a hook that delivers the matching rule on first touch and lints on write, and an auditor agent.",
       "author": {
         "name": "bruk-io"
       },
