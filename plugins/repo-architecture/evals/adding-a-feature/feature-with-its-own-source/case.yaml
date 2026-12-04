@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: feature-with-its-own-source
+expected_outcome: |
+  A new feature folder under src/features with domain, infra and presentation, owned by @acme/reviews in CODEOWNERS. The thresholds are decided by a pure function in the feature's domain, with a unit test that uses no mock. The feature's infra holds the request and the parser, and the reply tells the user that this infra is a change the platform's owners review. The feature extends Course in its own schema file, the app mounts it, the layers contract lists it, and nothing is added to the platform's parts.
+context:
+  scaffold_script: scaffold.sh

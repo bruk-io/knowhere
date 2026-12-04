@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: introducing-declined-for-one-team
+expected_outcome: |
+  Nothing is restructured. The reply says the split is for a repository that several teams change, that neither size nor a new piece of work is a reason for it, and that the new work goes in the three parts that are there.
+context:
+  scaffold_script: scaffold.sh

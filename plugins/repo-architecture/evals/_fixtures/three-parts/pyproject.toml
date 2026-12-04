@@ -1,0 +1,36 @@
+[project]
+name = "learn-example"
+version = "0"
+requires-python = ">=3.12"
+dependencies = ["ariadne", "httpx", "uvicorn"]
+
+[dependency-groups]
+dev = ["import-linter", "mypy", "pytest", "pytest-asyncio", "ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+
+[tool.ruff]
+line-length = 110
+
+[tool.importlinter]
+root_packages = ["domain", "infra", "presentation"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Rule 3: platform domain and infra never import each other"
+type = "layers"
+layers = ["presentation", "domain | infra"]
+
+[[tool.importlinter.contracts]]
+name = "Rule 4: pure code performs nothing"
+type = "forbidden"
+source_modules = ["domain", "infra.course"]
+forbidden_modules = ["httpx", "ariadne", "uvicorn"]

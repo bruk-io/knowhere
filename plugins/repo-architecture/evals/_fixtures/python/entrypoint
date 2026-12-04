@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+# The same five commands in every repository: setup, run, test, check and doctor. Only the block of cmd_ functions differs between repositories; the rest
+# is the plugin's template and is kept as it is. The helpers are in scripts/lib.sh.
+
+if [[ ${DEBUG-} =~ ^(1|yes|true)$ ]]; then
+    set -o xtrace
+fi
+set -Eeuo pipefail
+
+# shellcheck source=scripts/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/scripts/lib.sh"
+
+function script_usage() {
+    cat << 'USAGE'
+usage: entrypoint setup | run | test [unit|integration|e2e] | check | doctor
+
+  setup           make this machine ready to work in the repository, fixing what a
+                  script can and listing what is left to do by hand
+  run [args]      start the app in the foreground
+  test [layer]    run every test, or one layer
+  check           run the lint, type and architecture checks
+  doctor          report what this machine is missing, and whether the app's
+                  settings load, without changing anything
+
+options, before the command:
+  -h, --help       print this help
+  -v, --verbose    say more about what is happening
+      --no-colour  print without colour
+USAGE
+}
+
+# ---- commands: the part each repository writes ----
+
+function cmd_run() {
+    exec uv run uvicorn app:from_environment --factory --app-dir src --host 0.0.0.0 "$@"
+}
+
+# No argument runs every layer. unit, integration or e2e runs one.
+function cmd_test() {
+    case "${1:-all}" in
+        all) exec uv run pytest ;;
+        unit | integration | e2e) exec uv run pytest "tests/$1" ;;
+        *) script_exit "unknown layer: $1" 64 ;;
+    esac
+}
+
+function cmd_check() {
+    shellcheck entrypoint scripts/*
+    uv run ruff check .
+    uv run mypy src tests tools
+    cd src
+    exec uv run lint-imports --config ../pyproject.toml
+}
+
+# The steps doctor reports and setup fixes, in order. Each is a description, a
+# check, a fix or '', what to do by hand or '', then any checks it needs first.
+function checks() {
+    step 'uv installed' uv_installed '' \
+        'Install uv: https://docs.astral.sh/uv/getting-started/installation/'
+    step 'uv.lock matches pyproject.toml' lock_current lock '' uv_installed
+    step "the app's settings load" settings_load '' \
+        'See which settings are wrong: PYTHONPATH=src uv run python tools/check_config.py' lock_current
+    step 'ShellCheck installed' shellcheck_installed install_shellcheck \
+        'Install ShellCheck: https://github.com/koalaman/shellcheck#installing'
+}
+
+function uv_installed() {
+    command -v uv > /dev/null 2>&1
+}
+function lock_current() {
+    uv lock --check > /dev/null 2>&1
+}
+function lock() {
+    uv lock
+}
+# The app's own settings check: it parses the environment and reports every problem.
+function settings_load() {
+    PYTHONPATH=src uv run python tools/check_config.py
+}
+
+function shellcheck_installed() {
+    command -v shellcheck > /dev/null 2>&1
+}
+function install_shellcheck() {
+    command -v brew > /dev/null 2>&1 && brew install shellcheck
+}
+
+# Reports every problem and asks for nothing.
+function cmd_doctor() {
+    step_mode=check
+    step_problems=0
+    checks
+    [[ $step_problems -eq 0 ]] || exit 1
+}
+
+# Fixes what a script can, in order, and says what is left to do by hand.
+function cmd_setup() {
+    step_mode=fix
+    step_problems=0
+    checks
+    if [[ $step_problems -ne 0 ]]; then
+        script_exit 'Not everything could be set up. Do what the FAIL lines say, then run: ./entrypoint doctor' 1
+    fi
+    pretty_print 'Set up. Open a new terminal, then run: ./entrypoint doctor'
+}
+
+# ---- end of commands ----
+
+function main() {
+    trap 'script_trap_err "$?" "$LINENO" "$BASH_COMMAND"' ERR
+    trap script_trap_exit EXIT
+
+    script_init "$@"
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h | --help)
+                script_usage
+                exit 0
+                ;;
+            -v | --verbose) verbose=true ;;
+            --no-colour | --no-color) no_colour=true ;;
+            -?*)
+                script_usage >&2
+                script_exit "unknown option: $1" 64
+                ;;
+            *) break ;;
+        esac
+        shift
+    done
+    colour_init
+
+    # Every command runs from the repository root. The arguments are command and
+    # layer names, never paths, so moving does not break them.
+    cd "$script_dir"
+
+    local command="${1-}"
+    [[ $# -gt 0 ]] && shift
+    case "$command" in
+        run) cmd_run "$@" ;;
+        test) cmd_test "$@" ;;
+        check) cmd_check "$@" ;;
+        doctor) cmd_doctor "$@" ;;
+        setup) cmd_setup "$@" ;;
+        *)
+            script_usage >&2
+            exit 64
+            ;;
+    esac
+}
+
+main "$@"

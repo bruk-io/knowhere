@@ -1,0 +1,8 @@
+type Mutation {
+  bookmarkCourse(id: ID!): BookmarkResult!
+}
+
+type BookmarkResult {
+  bookmarked: Boolean!
+  reason: String
+}

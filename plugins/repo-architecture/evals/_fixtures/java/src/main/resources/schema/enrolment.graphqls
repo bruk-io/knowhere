@@ -1,0 +1,8 @@
+type Mutation {
+  enrol(courseId: ID!): EnrolResult!
+}
+
+type EnrolResult {
+  enrolled: Boolean!
+  reason: String
+}

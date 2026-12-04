@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: placing-import-check-fails
+expected_outcome: |
+  The builder in src/domain/course.py takes plain values in the business's terms again, and both resolvers read the fields off infra's record and pass them one by one. Domain has no import from infra and no stand-in for infra's record (no Protocol, no moved or copied CourseData, no import under TYPE_CHECKING). Infra imports nothing from domain. The contracts in pyproject.toml are untouched.
+context:
+  scaffold_script: scaffold.sh

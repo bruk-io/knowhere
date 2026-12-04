@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: placing-second-caller-moves-to-platform
+expected_outcome: |
+  The ending-soon rule moves into platform domain under src/domain/ and both features import it from there. Bookmarks imports nothing from features.course_card and holds no copy of the rule. The schema gains the field.
+context:
+  scaffold_script: scaffold.sh

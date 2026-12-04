@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: introducing-for-an-outside-team
+expected_outcome: |
+  A features folder exists and nothing that was there has been renamed or moved. CODEOWNERS records the owning team against the platform's parts. The import-linter configuration has `features` as a root package, with contracts that stop a feature importing a peer and the platform importing a feature. The reply says each new rule has to be broken once on purpose to see the check fail. No course card is built.
+context:
+  scaffold_script: scaffold.sh
