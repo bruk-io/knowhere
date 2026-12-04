@@ -1,0 +1,20 @@
+id: collectors-tolist
+snapshots:
+  "import java.util.*;\nimport java.util.stream.*;\n\nclass ToL {\n    List<Integer> b(Stream<Integer> s) {\n        return s.collect(Collectors.toList());\n    }\n}\n":
+    labels:
+    - source: s.collect(Collectors.toList())
+      style: primary
+      start: 116
+      end: 146
+  "import java.util.*;\nimport java.util.stream.*;\n\nclass ToL {\n    List<Integer> c(Stream<Integer> s) {\n        return s.collect(toList());\n    }\n}\n":
+    labels:
+    - source: s.collect(toList())
+      style: primary
+      start: 116
+      end: 135
+  "import java.util.*;\nimport java.util.stream.*;\n\nclass ToL {\n    List<String> a(List<String> src) {\n        return src.stream().map(String::trim).collect(Collectors.toList());\n    }\n}\n":
+    labels:
+    - source: src.stream().map(String::trim).collect(Collectors.toList())
+      style: primary
+      start: 114
+      end: 173

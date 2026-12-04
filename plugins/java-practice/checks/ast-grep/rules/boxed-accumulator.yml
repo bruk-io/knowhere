@@ -1,0 +1,20 @@
+# Tested: no known false positives on its test cases.
+id: boxed-accumulator
+language: java
+severity: warning
+message: 'A boxed local is updated with a compound assignment, which unboxes and reboxes on every update.'
+note: |
+  Each `+=` on an `Integer`, `Long` or `Double` local allocates a new wrapper object, and
+  in a loop that adds up. Declare the accumulator with the primitive type
+  (`long total = 0;`).
+  (Effective Java, item 6)
+rule:
+  kind: local_variable_declaration
+  all:
+    - has: { field: type, regex: '^(Integer|Long|Double|Float|Short|Byte)$' }
+    - has: { field: declarator, has: { field: name, pattern: $A } }
+    - precedes:
+        stopBy: end
+        has:
+          stopBy: end
+          pattern: $A += $E

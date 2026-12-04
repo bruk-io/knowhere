@@ -1,0 +1,67 @@
+id: writereplace-without-readobject
+valid:
+  - |
+    import java.io.*;
+
+    // the full pattern: writeReplace plus a readObject that blocks direct reads
+    class Temperature implements Serializable {
+        private final double degrees;
+
+        Temperature(double degrees) {
+            this.degrees = degrees;
+        }
+
+        private Object writeReplace() {
+            return new Proxy(degrees);
+        }
+
+        private void readObject(ObjectInputStream in) throws InvalidObjectException {
+            throw new InvalidObjectException("proxy required");
+        }
+
+        private record Proxy(double degrees) implements Serializable {
+            private Object readResolve() {
+                return new Temperature(degrees);
+            }
+        }
+    }
+
+    // no writeReplace at all
+    class Plain implements Serializable {
+        int x;
+    }
+
+    // readResolve alone is a different pattern
+    class Singleton implements Serializable {
+        private Object readResolve() {
+            return null;
+        }
+    }
+
+    // a method that is merely named similarly
+    class Other {
+        Object writeReplaceAll() {
+            return null;
+        }
+    }
+invalid:
+  - |
+    import java.io.*;
+
+    class Temperature implements Serializable {
+        private final double degrees;
+
+        Temperature(double degrees) {
+            this.degrees = degrees;
+        }
+
+        private Object writeReplace() {
+            return new Proxy(degrees);
+        }
+
+        private record Proxy(double degrees) implements Serializable {
+            private Object readResolve() {
+                return new Temperature(degrees);
+            }
+        }
+    }

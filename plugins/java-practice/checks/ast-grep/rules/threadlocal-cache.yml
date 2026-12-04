@@ -1,0 +1,21 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: threadlocal-cache
+language: java
+severity: hint
+message: '`ThreadLocal` caches a constructed object; check which threads run this code.'
+note: |
+  On a bounded pool of platform threads a per-thread cache saves allocations. On
+  virtual threads each task gets a new thread, so the object is built for every task and
+  never reused. Share one immutable or thread-safe instance, or use a bounded pool.
+  Wrongly matches cheap per-thread state that is not a cache, such as an
+  `AtomicInteger` counter.
+  (Effective Java, item 80)
+rule:
+  pattern: ThreadLocal.withInitial($$$ARGS)
+  has:
+    stopBy: end
+    any:
+      - kind: object_creation_expression
+      - kind: method_reference
+        regex: '::new$'
+      - pattern: $T.getInstance($$$)

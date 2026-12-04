@@ -1,0 +1,90 @@
+id: cleaner-lambda-captures-this
+snapshots:
+  "import java.lang.ref.Cleaner;\n\nclass Handle implements AutoCloseable {\n    private static final Cleaner CLEANER = Cleaner.create();\n    private final long fd;\n    private final Cleaner.Cleanable cleanable;\n\n    Handle() {\n        this.fd = 0;\n        this.cleanable = CLEANER.register(this, this::cleanup);\n    }\n\n    void cleanup() {}\n\n    static void release(long fd) {}\n\n    public void close() {\n        cleanable.clean();\n    }\n}\n":
+    labels:
+    - source: CLEANER.register(this, this::cleanup)
+      style: primary
+      start: 268
+      end: 305
+    - source: this
+      style: secondary
+      start: 291
+      end: 295
+    - source: this::cleanup
+      style: secondary
+      start: 291
+      end: 304
+    - source: this::cleanup
+      style: secondary
+      start: 291
+      end: 304
+  "import java.lang.ref.Cleaner;\n\nclass Handle implements AutoCloseable {\n    private static final Cleaner CLEANER = Cleaner.create();\n    private final long fd;\n    private final Cleaner.Cleanable cleanable;\n\n    Handle(int unused) {\n        this.fd = 0;\n        this.cleanable = CLEANER.register(this, () -> cleanup());\n    }\n\n    void cleanup() {}\n\n    static void release(long fd) {}\n\n    public void close() {\n        cleanable.clean();\n    }\n}\n":
+    labels:
+    - source: CLEANER.register(this, () -> cleanup())
+      style: primary
+      start: 278
+      end: 317
+    - source: cleanup
+      style: secondary
+      start: 307
+      end: 314
+    - source: cleanup()
+      style: secondary
+      start: 307
+      end: 316
+    - source: cleanup
+      style: secondary
+      start: 335
+      end: 342
+    - source: void cleanup() {}
+      style: secondary
+      start: 330
+      end: 347
+    - source: |-
+        {
+            private static final Cleaner CLEANER = Cleaner.create();
+            private final long fd;
+            private final Cleaner.Cleanable cleanable;
+
+            Handle(int unused) {
+                this.fd = 0;
+                this.cleanable = CLEANER.register(this, () -> cleanup());
+            }
+
+            void cleanup() {}
+
+            static void release(long fd) {}
+
+            public void close() {
+                cleanable.clean();
+            }
+        }
+      style: secondary
+      start: 69
+      end: 446
+    - source: () -> cleanup()
+      style: secondary
+      start: 301
+      end: 316
+    - source: () -> cleanup()
+      style: secondary
+      start: 301
+      end: 316
+  "import java.lang.ref.Cleaner;\n\nclass Handle implements AutoCloseable {\n    private static final Cleaner CLEANER = Cleaner.create();\n    private final long fd;\n    private final Cleaner.Cleanable cleanable;\n\n    Handle(long fd) {\n        this.fd = fd;\n        this.cleanable = CLEANER.register(this, () -> release(this.fd));\n    }\n\n    void cleanup() {}\n\n    static void release(long fd) {}\n\n    public void close() {\n        cleanable.clean();\n    }\n}\n":
+    labels:
+    - source: CLEANER.register(this, () -> release(this.fd))
+      style: primary
+      start: 276
+      end: 322
+    - source: this
+      style: secondary
+      start: 313
+      end: 317
+    - source: () -> release(this.fd)
+      style: secondary
+      start: 299
+      end: 321
+    - source: () -> release(this.fd)
+      style: secondary
+      start: 299
+      end: 321

@@ -1,0 +1,74 @@
+id: try-finally-close
+valid:
+  - |
+    import java.io.*;
+    import java.util.concurrent.locks.Lock;
+
+    class Closer2 {
+        String read(String path) throws IOException {
+            try (BufferedReader r = new BufferedReader(new FileReader(path))) {
+                return r.readLine();
+            }
+        }
+
+        void lock(Lock lock) {
+            lock.lock();
+            try {
+                work();
+            } finally {
+                lock.unlock();
+            }
+        }
+
+        // a field whose lifetime this method does not own
+        private OutputStream out;
+
+        void shutdown() throws IOException {
+            try {
+                out.flush();
+            } finally {
+                this.out.close();
+            }
+        }
+
+        // try-with-resources plus an unrelated finally
+        void both(String path, Audit audit) throws IOException {
+            try (var in = new FileInputStream(path)) {
+                in.read();
+            } finally {
+                audit.record("read");
+            }
+        }
+
+        void work() {}
+    }
+invalid:
+  - |
+    import java.io.*;
+
+    class Closer {
+        String read(String path) throws IOException {
+            BufferedReader r = new BufferedReader(new FileReader(path));
+            try {
+                return r.readLine();
+            } finally {
+                r.close();
+            }
+        }
+    }
+  - |
+    import java.io.*;
+
+    class Closer {
+        void nullCheck(String path) throws IOException {
+            InputStream in = null;
+            try {
+                in = new FileInputStream(path);
+                in.read();
+            } finally {
+                if (in != null) {
+                    in.close();
+                }
+            }
+        }
+    }

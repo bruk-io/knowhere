@@ -1,0 +1,16 @@
+# Tested: no known false positives on its test cases.
+id: implements-cloneable
+language: java
+severity: warning
+message: 'Type implements `Cloneable`.'
+note: |
+  `Cloneable` changes what `Object.clone` does without declaring a method, creates
+  objects without running a constructor, and cannot copy into final fields. Offer a copy
+  constructor or a static copy factory instead. Keep `Cloneable` only where existing
+  callers rely on `clone()`.
+  (Effective Java, item 13)
+rule:
+  kind: super_interfaces
+  has:
+    kind: type_list
+    has: { regex: '^(java\.lang\.)?Cloneable$' }

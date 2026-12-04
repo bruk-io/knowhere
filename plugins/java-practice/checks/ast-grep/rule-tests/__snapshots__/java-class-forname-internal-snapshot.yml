@@ -1,0 +1,72 @@
+id: java-class-forname-internal
+snapshots:
+  "class Names {\n    Class<?> a() throws Exception {\n        return Class.forName(\"jdk.internal.misc.Unsafe\");\n    }\n}\n":
+    labels:
+    - source: Class.forName("jdk.internal.misc.Unsafe")
+      style: primary
+      start: 65
+      end: 106
+    - source: "\"jdk.internal.misc.Unsafe\""
+      style: secondary
+      start: 79
+      end: 105
+    - source: "\"jdk.internal.misc.Unsafe\""
+      style: secondary
+      start: 79
+      end: 105
+  "class Names {\n    Class<?> b() throws Exception {\n        return Class.forName(\"sun.nio.ch.DirectBuffer\");\n    }\n}\n":
+    labels:
+    - source: Class.forName("sun.nio.ch.DirectBuffer")
+      style: primary
+      start: 65
+      end: 105
+    - source: "\"sun.nio.ch.DirectBuffer\""
+      style: secondary
+      start: 79
+      end: 104
+    - source: "\"sun.nio.ch.DirectBuffer\""
+      style: secondary
+      start: 79
+      end: 104
+  "class Names {\n    Class<?> c(ClassLoader cl) throws Exception {\n        return Class.forName(\"jdk.internal.loader.BootLoader\", true, cl);\n    }\n}\n":
+    labels:
+    - source: Class.forName("jdk.internal.loader.BootLoader", true, cl)
+      style: primary
+      start: 79
+      end: 136
+    - source: "\"jdk.internal.loader.BootLoader\""
+      style: secondary
+      start: 93
+      end: 125
+    - source: "\"jdk.internal.loader.BootLoader\""
+      style: secondary
+      start: 93
+      end: 125
+  "class Names {\n    Class<?> d() throws Exception {\n        return Class.forName(\"sun.security.x509.X500Name\");\n    }\n}\n":
+    labels:
+    - source: Class.forName("sun.security.x509.X500Name")
+      style: primary
+      start: 65
+      end: 108
+    - source: "\"sun.security.x509.X500Name\""
+      style: secondary
+      start: 79
+      end: 107
+    - source: "\"sun.security.x509.X500Name\""
+      style: secondary
+      start: 79
+      end: 107
+  "class Names {\n    Class<?> e(ClassLoader cl) throws Exception {\n        return Class.forName(\"sun.nio.cs.UTF_8\", false, cl);\n    }\n}\n":
+    labels:
+    - source: Class.forName("sun.nio.cs.UTF_8", false, cl)
+      style: primary
+      start: 79
+      end: 123
+    - source: "\"sun.nio.cs.UTF_8\""
+      style: secondary
+      start: 93
+      end: 111
+    - source: "\"sun.nio.cs.UTF_8\""
+      style: secondary
+      start: 93
+      end: 111

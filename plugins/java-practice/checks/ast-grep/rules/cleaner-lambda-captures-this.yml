@@ -1,0 +1,39 @@
+# Tested: no known false positives on its test cases.
+id: cleaner-lambda-captures-this
+language: java
+severity: warning
+message: 'The action registered with a `Cleaner` refers to the object it is meant to clean up after.'
+note: |
+  A `Cleaner` runs the action only once the registered object is unreachable. An action
+  that captures `this`, directly, through a method reference, or by calling an instance
+  method, keeps the object reachable, so the action never runs. Put the state the action
+  needs in a static nested class or a record that holds no reference to the object.
+  (Effective Java, item 8)
+rule:
+  pattern: $C.register(this, $ACTION)
+  has:
+    field: arguments
+    has:
+      any:
+        - kind: lambda_expression
+          has:
+            stopBy: end
+            kind: this
+        - kind: method_reference
+          has: { kind: this }
+        - kind: lambda_expression
+          all:
+            - has:
+                stopBy: end
+                kind: method_invocation
+                all:
+                  - not: { has: { field: object, regex: '.' } }
+                  - has: { field: name, pattern: $M }
+            - inside:
+                stopBy: end
+                kind: class_body
+                has:
+                  kind: method_declaration
+                  all:
+                    - has: { field: name, pattern: $M }
+                    - not: { has: { kind: modifiers, regex: '\bstatic\b' } }

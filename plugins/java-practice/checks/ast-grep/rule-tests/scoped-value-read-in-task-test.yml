@@ -1,0 +1,76 @@
+id: scoped-value-read-in-task
+valid:
+  - |
+    // read before submitting, pass the value in
+    class Jobs {
+        static final ScopedValue<String> TENANT = ScopedValue.newInstance();
+
+        void run(ExecutorService pool) {
+            String tenant = TENANT.get();
+            pool.submit(() -> work(tenant));
+        }
+    }
+  - |
+    // read in the binding thread, inside ScopedValue.where(...).run
+    class Requests {
+        static final ScopedValue<String> USER = ScopedValue.newInstance();
+
+        void handle(String user) {
+            ScopedValue.where(USER, user).run(() -> log(USER.get()));
+        }
+    }
+  - |
+    // a ThreadLocal and a Future read inside a task: not scoped values
+    class Other {
+        static final ThreadLocal<String> USER = new ThreadLocal<>();
+
+        void run(ExecutorService pool, Future<String> f) {
+            pool.submit(() -> USER.get());
+            pool.submit(() -> f.get());
+        }
+    }
+invalid:
+  - |
+    class Jobs {
+        static final ScopedValue<String> TENANT = ScopedValue.newInstance();
+
+        void run(ExecutorService pool) {
+            pool.submit(() -> work(TENANT.get()));
+        }
+    }
+  - |
+    class Async {
+        private static final ScopedValue<User> CURRENT = ScopedValue.newInstance();
+
+        CompletableFuture<String> name() {
+            return CompletableFuture.supplyAsync(() -> CURRENT.get().name());
+        }
+    }
+  - |
+    class Fan {
+        static final ScopedValue<String> KEY = ScopedValue.newInstance();
+
+        void all(ExecutorService pool) throws InterruptedException {
+            pool.invokeAll(List.of(() -> KEY.get(), () -> "x"));
+        }
+    }
+  - |
+    class Exec {
+        static final ScopedValue<String> KEY = ScopedValue.newInstance();
+
+        void go(Executor executor) {
+            executor.execute(() -> {
+                System.out.println(KEY.get());
+            });
+        }
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    class Rebinds {
+        static final ScopedValue<String> KEY = ScopedValue.newInstance();
+
+        void go(ExecutorService pool, String v) {
+            pool.submit(() -> ScopedValue.where(KEY, v).call(() -> KEY.get()));
+        }
+    }

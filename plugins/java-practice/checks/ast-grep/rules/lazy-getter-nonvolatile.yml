@@ -1,0 +1,34 @@
+# Tested: no known false positives on its test cases.
+id: lazy-getter-nonvolatile
+language: java
+severity: warning
+message: 'Lazily initialised field is neither `volatile` nor guarded by a lock.'
+note: |
+  Two threads can both see null and build the value twice, and without `volatile` a
+  thread can see a partly constructed object. Initialise the field eagerly, use a holder
+  class for a static field, or make the field `volatile` and use double-checked locking.
+  If only one thread ever runs this code, suppress the rule with a comment saying so.
+  (Effective Java, item 83)
+rule:
+  all:
+    - any:
+        - pattern: |
+            if ($F == null) { $F = $INIT; }
+        - pattern: |
+            if ($F == null) $F = $INIT;
+    - inside:
+        kind: method_declaration
+        stopBy: end
+        not: { has: { kind: modifiers, regex: '\bsynchronized\b' } }
+    - not:
+        inside:
+          kind: synchronized_statement
+          stopBy: end
+    - inside:
+        kind: class_body
+        stopBy: end
+        has:
+          kind: field_declaration
+          all:
+            - has: { field: declarator, has: { field: name, pattern: $F } }
+            - not: { has: { kind: modifiers, regex: '\b(volatile|final)\b' } }

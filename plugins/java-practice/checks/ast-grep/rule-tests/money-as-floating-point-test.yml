@@ -1,0 +1,49 @@
+id: money-as-floating-point
+valid:
+  - |
+    import java.math.BigDecimal;
+invalid:
+  - |
+    class Pay {
+        private double price;
+    }
+  - |
+    class Pay {
+        private float balance;
+    }
+  - |
+    class Pay {
+        double total = 0;
+    }
+  - |
+    class Pay {
+        void charge(double amount) {
+            double fee = amount * 0.02;
+            double taxRate = 0.13;
+        }
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    import java.math.BigDecimal;
+
+    class Pay2 {
+        private BigDecimal price;
+        private long priceCents;
+        private int total;
+        private double ratio;
+
+        void charge(BigDecimal amount, int cents) {
+            BigDecimal fee = amount.multiply(BigDecimal.ONE);
+            double score = 0.5;
+        }
+
+        // the money word only appears in the initialiser
+        double scale(BigDecimal price) {
+            double ratio = price.doubleValue() / 2;
+            return ratio;
+        }
+
+        // a name that contains the word but is not money
+        private double totalDistance;
+    }

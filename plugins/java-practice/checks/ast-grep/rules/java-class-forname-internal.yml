@@ -1,0 +1,23 @@
+# Tested: no known false positives on its test cases.
+id: java-class-forname-internal
+language: java
+severity: warning
+message: '`Class.forName` loads a JDK-internal class (`jdk.internal.*` or `sun.*`).'
+note: |
+  Their modules do not export these packages, so the class cannot be used without
+  `--add-exports` or `--add-opens`, and it can change or disappear in any JDK update.
+  Use the supported API that replaces it. `sun.misc` and `sun.reflect` are not matched
+  here, because the `jdk.unsupported` module still exports them.
+  (Effective Java, item 65)
+rule:
+  all:
+    - pattern: Class.forName($$$ARGS)
+    - has:
+        field: arguments
+        has:
+          nthChild: 1
+          kind: string_literal
+          all:
+            - regex: '^"(jdk\.internal|sun)\.'
+            - not:
+                regex: '^"sun\.(misc|reflect)\.'

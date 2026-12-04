@@ -1,0 +1,15 @@
+# Tested: no known false positives on its test cases.
+id: java-set-accessible-true
+language: java
+severity: warning
+message: '`setAccessible(true)` reaches past access control.'
+note: |
+  Deep reflection breaks encapsulation and fails on packages a module does not open.
+  Use an interface, or a `MethodHandles.Lookup` that the owning class hands out, or
+  open the package to the one framework that needs it. Confine unavoidable uses to one
+  helper class and suppress this rule there with the reason.
+  (Effective Java, item 65)
+rule:
+  any:
+    - pattern: $X.setAccessible(true)
+    - pattern: AccessibleObject.setAccessible($ARR, true)

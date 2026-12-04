@@ -1,0 +1,20 @@
+# Tested: no known false positives on its test cases.
+id: implements-serializable
+language: java
+severity: warning
+message: 'Class implements `Serializable`.'
+note: |
+  Serializable makes the private fields part of a published format, adds a hidden
+  constructor that skips the class's checks, and exposes the class to deserialization
+  attacks. Prefer an explicit data format such as JSON or Protocol Buffers. Where a
+  framework requires `Serializable`, name it in a comment and declare
+  `serialVersionUID`.
+  (Effective Java, item 86)
+rule:
+  kind: class_declaration
+  has:
+    field: interfaces
+    has:
+      kind: type_list
+      has:
+        regex: '^(java\.io\.)?Serializable$'

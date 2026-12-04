@@ -1,0 +1,60 @@
+id: default-in-pattern-switch
+valid:
+  - |
+    sealed interface Reading permits Celsius, Kelvin {}
+    record Celsius(double value) implements Reading {}
+    record Kelvin(double value) implements Reading {}
+
+    class DefaultInPatternSwitchNegative {
+        double celsius(Reading reading) {
+            return switch (reading) {
+                case Celsius c -> c.value();
+                case Kelvin k -> k.value() - 273.15;
+            };
+        }
+
+        int code(String name) {
+            return switch (name) {
+                case "a" -> 1;
+                default -> 0;
+            };
+        }
+
+        int legacy(int n) {
+            switch (n) {
+                case 1:
+                    return 10;
+                default:
+                    return 0;
+            }
+        }
+    }
+invalid:
+  - |
+    sealed interface Reading permits Celsius, Kelvin {}
+    record Celsius(double value) implements Reading {}
+    record Kelvin(double value) implements Reading {}
+    record Pair(Reading left, Reading right) {}
+
+    class DefaultInPatternSwitchPositive {
+        double celsius(Reading reading) {
+            return switch (reading) {
+                case Celsius c -> c.value();
+                default -> 0;
+            };
+        }
+    }
+  - |
+    sealed interface Reading permits Celsius, Kelvin {}
+    record Celsius(double value) implements Reading {}
+    record Kelvin(double value) implements Reading {}
+    record Pair(Reading left, Reading right) {}
+
+    class DefaultInPatternSwitchPositive {
+        String describe(Object pair) {
+            return switch (pair) {
+                case Pair(Celsius a, Celsius b) -> "both celsius";
+                default -> "mixed";
+            };
+        }
+    }

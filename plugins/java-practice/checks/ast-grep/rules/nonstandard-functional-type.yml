@@ -1,0 +1,18 @@
+# Tested: no known false positives on its test cases.
+id: nonstandard-functional-type
+language: java
+severity: warning
+message: 'General functional type used where a more specific standard interface exists.'
+note: |
+  `Function<T, Boolean>` is a `Predicate<T>`, `Function<T, T>` a `UnaryOperator<T>`,
+  `BiFunction<T, T, T>` a `BinaryOperator<T>`, and `Supplier<Void>` a `Runnable`. The
+  specific interface states the intent, brings combinators such as `negate` and `and`,
+  and avoids a boxed `Boolean` that can be null.
+  (Effective Java, item 44)
+rule:
+  any:
+    - pattern: Function<$A, Boolean>
+    - pattern: BiFunction<$A, $A, Boolean>
+    - pattern: Function<$A, $A>
+    - pattern: BiFunction<$A, $A, $A>
+    - pattern: Supplier<Void>

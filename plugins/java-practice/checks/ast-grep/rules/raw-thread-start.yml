@@ -1,0 +1,28 @@
+# Tested: no known false positives on its test cases.
+id: raw-thread-start
+language: java
+severity: warning
+message: 'Starts a `Thread` directly.'
+note: |
+  A hand-started thread has no owner that waits for it, sees its failure or limits
+  how many run at once. Submit tasks to an `ExecutorService` opened in
+  try-with-resources, a virtual-thread-per-task executor for blocking work. A
+  long-lived, named daemon thread is a reasonable exception.
+  (Effective Java, item 80)
+rule:
+  any:
+    - pattern: new Thread($$$ARGS).start()
+    - kind: expression_statement
+      has:
+        pattern: $T.start()
+      follows:
+        stopBy: end
+        kind: local_variable_declaration
+        all:
+          - has: { field: declarator, has: { field: name, pattern: $T } }
+          - has:
+              field: declarator
+              has:
+                field: value
+                kind: object_creation_expression
+                has: { field: type, regex: '^Thread$' }

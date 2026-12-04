@@ -1,0 +1,66 @@
+id: parallel-stream
+valid:
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class Par2 {
+        long a(List<Integer> l) {
+            return l.stream().count();
+        }
+
+        long b(List<Integer> l) {
+            return l.stream().sequential().count();
+        }
+
+        // Reactor and similar: not a java.util.stream
+        void c(Flux<String> flux) {
+            flux.parallel().runOn(Schedulers.parallel());
+        }
+
+        void d(Executor e) {
+            e.parallel();
+            Schedulers.parallel();
+        }
+
+        String s() {
+            return "parallel";
+        }
+    }
+invalid:
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class Par {
+        long a(List<Integer> l) {
+            return l.parallelStream().count();
+        }
+    }
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class Par {
+        long b(List<Integer> l) {
+            return l.stream().parallel().count();
+        }
+    }
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class Par {
+        long c() {
+            return IntStream.range(0, 10).parallel().sum();
+        }
+    }
+  - |
+    import java.util.*;
+    import java.util.stream.*;
+
+    class Par {
+        long d(int[] xs) {
+            return Arrays.stream(xs).filter(x -> x > 0).parallel().count();
+        }
+    }

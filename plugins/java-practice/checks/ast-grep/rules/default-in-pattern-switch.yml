@@ -1,0 +1,22 @@
+# Tested: no known false positives on its test cases.
+id: default-in-pattern-switch
+language: java
+severity: warning
+message: '`default` branch in a switch over type or record patterns.'
+note: |
+  When the selector is a sealed type, a `default` stops the compiler from reporting a
+  newly permitted subtype that the switch does not handle. Remove it and list every
+  case. Keep it when the selector is not sealed (this rule cannot see the type), or when
+  the sealed type can gain subtypes compiled separately from this switch.
+  (Effective Java, items 23 and 34)
+rule:
+  kind: switch_label
+  regex: '^default$'
+  inside:
+    kind: switch_block
+    stopBy: end
+    has:
+      stopBy: end
+      any:
+        - kind: type_pattern
+        - kind: record_pattern

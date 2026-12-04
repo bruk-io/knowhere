@@ -1,0 +1,42 @@
+id: wrapper-constructor
+snapshots:
+  "class Wrap {\n    Object a() {\n        return new Integer(5);\n    }\n}\n":
+    labels:
+    - source: new Integer(5)
+      style: primary
+      start: 45
+      end: 59
+    - source: Integer
+      style: secondary
+      start: 49
+      end: 56
+  "class Wrap {\n    Object b() {\n        return new Boolean(true);\n    }\n}\n":
+    labels:
+    - source: new Boolean(true)
+      style: primary
+      start: 45
+      end: 62
+    - source: Boolean
+      style: secondary
+      start: 49
+      end: 56
+  "class Wrap {\n    Object c(String s) {\n        return new Long(s);\n    }\n}\n":
+    labels:
+    - source: new Long(s)
+      style: primary
+      start: 53
+      end: 64
+    - source: Long
+      style: secondary
+      start: 57
+      end: 61
+  "class Wrap {\n    Object d() {\n        return new Character('x');\n    }\n}\n":
+    labels:
+    - source: new Character('x')
+      style: primary
+      start: 45
+      end: 63
+    - source: Character
+      style: secondary
+      start: 49
+      end: 58

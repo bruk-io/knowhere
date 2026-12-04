@@ -1,0 +1,18 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: record-getter-name
+language: java
+severity: hint
+message: 'Record method named `getX`; record accessors take the component''s name.'
+note: |
+  A record generates `x()`, not `getX()`, so a `getX()` method gives one value two names
+  or mixes two conventions. Use the generated accessor, and name derived values as nouns,
+  such as `area()`.
+  Wrongly matches a derived value that a framework needs in getter form, such as
+  `getArea()` for a bean-based template engine.
+  (Effective Java, item 68)
+rule:
+  kind: method_declaration
+  has: { field: name, regex: '^get[A-Z]' }
+  inside:
+    kind: class_body
+    inside: { kind: record_declaration }

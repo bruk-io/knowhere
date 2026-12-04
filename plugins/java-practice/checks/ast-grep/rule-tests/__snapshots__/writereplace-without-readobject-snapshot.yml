@@ -1,0 +1,43 @@
+id: writereplace-without-readobject
+snapshots:
+  "import java.io.*;\n\nclass Temperature implements Serializable {\n    private final double degrees;\n\n    Temperature(double degrees) {\n        this.degrees = degrees;\n    }\n\n    private Object writeReplace() {\n        return new Proxy(degrees);\n    }\n\n    private record Proxy(double degrees) implements Serializable {\n        private Object readResolve() {\n            return new Temperature(degrees);\n        }\n    }\n}\n":
+    labels:
+    - source: |-
+        class Temperature implements Serializable {
+            private final double degrees;
+
+            Temperature(double degrees) {
+                this.degrees = degrees;
+            }
+
+            private Object writeReplace() {
+                return new Proxy(degrees);
+            }
+
+            private record Proxy(double degrees) implements Serializable {
+                private Object readResolve() {
+                    return new Temperature(degrees);
+                }
+            }
+        }
+      style: primary
+      start: 19
+      end: 417
+    - source: writeReplace
+      style: secondary
+      start: 190
+      end: 202
+    - source: |-
+        private Object writeReplace() {
+                return new Proxy(degrees);
+            }
+      style: secondary
+      start: 175
+      end: 247
+    - source: |-
+        private Object writeReplace() {
+                return new Proxy(degrees);
+            }
+      style: secondary
+      start: 175
+      end: 247

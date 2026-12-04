@@ -1,0 +1,75 @@
+id: public-returns-stream
+valid:
+  - |
+    import java.util.List;
+    import java.util.stream.*;
+
+    public class Api2 {
+        Stream<String> pkg() {
+            return Stream.of("a");
+        }
+
+        private Stream<String> priv() {
+            return Stream.of("a");
+        }
+
+        protected Stream<String> prot() {
+            return Stream.of("a");
+        }
+
+        public List<String> list() {
+            return List.of();
+        }
+
+        public StreamSupplier<String> supplier() {
+            return null;
+        }
+
+        public void consume(Stream<String> in) {}
+
+        public String join() {
+            return Stream.of("a").collect(Collectors.joining());
+        }
+    }
+invalid:
+  - |
+    import java.util.stream.*;
+
+    public class Api {
+        public Stream<String> names() {
+            return Stream.of("a");
+        }
+    }
+  - |
+    import java.util.stream.*;
+
+    public class Api {
+        @Override
+        public Stream<String> items() {
+            return Stream.empty();
+        }
+    }
+  - |
+    import java.util.stream.*;
+
+    public class Api {
+        public static Stream<Integer> numbers() {
+            return Stream.of(1);
+        }
+    }
+  - |
+    import java.util.stream.*;
+
+    public class Api {
+        public IntStream ints() {
+            return IntStream.empty();
+        }
+    }
+  - |
+    import java.util.stream.*;
+
+    public class Api {
+        public java.util.stream.Stream<String> qualified() {
+            return Stream.empty();
+        }
+    }

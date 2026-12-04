@@ -1,0 +1,52 @@
+id: boxed-field
+snapshots:
+  "class Dto {\n    Double ratio;\n}\n":
+    labels:
+    - source: Double ratio;
+      style: primary
+      start: 16
+      end: 29
+    - source: Double
+      style: secondary
+      start: 16
+      end: 22
+  "class Dto {\n    private Boolean enabled = Boolean.TRUE;\n}\n":
+    labels:
+    - source: private Boolean enabled = Boolean.TRUE;
+      style: primary
+      start: 16
+      end: 55
+    - source: Boolean
+      style: secondary
+      start: 24
+      end: 31
+  "class Dto {\n    private Integer count = 0;\n}\n":
+    labels:
+    - source: private Integer count = 0;
+      style: primary
+      start: 16
+      end: 42
+    - source: Integer
+      style: secondary
+      start: 24
+      end: 31
+  "class Dto {\n    private final Long total = 0L;\n}\n":
+    labels:
+    - source: private final Long total = 0L;
+      style: primary
+      start: 16
+      end: 46
+    - source: Long
+      style: secondary
+      start: 30
+      end: 34
+  ? "import java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.atomic.AtomicInteger;\n\nclass Plain {\n    private int count;\n    private boolean enabled;\n    private final Map<String, Integer> byName = Map.of();\n    private final List<Long> ids = List.of();\n    private final AtomicInteger hits = new AtomicInteger();\n    private String name;\n    private Integer[] array;\n\n    // annotated: managed by a framework, where null is meaningful\n    @Column(name = \"id\")\n    private Long id;\n\n    @Nullable\n    private Integer timeout;\n\n    // a local is not a field\n    void run() {\n        Integer local = 1;\n    }\n\n    // \"null means unset\" with no annotation: the rule cannot tell\n    private Integer timeoutOverride;\n}\n\n// classes a persistence framework manages: a wrapper type carries null (not yet persisted, nullable column)\n@Entity\nclass Customer {\n    private Long id;\n    private Integer loyaltyPoints;\n    private Boolean verified;\n}\n\n@jakarta.persistence.MappedSuperclass\nabstract class Audited {\n    private Long version;\n}\n\n@Embeddable(name = \"money\")\nclass Money {\n    private Integer cents;\n}\n\n// record components are not fields\nrecord Point(Integer x, Long y) {}\n"
+  : labels:
+    - source: private Integer timeoutOverride;
+      style: primary
+      start: 691
+      end: 723
+    - source: Integer
+      style: secondary
+      start: 699
+      end: 706

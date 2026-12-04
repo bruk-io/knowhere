@@ -1,0 +1,21 @@
+# Tested: no known false positives on its test cases.
+id: java-sun-misc-unsafe
+language: java
+severity: warning
+message: 'Uses `sun.misc.Unsafe`.'
+note: |
+  The memory-access methods of `sun.misc.Unsafe` are deprecated for removal (JEP 471,
+  JDK 23). Use `VarHandle` for field and array access and `MemorySegment` for off-heap
+  memory. When the use is inside a dependency, upgrade the dependency.
+  (Effective Java, item 66)
+rule:
+  any:
+    - pattern: import sun.misc.Unsafe;
+    - all:
+        - pattern: Class.forName($$$ARGS)
+        - has:
+            field: arguments
+            has:
+              nthChild: 1
+              kind: string_literal
+              regex: '^"sun\.misc\.Unsafe"$'

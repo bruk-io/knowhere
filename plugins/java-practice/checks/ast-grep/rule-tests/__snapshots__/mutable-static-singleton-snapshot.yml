@@ -1,0 +1,104 @@
+id: mutable-static-singleton
+snapshots:
+  "class Config {\n    private static Config instance;\n\n    private Config() {}\n\n    static Config get() {\n        if (instance == null) {\n            instance = new Config();\n        }\n        return instance;\n    }\n}\n":
+    labels:
+    - source: private static Config instance;
+      style: primary
+      start: 19
+      end: 50
+    - source: Config
+      style: secondary
+      start: 34
+      end: 40
+    - source: private static
+      style: secondary
+      start: 19
+      end: 33
+    - source: Config
+      style: secondary
+      start: 6
+      end: 12
+    - source: |-
+        class Config {
+            private static Config instance;
+
+            private Config() {}
+
+            static Config get() {
+                if (instance == null) {
+                    instance = new Config();
+                }
+                return instance;
+            }
+        }
+      style: secondary
+      start: 0
+      end: 214
+    - source: private
+      style: secondary
+      start: 56
+      end: 63
+    - source: private Config() {}
+      style: secondary
+      start: 56
+      end: 75
+    - source: |-
+        {
+            private static Config instance;
+
+            private Config() {}
+
+            static Config get() {
+                if (instance == null) {
+                    instance = new Config();
+                }
+                return instance;
+            }
+        }
+      style: secondary
+      start: 13
+      end: 214
+  "class Registry {\n    private static volatile Registry INSTANCE;\n\n    private Registry() {}\n}\n":
+    labels:
+    - source: private static volatile Registry INSTANCE;
+      style: primary
+      start: 21
+      end: 63
+    - source: Registry
+      style: secondary
+      start: 45
+      end: 53
+    - source: private static volatile
+      style: secondary
+      start: 21
+      end: 44
+    - source: Registry
+      style: secondary
+      start: 6
+      end: 14
+    - source: |-
+        class Registry {
+            private static volatile Registry INSTANCE;
+
+            private Registry() {}
+        }
+      style: secondary
+      start: 0
+      end: 92
+    - source: private
+      style: secondary
+      start: 69
+      end: 76
+    - source: private Registry() {}
+      style: secondary
+      start: 69
+      end: 90
+    - source: |-
+        {
+            private static volatile Registry INSTANCE;
+
+            private Registry() {}
+        }
+      style: secondary
+      start: 15
+      end: 92

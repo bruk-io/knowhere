@@ -1,0 +1,68 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: blocking-in-static-initialiser
+language: java
+severity: hint
+message: 'Blocking call in a static initialiser.'
+note: |
+  A class initialiser runs while the JVM holds the class's initialisation lock. On JDK
+  25 a virtual thread that blocks there stays pinned to its carrier (JFR reports
+  "VM call to <class>.<clinit> on stack"), and every other thread that touches the
+  class waits; two classes whose initialisers wait on each other deadlock. Keep static
+  initialisers to cheap, local work: load files, open connections and wait for other
+  threads lazily, in a method called after startup, or in an injected component.
+  Checked calls: `Thread.sleep`, `join()`, `get()` on a future, `HttpClient.send`,
+  `Files.read*` and `Files.lines`, `new Socket(...)` and `read(...)`. Lambdas and
+  anonymous classes created in the initialiser are skipped, since their bodies run
+  later.
+  Wrongly matches a `join()` or `read(...)` that does not block, such as `join()` on
+  an already completed future or `read` on a `ByteArrayInputStream`.
+  (Effective Java, item 79)
+utils:
+  blocking-call:
+    any:
+      - pattern: Thread.sleep($$$)
+      - pattern: $T.join()
+      - pattern: $F.get($TIMEOUT, $UNIT)
+      - all:
+          - pattern: $F.get()
+          - any:
+              - has:
+                  field: object
+                  kind: method_invocation
+                  has: { field: name, regex: '^(submit|supplyAsync|runAsync|schedule)$' }
+              - inside:
+                  kind: program
+                  stopBy: end
+                  has:
+                    stopBy: end
+                    any:
+                      - kind: field_declaration
+                      - kind: local_variable_declaration
+                    all:
+                      - has: { field: type, regex: '^(java\.util\.concurrent\.)?(Completable|Scheduled|Runnable)?Future(<|$)' }
+                      - has: { field: declarator, has: { field: name, pattern: $F } }
+      - all:
+          - pattern: $C.send($REQ, $HANDLER)
+          - has: { field: arguments, has: { stopBy: end, regex: 'BodyHandlers' } }
+      - kind: method_invocation
+        all:
+          - has: { field: object, regex: '^(java\.nio\.file\.)?Files$' }
+          - has: { field: name, regex: '^(read\w*|lines)$' }
+      - pattern: new Socket($A, $$$B)
+      - pattern: $IN.read($$$)
+  stop-at-deferred-code:
+    any:
+      - kind: lambda_expression
+      - kind: method_declaration
+      - kind: constructor_declaration
+      - kind: class_body
+rule:
+  matches: blocking-call
+  any:
+    - inside:
+        kind: static_initializer
+        stopBy: { matches: stop-at-deferred-code }
+    - inside:
+        kind: field_declaration
+        has: { kind: modifiers, has: { regex: '^static$' } }
+        stopBy: { matches: stop-at-deferred-code }

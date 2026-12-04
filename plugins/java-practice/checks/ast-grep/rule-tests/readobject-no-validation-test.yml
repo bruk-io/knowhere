@@ -1,0 +1,43 @@
+id: readobject-no-validation
+valid:
+  - |
+    import java.io.IOException;
+    import java.io.InvalidObjectException;
+    import java.io.ObjectInputStream;
+    import java.io.Serializable;
+    import java.util.Objects;
+
+    class CheckedWindow implements Serializable {
+        private long opens;
+        private long closes;
+
+        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+            in.defaultReadObject();
+            if (opens > closes) {
+                throw new InvalidObjectException("opens after closes");
+            }
+        }
+    }
+
+    class NamedWindow implements Serializable {
+        private String name;
+
+        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+            in.defaultReadObject();
+            Objects.requireNonNull(name, "name");
+        }
+    }
+invalid:
+  - |
+    import java.io.IOException;
+    import java.io.ObjectInputStream;
+    import java.io.Serializable;
+
+    class Window implements Serializable {
+        private long opens;
+        private long closes;
+
+        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+            in.defaultReadObject();
+        }
+    }

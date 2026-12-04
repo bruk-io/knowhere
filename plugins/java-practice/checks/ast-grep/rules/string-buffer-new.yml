@@ -1,0 +1,26 @@
+# Tested: no known false positives on its test cases.
+id: string-buffer-new
+language: java
+severity: warning
+message: 'Uses `StringBuffer`.'
+note: |
+  `StringBuffer` synchronizes every call, which buys nothing for a builder used by one
+  thread. Use `StringBuilder`, or plain `+` for a single expression. Methods that pass
+  it to `Matcher.appendReplacement` or `appendTail` are skipped, although both have
+  taken a `StringBuilder` since JDK 9.
+  (Effective Java, item 63)
+rule:
+  any:
+    - pattern: new StringBuffer($$$)
+    - pattern: StringBuffer $V = $$$
+  not:
+    inside:
+      stopBy: end
+      any:
+        - kind: method_declaration
+        - kind: constructor_declaration
+      has:
+        stopBy: end
+        any:
+          - pattern: $M.appendReplacement($$$)
+          - pattern: $M.appendTail($$$)

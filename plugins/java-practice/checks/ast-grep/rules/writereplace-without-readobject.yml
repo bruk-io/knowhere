@@ -1,0 +1,24 @@
+# Tested: no known false positives on its test cases.
+id: writereplace-without-readobject
+language: java
+severity: warning
+message: 'Class has `writeReplace` but no `readObject` that refuses direct deserialization.'
+note: |
+  A serialization proxy protects the class only if the class also refuses to be read
+  directly; otherwise a crafted stream of the real class skips the proxy. Add a private
+  `readObject(ObjectInputStream)` that throws `InvalidObjectException`. Records and enums
+  need no such method.
+  (Effective Java, item 90)
+rule:
+  kind: class_declaration
+  has:
+    field: body
+    has:
+      kind: method_declaration
+      has: { field: name, regex: ^writeReplace$ }
+  not:
+    has:
+      field: body
+      has:
+        kind: method_declaration
+        has: { field: name, regex: ^readObject$ }

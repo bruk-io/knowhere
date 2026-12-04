@@ -1,0 +1,90 @@
+id: public-returns-stream
+snapshots:
+  "import java.util.stream.*;\n\npublic class Api {\n    @Override\n    public Stream<String> items() {\n        return Stream.empty();\n    }\n}\n":
+    labels:
+    - source: |-
+        @Override
+            public Stream<String> items() {
+                return Stream.empty();
+            }
+      style: primary
+      start: 51
+      end: 133
+    - source: |-
+        @Override
+            public
+      style: secondary
+      start: 51
+      end: 71
+    - source: Stream<String>
+      style: secondary
+      start: 72
+      end: 86
+  "import java.util.stream.*;\n\npublic class Api {\n    public IntStream ints() {\n        return IntStream.empty();\n    }\n}\n":
+    labels:
+    - source: |-
+        public IntStream ints() {
+                return IntStream.empty();
+            }
+      style: primary
+      start: 51
+      end: 116
+    - source: public
+      style: secondary
+      start: 51
+      end: 57
+    - source: IntStream
+      style: secondary
+      start: 58
+      end: 67
+  "import java.util.stream.*;\n\npublic class Api {\n    public Stream<String> names() {\n        return Stream.of(\"a\");\n    }\n}\n":
+    labels:
+    - source: |-
+        public Stream<String> names() {
+                return Stream.of("a");
+            }
+      style: primary
+      start: 51
+      end: 119
+    - source: public
+      style: secondary
+      start: 51
+      end: 57
+    - source: Stream<String>
+      style: secondary
+      start: 58
+      end: 72
+  "import java.util.stream.*;\n\npublic class Api {\n    public java.util.stream.Stream<String> qualified() {\n        return Stream.empty();\n    }\n}\n":
+    labels:
+    - source: |-
+        public java.util.stream.Stream<String> qualified() {
+                return Stream.empty();
+            }
+      style: primary
+      start: 51
+      end: 140
+    - source: public
+      style: secondary
+      start: 51
+      end: 57
+    - source: java.util.stream.Stream<String>
+      style: secondary
+      start: 58
+      end: 89
+  "import java.util.stream.*;\n\npublic class Api {\n    public static Stream<Integer> numbers() {\n        return Stream.of(1);\n    }\n}\n":
+    labels:
+    - source: |-
+        public static Stream<Integer> numbers() {
+                return Stream.of(1);
+            }
+      style: primary
+      start: 51
+      end: 127
+    - source: public static
+      style: secondary
+      start: 51
+      end: 64
+    - source: Stream<Integer>
+      style: secondary
+      start: 65
+      end: 80

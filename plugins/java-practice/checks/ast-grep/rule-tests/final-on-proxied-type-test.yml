@@ -1,0 +1,69 @@
+id: final-on-proxied-type
+valid:
+  - |
+    // a final plain class
+    public final class Money {
+        public final long cents() { return 0; }
+    }
+  - |
+    // a final record, annotated for validation binding
+    @Validated
+    public record Settings(String name) {}
+  - |
+    // a final utility class
+    public final class Strings {
+        private Strings() {}
+        public static String trim(String s) { return s.strip(); }
+    }
+  - |
+    // a non-final framework class with non-final advised methods
+    @Service
+    public class OrderService {
+        @Transactional
+        public void place(Order order) {}
+        public static final int LIMIT = 10;
+    }
+  - |
+    // final private and static methods are never proxied
+    @Service
+    public class Billing {
+        private final void audit() {}
+        static final void helper() {}
+    }
+  - |
+    // an annotation whose name only ends like a framework one
+    @MyEntity
+    public final class Row {}
+  - |
+    // final method with an unrelated annotation in a plain class
+    public class Shape {
+        @Override
+        public final String toString() { return "shape"; }
+    }
+invalid:
+  - |
+    @Entity
+    public final class Customer {
+        @Id Long id;
+    }
+  - |
+    @org.springframework.context.annotation.Configuration
+    final class AppConfig {}
+  - |
+    @Service
+    public class Payments {
+        public final void refund(long id) {}
+    }
+  - |
+    public class Ledger {
+        @Transactional
+        public final void post(Entry entry) {}
+    }
+  - |
+    public final class Reports {
+        @Cacheable("reports")
+        public Report daily() { return null; }
+    }
+  - |
+    @Transactional
+    public final class AccountService {}

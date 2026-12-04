@@ -1,0 +1,23 @@
+# Tested: no known false positives on its test cases.
+id: extends-jdk-collection
+language: java
+severity: warning
+message: 'Class extends a JDK collection implementation.'
+note: |
+  A subclass of `ArrayList`, `HashMap` and the like depends on how the parent calls its
+  own methods, so an overridden `add` or `put` can be skipped or run twice when the JDK
+  changes. Hold the collection in a private field and forward to it, or extend
+  `AbstractList` or `AbstractMap`, which are documented for extension.
+  (Effective Java, item 18)
+rule:
+  kind: superclass
+  has:
+    any:
+      - kind: type_identifier
+        regex: '^((Array|Linked)?List|(Hash|LinkedHash|Tree)(Set|Map)|Vector|Stack|Hashtable)$'
+      - kind: generic_type
+        has: { kind: type_identifier, regex: '^((Array|Linked)?List|(Hash|LinkedHash|Tree)(Set|Map)|Vector|Stack|Hashtable)$' }
+      - kind: scoped_type_identifier
+        regex: '^java\.util\.((Array|Linked)?List|(Hash|LinkedHash|Tree)(Set|Map)|Vector|Stack|Hashtable)$'
+      - kind: generic_type
+        has: { kind: scoped_type_identifier, regex: '^java\.util\.((Array|Linked)?List|(Hash|LinkedHash|Tree)(Set|Map)|Vector|Stack|Hashtable)$' }

@@ -1,0 +1,48 @@
+id: java-native-method
+snapshots:
+  "class Jni {\n    @Deprecated\n    native String name();\n}\n":
+    labels:
+    - source: |-
+        @Deprecated
+            native String name();
+      style: primary
+      start: 16
+      end: 53
+    - source: native
+      style: secondary
+      start: 32
+      end: 38
+    - source: |-
+        @Deprecated
+            native
+      style: secondary
+      start: 16
+      end: 38
+  "class Jni {\n    private static native int add(int a, int b);\n}\n":
+    labels:
+    - source: private static native int add(int a, int b);
+      style: primary
+      start: 16
+      end: 60
+    - source: native
+      style: secondary
+      start: 31
+      end: 37
+    - source: private static native
+      style: secondary
+      start: 16
+      end: 37
+  "class Jni {\n    public native void run();\n}\n":
+    labels:
+    - source: public native void run();
+      style: primary
+      start: 16
+      end: 41
+    - source: native
+      style: secondary
+      start: 23
+      end: 29
+    - source: public native
+      style: secondary
+      start: 16
+      end: 29

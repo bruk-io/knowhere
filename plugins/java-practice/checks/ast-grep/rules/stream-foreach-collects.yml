@@ -1,0 +1,24 @@
+# Tested: no known false positives on its test cases.
+id: stream-foreach-collects
+language: java
+severity: warning
+message: '`forEach` adds each element to a collection outside the stream.'
+note: |
+  Building a collection by side effect from `forEach` hides the result, breaks when the
+  stream is made parallel, and is longer than collecting. Use `toList()`,
+  `collect(Collectors.toMap(...))` or another collector.
+  (Effective Java, item 46)
+rule:
+  all:
+    - any:
+        - pattern: $S.stream().forEach($X -> $C.add($$$ARGS))
+        - pattern: $S.stream().forEach($X -> $C.put($$$ARGS))
+        - pattern: $S.stream().forEach($X -> $C.addAll($$$ARGS))
+        - pattern: $S.stream().forEach($C::add)
+        - pattern: $S.stream().forEach($C::put)
+        - pattern: $S.stream().forEach($C::addAll)
+    - not:
+        any:
+          - pattern: $S.stream().forEach($X -> $X.add($$$ARGS))
+          - pattern: $S.stream().forEach($X -> $X.put($$$ARGS))
+          - pattern: $S.stream().forEach($X -> $X.addAll($$$ARGS))

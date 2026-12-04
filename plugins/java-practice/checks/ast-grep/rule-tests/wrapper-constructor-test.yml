@@ -1,0 +1,64 @@
+id: wrapper-constructor
+valid:
+  - |
+    import java.math.BigInteger;
+    import java.util.concurrent.atomic.AtomicInteger;
+
+    class Wrap2 {
+        Object a() {
+            return Integer.valueOf(5);
+        }
+
+        Object b() {
+            return Boolean.TRUE;
+        }
+
+        Object c() {
+            return new BigInteger("5");
+        }
+
+        Object d() {
+            return new AtomicInteger(0);
+        }
+
+        Object e() {
+            return new Integer[5];
+        }
+
+        Object f() {
+            return new Object();
+        }
+
+        Object g(java.util.List<Integer> list, int i) {
+            return list.remove(Integer.valueOf(i));
+        }
+
+        Object h() {
+            return new IntegerHolder(3);
+        }
+    }
+invalid:
+  - |
+    class Wrap {
+        Object a() {
+            return new Integer(5);
+        }
+    }
+  - |
+    class Wrap {
+        Object b() {
+            return new Boolean(true);
+        }
+    }
+  - |
+    class Wrap {
+        Object c(String s) {
+            return new Long(s);
+        }
+    }
+  - |
+    class Wrap {
+        Object d() {
+            return new Character('x');
+        }
+    }

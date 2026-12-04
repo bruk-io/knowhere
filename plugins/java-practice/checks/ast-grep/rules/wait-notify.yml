@@ -1,0 +1,19 @@
+# Tested: no known false positives on its test cases.
+id: wait-notify
+language: java
+severity: warning
+message: 'Uses `wait`, `notify` or `notifyAll`.'
+note: |
+  Monitor methods are easy to get wrong: missed signals, spurious wake-ups and waits
+  outside a loop. Use the `java.util.concurrent` tools instead, such as
+  `CountDownLatch`, `Semaphore`, `BlockingQueue` or `CompletableFuture`. Low-level code
+  that implements a synchronizer is the exception.
+  (Effective Java, item 81)
+rule:
+  any:
+    - pattern: wait($$$)
+    - pattern: $O.wait($$$)
+    - pattern: notify()
+    - pattern: $O.notify()
+    - pattern: notifyAll()
+    - pattern: $O.notifyAll()

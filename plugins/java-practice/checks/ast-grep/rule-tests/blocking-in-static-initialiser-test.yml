@@ -1,0 +1,142 @@
+id: blocking-in-static-initialiser
+valid:
+  - |
+    // blocking work in ordinary methods and instance initialisers
+    class Loader {
+        private final List<String> lines = read();
+
+        static List<String> read() throws IOException {
+            Thread.sleep(10);
+            return Files.readAllLines(Path.of("a.txt"));
+        }
+
+        void await(Thread t) throws InterruptedException {
+            t.join();
+        }
+    }
+  - |
+    // deferred work: lambdas and anonymous classes made in the initialiser run later
+    class Lazy {
+        static final Supplier<String> TEXT = () -> {
+            try {
+                return Files.readString(Path.of("a.txt"));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        };
+
+        static final Runnable PAUSE = new Runnable() {
+            public void run() {
+                try {
+                    Thread.sleep(5);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        };
+    }
+  - |
+    // cheap static work that only looks similar
+    class Cheap {
+        static final String CSV = String.join(",", List.of("a", "b"));
+        static final Map<String, Integer> SIZES = new HashMap<>();
+        static final Optional<String> NAME = Optional.of("x");
+        static final String FIRST = NAME.get();
+        static final Path FILE = Files.createTempFile("a", "b");
+
+        static {
+            SIZES.put("a", 1);
+        }
+    }
+invalid:
+  - |
+    class Config {
+        static final List<String> LINES;
+
+        static {
+            try {
+                LINES = Files.readAllLines(Path.of("app.conf"));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+  - |
+    class Warmup {
+        static {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+  - |
+    class Remote {
+        static final HttpResponse<String> SETTINGS = fetch();
+        static final String BODY = CLIENT.send(REQUEST, HttpResponse.BodyHandlers.ofString()).body();
+    }
+  - |
+    class Joined {
+        static final Thread WORKER = new Thread(() -> {});
+
+        static {
+            WORKER.start();
+            try {
+                WORKER.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+  - |
+    class Pooled {
+        static final String VALUE = POOL.submit(() -> "x").get();
+    }
+  - |
+    class Waits {
+        static final CompletableFuture<String> READY = new CompletableFuture<>();
+        static final String VALUE;
+
+        static {
+            try {
+                VALUE = READY.get();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+  - |
+    class Timed {
+        static final String VALUE = FUTURE.get(5, TimeUnit.SECONDS);
+    }
+  - |
+    class Lines {
+        static final long COUNT = Files.lines(Path.of("a.txt")).count();
+    }
+  - |
+    class Connects {
+        static final Socket SOCKET = new Socket("db", 5432);
+    }
+  - |
+    class Reads {
+        static final int FIRST;
+
+        static {
+            try {
+                FIRST = System.in.read();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    class Done {
+        static final String VALUE = CompletableFuture.completedFuture("x").join();
+    }
+  - |
+    class Memory {
+        static final int FIRST = new ByteArrayInputStream(new byte[] {1}).read();
+    }

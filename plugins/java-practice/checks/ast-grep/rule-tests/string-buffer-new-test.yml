@@ -1,0 +1,57 @@
+id: string-buffer-new
+valid:
+  - |
+    import java.util.regex.Matcher;
+    import java.util.regex.Pattern;
+
+    class Buffers2 {
+        String build() {
+            StringBuilder sb = new StringBuilder();
+            sb.append("a");
+            return sb.toString();
+        }
+
+        // the Matcher API takes a StringBuffer on older overloads
+        String replace(Matcher m) {
+            StringBuffer out = new StringBuffer();
+            while (m.find()) {
+                m.appendReplacement(out, "x");
+            }
+            m.appendTail(out);
+            return out.toString();
+        }
+
+        // an API parameter, not a creation
+        void legacy(StringBuffer sb) {
+            sb.append("x");
+        }
+
+        String text() {
+            return String.valueOf(new char[0]);
+        }
+    }
+invalid:
+  - |
+    class Buffers {
+        String build() {
+            StringBuffer sb = new StringBuffer();
+            sb.append("a");
+            return sb.toString();
+        }
+
+        StringBuffer declared() {
+            StringBuffer sb;
+            sb = null;
+            return sb;
+        }
+    }
+  - |
+    class Buffers {
+        private final StringBuffer field = new StringBuffer(64);
+
+        StringBuffer declared() {
+            StringBuffer sb;
+            sb = null;
+            return sb;
+        }
+    }

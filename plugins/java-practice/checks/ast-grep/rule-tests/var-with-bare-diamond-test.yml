@@ -1,0 +1,28 @@
+id: var-with-bare-diamond
+valid:
+  - |
+    import java.util.ArrayList;
+    import java.util.Comparator;
+    import java.util.List;
+    import java.util.PriorityQueue;
+
+    class VarBareDiamondNegative {
+        void build(Comparator<String> cmp, List<String> source) {
+            var names = new ArrayList<String>();
+            var queue = new PriorityQueue<>(cmp);
+            var copy = new ArrayList<>(source);
+            List<String> declared = new ArrayList<>();
+            var builder = new StringBuilder();
+        }
+    }
+invalid:
+  - |
+    import java.util.ArrayList;
+    import java.util.HashMap;
+
+    class VarBareDiamondPositive {
+        void build() {
+            var list = new ArrayList<>();
+            var map = new HashMap<>();
+        }
+    }

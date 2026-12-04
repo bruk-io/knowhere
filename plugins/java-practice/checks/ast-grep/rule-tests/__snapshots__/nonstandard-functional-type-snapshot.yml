@@ -1,0 +1,32 @@
+id: nonstandard-functional-type
+snapshots:
+  "import java.util.function.*;\n\nclass Fn {\n    BiFunction<Integer, Integer, Boolean> b;\n}\n":
+    labels:
+    - source: BiFunction<Integer, Integer, Boolean>
+      style: primary
+      start: 45
+      end: 82
+  "import java.util.function.*;\n\nclass Fn {\n    BiFunction<Integer, Integer, Integer> d;\n}\n":
+    labels:
+    - source: BiFunction<Integer, Integer, Integer>
+      style: primary
+      start: 45
+      end: 82
+  "import java.util.function.*;\n\nclass Fn {\n    Function<String, Boolean> a;\n}\n":
+    labels:
+    - source: Function<String, Boolean>
+      style: primary
+      start: 45
+      end: 70
+  "import java.util.function.*;\n\nclass Fn {\n    Function<String, String> c;\n}\n":
+    labels:
+    - source: Function<String, String>
+      style: primary
+      start: 45
+      end: 69
+  "import java.util.function.*;\n\nclass Fn {\n    Supplier<Void> e;\n}\n":
+    labels:
+    - source: Supplier<Void>
+      style: primary
+      start: 45
+      end: 59

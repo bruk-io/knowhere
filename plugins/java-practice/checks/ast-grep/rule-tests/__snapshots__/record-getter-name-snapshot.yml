@@ -1,0 +1,137 @@
+id: record-getter-name
+snapshots:
+  "record Point(int x, int y) {\n    int doubled() {\n        return x * 2;\n    }\n\n    // derived predicate: idiomatic\n    boolean isEmpty() {\n        return x == 0 && y == 0;\n    }\n\n    static Point of(int v) {\n        return new Point(v, v);\n    }\n\n    // a nested plain class inside a record\n    static class Helper {\n        int getX() {\n            return 0;\n        }\n    }\n\n    // derived value that starts with get: the rule cannot tell this from an accessor\n    double getArea() {\n        return x * y;\n    }\n}\n\nclass Plain {\n    int x;\n\n    int getX() {\n        return x;\n    }\n\n    boolean isReady() {\n        return true;\n    }\n}\n":
+    labels:
+    - source: |-
+        double getArea() {
+                return x * y;
+            }
+      style: primary
+      start: 466
+      end: 512
+    - source: |-
+        record Point(int x, int y) {
+            int doubled() {
+                return x * 2;
+            }
+
+            // derived predicate: idiomatic
+            boolean isEmpty() {
+                return x == 0 && y == 0;
+            }
+
+            static Point of(int v) {
+                return new Point(v, v);
+            }
+
+            // a nested plain class inside a record
+            static class Helper {
+                int getX() {
+                    return 0;
+                }
+            }
+
+            // derived value that starts with get: the rule cannot tell this from an accessor
+            double getArea() {
+                return x * y;
+            }
+        }
+      style: secondary
+      start: 0
+      end: 514
+    - source: |-
+        {
+            int doubled() {
+                return x * 2;
+            }
+
+            // derived predicate: idiomatic
+            boolean isEmpty() {
+                return x == 0 && y == 0;
+            }
+
+            static Point of(int v) {
+                return new Point(v, v);
+            }
+
+            // a nested plain class inside a record
+            static class Helper {
+                int getX() {
+                    return 0;
+                }
+            }
+
+            // derived value that starts with get: the rule cannot tell this from an accessor
+            double getArea() {
+                return x * y;
+            }
+        }
+      style: secondary
+      start: 27
+      end: 514
+    - source: getArea
+      style: secondary
+      start: 473
+      end: 480
+  "record Point(int x, int y) {\n    int getX() {\n        return x;\n    }\n}\n":
+    labels:
+    - source: |-
+        int getX() {
+                return x;
+            }
+      style: primary
+      start: 33
+      end: 69
+    - source: |-
+        record Point(int x, int y) {
+            int getX() {
+                return x;
+            }
+        }
+      style: secondary
+      start: 0
+      end: 71
+    - source: |-
+        {
+            int getX() {
+                return x;
+            }
+        }
+      style: secondary
+      start: 27
+      end: 71
+    - source: getX
+      style: secondary
+      start: 37
+      end: 41
+  "record Point(int x, int y) {\n    public int getY() {\n        return y;\n    }\n}\n":
+    labels:
+    - source: |-
+        public int getY() {
+                return y;
+            }
+      style: primary
+      start: 33
+      end: 76
+    - source: |-
+        record Point(int x, int y) {
+            public int getY() {
+                return y;
+            }
+        }
+      style: secondary
+      start: 0
+      end: 78
+    - source: |-
+        {
+            public int getY() {
+                return y;
+            }
+        }
+      style: secondary
+      start: 27
+      end: 78
+    - source: getY
+      style: secondary
+      start: 44
+      end: 48

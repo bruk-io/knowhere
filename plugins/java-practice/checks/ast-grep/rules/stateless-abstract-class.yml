@@ -1,0 +1,24 @@
+# Tested: no known false positives on its test cases.
+id: stateless-abstract-class
+language: java
+severity: warning
+message: 'Abstract class with no fields, constructors or protected helpers; an interface may do.'
+note: |
+  An abstract class takes the only superclass slot its subclasses have. With no state
+  to hold, it can be an interface with default methods, which any class can implement
+  alongside its own superclass. Keep the class where a framework requires one.
+  (Effective Java, item 20)
+rule:
+  kind: class_declaration
+  all:
+    - has: { kind: modifiers, regex: '\babstract\b' }
+    - not: { has: { kind: superclass } }
+    - not:
+        has:
+          kind: class_body
+          has:
+            any:
+              - kind: field_declaration
+              - kind: constructor_declaration
+              - kind: method_declaration
+                has: { kind: modifiers, regex: '\bprotected\b' }

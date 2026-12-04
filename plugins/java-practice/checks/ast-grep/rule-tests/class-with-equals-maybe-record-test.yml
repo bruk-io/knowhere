@@ -1,0 +1,101 @@
+id: class-with-equals-maybe-record
+valid:
+  - |
+    import java.util.Objects;
+
+    // mutable state: cannot be a record
+    class Counter {
+        private int count;
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Counter c && c.count == count;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(count);
+        }
+    }
+
+    // has a superclass: records cannot extend
+    class Base {}
+
+    final class Derived extends Base {
+        private final int id;
+
+        Derived(int id) {
+            this.id = id;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Derived d && d.id == id;
+        }
+
+        @Override
+        public int hashCode() {
+            return Integer.hashCode(id);
+        }
+    }
+
+    // abstract: cannot be a record
+    abstract class Shape {
+        private final String name;
+
+        Shape(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Shape s && s.name.equals(name);
+        }
+
+        @Override
+        public int hashCode() {
+            return name.hashCode();
+        }
+    }
+
+    // no hand-written equals
+    final class Plain {
+        private final int id;
+
+        Plain(int id) {
+            this.id = id;
+        }
+    }
+invalid:
+  - |
+    import java.util.Objects;
+
+    // match: hand-written value class, all fields final, no superclass
+    final class Point {
+        private final int x;
+        private final int y;
+
+        Point(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Point p && p.x == x && p.y == y;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(x, y);
+        }
+    }
+  - |
+    import java.util.Objects;
+
+    // match: no fields at all
+    class Marker {
+        public boolean equals(Object o) {
+            return o instanceof Marker;
+        }
+    }

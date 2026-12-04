@@ -1,0 +1,81 @@
+id: record-collection-component-no-copy
+snapshots:
+  "import java.util.List;\nimport java.util.Map;\nimport java.util.Set;\n\n// a compact constructor that validates but does not copy\nrecord Basket(String owner, Set<String> items) {\n    Basket {\n        if (owner == null) {\n            throw new IllegalArgumentException(\"owner\");\n        }\n    }\n}\n":
+    labels:
+    - source: |-
+        record Basket(String owner, Set<String> items) {
+            Basket {
+                if (owner == null) {
+                    throw new IllegalArgumentException("owner");
+                }
+            }
+        }
+      style: primary
+      start: 126
+      end: 291
+    - source: Set<String>
+      style: secondary
+      start: 154
+      end: 165
+    - source: Set<String> items
+      style: secondary
+      start: 154
+      end: 171
+    - source: Set<String> items
+      style: secondary
+      start: 154
+      end: 171
+  "import java.util.List;\nimport java.util.Map;\nimport java.util.Set;\n\n// fully qualified component type\nrecord Batch(String id, java.util.List<String> lines) {}\n":
+    labels:
+    - source: record Batch(String id, java.util.List<String> lines) {}
+      style: primary
+      start: 102
+      end: 158
+    - source: java.util.List<String>
+      style: secondary
+      start: 126
+      end: 148
+    - source: java.util.List<String> lines
+      style: secondary
+      start: 126
+      end: 154
+    - source: java.util.List<String> lines
+      style: secondary
+      start: 126
+      end: 154
+  "import java.util.List;\nimport java.util.Map;\nimport java.util.Set;\n\nrecord Index(Map<String, Integer> byName) {}\n":
+    labels:
+    - source: record Index(Map<String, Integer> byName) {}
+      style: primary
+      start: 68
+      end: 112
+    - source: Map<String, Integer>
+      style: secondary
+      start: 81
+      end: 101
+    - source: Map<String, Integer> byName
+      style: secondary
+      start: 81
+      end: 108
+    - source: Map<String, Integer> byName
+      style: secondary
+      start: 81
+      end: 108
+  "import java.util.List;\nimport java.util.Map;\nimport java.util.Set;\n\nrecord Order(String id, List<String> lines) {}\n":
+    labels:
+    - source: record Order(String id, List<String> lines) {}
+      style: primary
+      start: 68
+      end: 114
+    - source: List<String>
+      style: secondary
+      start: 92
+      end: 104
+    - source: List<String> lines
+      style: secondary
+      start: 92
+      end: 110
+    - source: List<String> lines
+      style: secondary
+      start: 92
+      end: 110

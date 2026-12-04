@@ -1,0 +1,23 @@
+# Tested: no known false positives on its test cases.
+id: var-with-bare-diamond
+language: java
+severity: warning
+message: '`var` with an empty diamond and no arguments infers `Object` type arguments.'
+note: |
+  With nothing to infer from, `var list = new ArrayList<>();` declares an
+  `ArrayList<Object>`. Write the type argument in the diamond
+  (`new ArrayList<String>()`), or declare the variable with its interface type
+  (`List<String> list = new ArrayList<>();`).
+  (Effective Java, item 64)
+rule:
+  kind: local_variable_declaration
+  all:
+    - has: { field: type, regex: '^var$' }
+    - has:
+        field: declarator
+        has:
+          field: value
+          kind: object_creation_expression
+          all:
+            - has: { field: type, has: { kind: type_arguments, regex: '^<\s*>$' } }
+            - has: { field: arguments, regex: '^\(\s*\)$' }

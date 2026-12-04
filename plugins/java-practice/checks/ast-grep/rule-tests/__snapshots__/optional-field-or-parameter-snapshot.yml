@@ -1,0 +1,52 @@
+id: optional-field-or-parameter
+snapshots:
+  "@RestController\nclass Orders {\n    @PostMapping\n    void create(@RequestBody Optional<Order> order) {}\n}\n":
+    labels:
+    - source: "@RequestBody Optional<Order> order"
+      style: primary
+      start: 64
+      end: 98
+    - source: Optional<Order>
+      style: secondary
+      start: 77
+      end: 92
+  "class Customer {\n    private Optional<String> middleName;\n}\n":
+    labels:
+    - source: private Optional<String> middleName;
+      style: primary
+      start: 21
+      end: 57
+    - source: Optional<String>
+      style: secondary
+      start: 29
+      end: 45
+  "class Mailer {\n    void send(String to, Optional<String> cc) {}\n}\n":
+    labels:
+    - source: Optional<String> cc
+      style: primary
+      start: 40
+      end: 59
+    - source: Optional<String>
+      style: secondary
+      start: 40
+      end: 56
+  "class Stats {\n    private final java.util.OptionalInt max;\n    Stats(java.util.OptionalInt max) { this.max = max; }\n}\n":
+    labels:
+    - source: private final java.util.OptionalInt max;
+      style: primary
+      start: 18
+      end: 58
+    - source: java.util.OptionalInt
+      style: secondary
+      start: 32
+      end: 53
+  "record Profile(String name, Optional<String> bio) {}\n":
+    labels:
+    - source: Optional<String> bio
+      style: primary
+      start: 28
+      end: 48
+    - source: Optional<String>
+      style: secondary
+      start: 28
+      end: 44

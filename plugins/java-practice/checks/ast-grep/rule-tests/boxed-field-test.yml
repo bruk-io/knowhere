@@ -1,0 +1,96 @@
+id: boxed-field
+valid:
+  - |
+    import java.util.List;
+    import java.util.Map;
+    import java.util.concurrent.atomic.AtomicInteger;
+
+    // classes a persistence framework manages: a wrapper type carries null (not yet persisted, nullable column)
+    @Entity
+    class Customer {
+        private Long id;
+        private Integer loyaltyPoints;
+        private Boolean verified;
+    }
+
+    @jakarta.persistence.MappedSuperclass
+    abstract class Audited {
+        private Long version;
+    }
+
+    @Embeddable(name = "money")
+    class Money {
+        private Integer cents;
+    }
+
+    // record components are not fields
+    record Point(Integer x, Long y) {}
+invalid:
+  - |
+    class Dto {
+        private Integer count = 0;
+    }
+  - |
+    class Dto {
+        private Boolean enabled = Boolean.TRUE;
+    }
+  - |
+    class Dto {
+        private final Long total = 0L;
+    }
+  - |
+    class Dto {
+        Double ratio;
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    import java.util.List;
+    import java.util.Map;
+    import java.util.concurrent.atomic.AtomicInteger;
+
+    class Plain {
+        private int count;
+        private boolean enabled;
+        private final Map<String, Integer> byName = Map.of();
+        private final List<Long> ids = List.of();
+        private final AtomicInteger hits = new AtomicInteger();
+        private String name;
+        private Integer[] array;
+
+        // annotated: managed by a framework, where null is meaningful
+        @Column(name = "id")
+        private Long id;
+
+        @Nullable
+        private Integer timeout;
+
+        // a local is not a field
+        void run() {
+            Integer local = 1;
+        }
+
+        // "null means unset" with no annotation: the rule cannot tell
+        private Integer timeoutOverride;
+    }
+
+    // classes a persistence framework manages: a wrapper type carries null (not yet persisted, nullable column)
+    @Entity
+    class Customer {
+        private Long id;
+        private Integer loyaltyPoints;
+        private Boolean verified;
+    }
+
+    @jakarta.persistence.MappedSuperclass
+    abstract class Audited {
+        private Long version;
+    }
+
+    @Embeddable(name = "money")
+    class Money {
+        private Integer cents;
+    }
+
+    // record components are not fields
+    record Point(Integer x, Long y) {}

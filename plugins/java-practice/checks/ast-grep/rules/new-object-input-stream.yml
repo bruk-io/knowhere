@@ -1,0 +1,23 @@
+# Tested: no known false positives on its test cases.
+id: new-object-input-stream
+language: java
+severity: warning
+message: '`ObjectInputStream` created in a method that sets no deserialization filter.'
+note: |
+  Deserializing untrusted bytes can run code through gadget chains in any class on the
+  class path. Replace Java serialization with an explicit data format. Where it has to
+  stay, call `setObjectInputFilter` with an allow-list before reading, and set a JVM-wide
+  `jdk.serialFilter`. A filter set in another method is invisible to this rule.
+  (Effective Java, item 85)
+rule:
+  all:
+    - pattern: new ObjectInputStream($$$ARGS)
+    - not:
+        inside:
+          stopBy: end
+          any:
+            - kind: method_declaration
+            - kind: constructor_declaration
+          has:
+            stopBy: end
+            pattern: $S.setObjectInputFilter($$$F)

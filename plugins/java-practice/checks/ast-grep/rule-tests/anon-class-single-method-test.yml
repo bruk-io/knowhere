@@ -1,0 +1,68 @@
+id: anon-class-single-method
+valid:
+  - |
+    import java.util.Comparator;
+invalid:
+  - |
+    import java.util.Comparator;
+
+    class Anon {
+        Runnable r = new Runnable() {
+            public void run() {
+                System.out.println("x");
+            }
+        };
+    }
+  - |
+    import java.util.Comparator;
+
+    class Anon {
+        Comparator<String> c = new Comparator<String>() {
+            @Override
+            public int compare(String a, String b) {
+                return a.length() - b.length();
+            }
+        };
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    import java.util.Comparator;
+
+    class Anon2 {
+        // has a field
+        Runnable counted = new Runnable() {
+            int calls;
+
+            public void run() {
+                calls++;
+            }
+        };
+
+        // two methods
+        Object two = new Object() {
+            public String toString() {
+                return "x";
+            }
+
+            public int hashCode() {
+                return 1;
+            }
+        };
+
+        // no body
+        Object plain = new Object();
+
+        // lambda
+        Runnable lambda = () -> {};
+
+        // named class with one method
+        static class Named {
+            void run() {}
+        }
+
+        // anonymous subclass of an abstract class: cannot become a lambda
+        java.util.TimerTask task = new java.util.TimerTask() {
+            public void run() {}
+        };
+    }

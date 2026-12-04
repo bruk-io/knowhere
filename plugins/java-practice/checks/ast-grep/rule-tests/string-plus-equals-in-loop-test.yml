@@ -1,0 +1,98 @@
+id: string-plus-equals-in-loop
+valid:
+  - |
+    import java.util.List;
+
+    class Sums {
+        int total(List<Integer> xs) {
+            int sum = 0;
+            for (int x : xs) {
+                sum += x;
+            }
+            return sum;
+        }
+
+        double mean(double[] xs) {
+            double acc = 0;
+            for (double x : xs) {
+                acc += x;
+            }
+            return acc / xs.length;
+        }
+
+        long count(List<String> xs) {
+            long n = 0;
+            int i = 0;
+            while (i < xs.size()) {
+                n += xs.get(i).length();
+                i++;
+            }
+            return n;
+        }
+
+        // the string is declared inside the loop body: nothing accumulates across iterations
+        void perLine(List<String> lines) {
+            for (String line : lines) {
+                String tagged = "> ";
+                tagged += line;
+                System.out.println(tagged);
+            }
+        }
+
+        // outside any loop
+        String once(String a) {
+            String s = "x";
+            s += a;
+            return s;
+        }
+
+        // a builder in the loop
+        String built(List<String> parts) {
+            var sb = new StringBuilder();
+            for (String p : parts) {
+                sb.append(p);
+            }
+            return sb.toString();
+        }
+    }
+invalid:
+  - |
+    import java.util.List;
+
+    class Joiner {
+        String join(List<String> parts) {
+            String out = "";
+            for (String p : parts) {
+                out += p + ",";
+            }
+            return out;
+        }
+    }
+  - |
+    import java.util.List;
+
+    class Joiner {
+        String repeat(int n) {
+            String s = "";
+            int i = 0;
+            while (i < n) {
+                s += "x";
+                i++;
+            }
+            return s;
+        }
+    }
+  - |
+    import java.util.List;
+
+    class Joiner {
+        String nested(List<List<String>> rows) {
+            String all = "";
+            for (List<String> row : rows) {
+                for (String cell : row) {
+                    all += cell;
+                }
+            }
+            return all;
+        }
+    }

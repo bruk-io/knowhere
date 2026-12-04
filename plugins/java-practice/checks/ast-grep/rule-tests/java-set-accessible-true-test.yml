@@ -1,0 +1,62 @@
+id: java-set-accessible-true
+valid:
+  - |
+    import java.lang.invoke.MethodHandles;
+    import java.lang.reflect.*;
+
+    class Refl2 {
+        void a(Field f) {
+            f.setAccessible(false);
+        }
+
+        void b(Method m) {
+            m.trySetAccessible();
+            boolean ok = m.canAccess(null);
+        }
+
+        Object c(Class<?> k) throws Exception {
+            return MethodHandles.privateLookupIn(k, MethodHandles.lookup());
+        }
+
+        void d(View v) {
+            v.setEnabled(true);
+            v.setAccessibleName("true");
+        }
+
+        String s = "f.setAccessible(true)";
+        // f.setAccessible(true);
+    }
+invalid:
+  - |
+    import java.lang.reflect.*;
+
+    class Refl {
+        void a(Field f) {
+            f.setAccessible(true);
+        }
+    }
+  - |
+    import java.lang.reflect.*;
+
+    class Refl {
+        void b(Method m) {
+            m.setAccessible(true);
+        }
+    }
+  - |
+    import java.lang.reflect.*;
+
+    class Refl {
+        void c(Field[] fs) {
+            AccessibleObject.setAccessible(fs, true);
+        }
+    }
+  - |
+    import java.lang.reflect.*;
+
+    class Refl {
+        void d() throws Exception {
+            Constructor<?> c = Object.class.getDeclaredConstructor();
+            c.setAccessible(true);
+        }
+    }

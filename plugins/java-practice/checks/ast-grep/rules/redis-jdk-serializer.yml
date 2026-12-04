@@ -1,0 +1,33 @@
+# Tested: no known false positives on its test cases.
+id: redis-jdk-serializer
+language: java
+severity: warning
+message: 'Spring Data Redis is left on JDK serialization.'
+note: |
+  `JdkSerializationRedisSerializer`, the default for `RedisTemplate` and for
+  `RedisCacheConfiguration.defaultCacheConfig()`, deserializes whatever is stored in
+  Redis as Java objects. Configure a JSON serializer bound to the value type, with
+  `setDefaultSerializer` or `serializeValuesWith`. Serializers set through a variable or
+  in another method are invisible to this rule.
+  (Effective Java, item 85)
+rule:
+  any:
+    - pattern: new JdkSerializationRedisSerializer($$$ARGS)
+    - pattern: RedisSerializer.java($$$ARGS)
+    - pattern: RedisCacheConfiguration.defaultCacheConfig($$$ARGS)
+      not:
+        inside:
+          stopBy: end
+          kind: method_invocation
+          has: { field: name, regex: '^serializeValuesWith$' }
+    - kind: object_creation_expression
+      has: { field: type, regex: '^RedisTemplate\b' }
+      not:
+        inside:
+          stopBy: end
+          kind: method_declaration
+          any:
+            - has: { stopBy: end, pattern: $T.setDefaultSerializer($$$S) }
+            - all:
+                - has: { stopBy: end, pattern: $T.setValueSerializer($$$S) }
+                - has: { stopBy: end, pattern: $T.setHashValueSerializer($$$S) }

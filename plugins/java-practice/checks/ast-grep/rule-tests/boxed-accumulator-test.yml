@@ -1,0 +1,26 @@
+id: boxed-accumulator
+valid:
+  - |
+    class BoxedAccumulatorNegative {
+        long sum(long[] values) {
+            long total = 0L;
+            for (long v : values) {
+                total += v;
+            }
+            Long boxed = total;
+            Integer count = 0;
+            System.out.println(boxed + " " + count);
+            return total;
+        }
+    }
+invalid:
+  - |
+    class BoxedAccumulatorPositive {
+        long sum(long[] values) {
+            Long total = 0L;
+            for (long v : values) {
+                total += v;
+            }
+            return total;
+        }
+    }

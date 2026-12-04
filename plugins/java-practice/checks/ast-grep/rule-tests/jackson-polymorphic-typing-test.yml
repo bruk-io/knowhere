@@ -1,0 +1,145 @@
+id: jackson-polymorphic-typing
+valid:
+  - |
+    import com.fasterxml.jackson.annotation.JsonSubTypes;
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+
+    // logical type names with an explicit list of subtypes
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
+    @JsonSubTypes({
+        @JsonSubTypes.Type(value = Card.class, name = "card"),
+        @JsonSubTypes.Type(value = Transfer.class, name = "transfer")
+    })
+    sealed interface Payment permits Card, Transfer {}
+    record Card(String last4) implements Payment {}
+    record Transfer(String iban) implements Payment {}
+
+    // subtype chosen from the fields present
+    @JsonTypeInfo(use = JsonTypeInfo.Id.DEDUCTION)
+    sealed interface Shape2 permits Dot {}
+    record Dot(int x) implements Shape2 {}
+
+    // an unrelated annotation with a CLASS element
+    @Retention(use = Kind.CLASS)
+    class Other {}
+
+    class Plain {
+        // typed reads, no default typing
+        Payment read(ObjectMapper mapper, String json) throws Exception {
+            return mapper.readValue(json, Payment.class);
+        }
+
+        // turning default typing off
+        void off(ObjectMapper mapper) {
+            mapper.deactivateDefaultTyping();
+        }
+
+        // a method whose name only contains the words
+        boolean defaultTypingEnabled(Config c) {
+            return c.isDefaultTypingEnabled();
+        }
+    }
+invalid:
+  - |
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+    import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+    import tools.jackson.databind.json.JsonMapper;
+
+    class Mappers {
+        ObjectMapper legacy() {
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.enableDefaultTyping();
+            return mapper;
+        }
+    }
+
+    class Envelope {
+    }
+  - |
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+    import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+    import tools.jackson.databind.json.JsonMapper;
+
+    class Mappers {
+        ObjectMapper activated() {
+            var mapper = new ObjectMapper();
+            mapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance,
+                ObjectMapper.DefaultTyping.NON_FINAL);
+            return mapper;
+        }
+    }
+
+    class Envelope {
+    }
+  - |
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+    import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+    import tools.jackson.databind.json.JsonMapper;
+
+    class Mappers {
+        ObjectMapper asProperty(PolymorphicTypeValidator ptv) {
+            return new ObjectMapper()
+                .activateDefaultTypingAsProperty(ptv, ObjectMapper.DefaultTyping.EVERYTHING, "@class");
+        }
+    }
+
+    class Envelope {
+    }
+  - |
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+    import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+    import tools.jackson.databind.json.JsonMapper;
+
+    class Mappers {
+        JsonMapper jackson3(PolymorphicTypeValidator ptv) {
+            return JsonMapper.builder().activateDefaultTyping(ptv).build();
+        }
+    }
+
+    class Envelope {
+    }
+  - |
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+    import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+    import tools.jackson.databind.json.JsonMapper;
+
+    class Mappers {
+    }
+
+    @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, include = JsonTypeInfo.As.PROPERTY)
+    abstract class Event {}
+
+    class Envelope {
+    }
+  - |
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+    import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+    import tools.jackson.databind.json.JsonMapper;
+
+    class Mappers {
+    }
+
+    class Envelope {
+        @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
+        Object payload;
+    }
+  - |
+    import com.fasterxml.jackson.annotation.JsonTypeInfo;
+    import com.fasterxml.jackson.databind.ObjectMapper;
+    import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+    import tools.jackson.databind.json.JsonMapper;
+
+    class Mappers {
+    }
+
+    class Envelope {
+        @com.fasterxml.jackson.annotation.JsonTypeInfo(use = Id.MINIMAL_CLASS)
+        Object detail;
+    }

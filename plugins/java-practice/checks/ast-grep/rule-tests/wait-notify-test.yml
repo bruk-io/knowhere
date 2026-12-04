@@ -1,0 +1,100 @@
+id: wait-notify
+valid:
+  - |
+    import java.util.concurrent.*;
+    import java.util.concurrent.locks.*;
+
+    class Wn2 {
+        private final CountDownLatch latch = new CountDownLatch(1);
+        private final Lock lock = new ReentrantLock();
+        private final Condition cond = lock.newCondition();
+
+        void a() throws InterruptedException {
+            latch.await();
+            latch.countDown();
+            cond.await();
+            cond.signal();
+            cond.signalAll();
+        }
+
+        int b(Process p) throws InterruptedException {
+            return p.waitFor();
+        }
+
+        void c(Future<?> f) throws Exception {
+            f.get();
+            Thread.sleep(10);
+            Thread.currentThread().join();
+        }
+
+        // methods of our own whose names only start with the same letters
+        void waitFor(long millis) throws InterruptedException {
+            Thread.sleep(millis);
+        }
+
+        void notifyListeners() {}
+
+        void d() throws InterruptedException {
+            waitFor(5);
+            this.waitFor(5);
+            notifyListeners();
+            cond.await(1, TimeUnit.SECONDS);
+            cond.awaitNanos(100);
+        }
+
+        // a field and a variable with the same words
+        boolean waiting;
+        String notifyAddress;
+    }
+invalid:
+  - |
+    class Wn {
+        private final Object lock = new Object();
+
+        void a() throws InterruptedException {
+            synchronized (lock) {
+                lock.wait();
+                lock.wait(100);
+                lock.notify();
+                lock.notifyAll();
+            }
+        }
+
+        Object getLock() { return lock; }
+    }
+  - |
+    class Wn {
+        private final Object lock = new Object();
+
+        synchronized void b() throws InterruptedException {
+            wait();
+            notify();
+            notifyAll();
+        }
+
+        Object getLock() { return lock; }
+    }
+  - |
+    class Wn {
+        private final Object lock = new Object();
+
+        synchronized void c() throws InterruptedException {
+            this.wait(10);
+            this.notifyAll();
+        }
+
+        Object getLock() { return lock; }
+    }
+  - |
+    class Wn {
+        private final Object lock = new Object();
+
+        void d(Object other) throws InterruptedException {
+            other.wait(10, 5);
+            other.notify();
+            this.notify();
+            getLock().wait();
+        }
+
+        Object getLock() { return lock; }
+    }

@@ -1,0 +1,50 @@
+id: new-object-input-stream
+valid:
+  - |
+    import java.io.*;
+    import java.net.Socket;
+
+    class Reader2 {
+        // an allow-list filter is set on the stream
+        Object read(Socket socket) throws Exception {
+            var in = new ObjectInputStream(socket.getInputStream());
+            in.setObjectInputFilter(ObjectInputFilter.Config.createFilter("com.example.Order;!*"));
+            return in.readObject();
+        }
+
+        // other streams
+        void write(OutputStream out) throws IOException {
+            var o = new ObjectOutputStream(out);
+            o.writeObject("x");
+        }
+
+        byte[] bytes(byte[] data) {
+            return new ByteArrayInputStream(data).readAllBytes();
+        }
+
+        // own subclass with its own name
+        Object custom(InputStream in) throws Exception {
+            return new LookAheadObjectInputStream(in).readObject();
+        }
+    }
+invalid:
+  - |
+    import java.io.*;
+    import java.net.Socket;
+
+    class Reader1 {
+        Object read(Socket socket) throws Exception {
+            return new ObjectInputStream(socket.getInputStream()).readObject();
+        }
+    }
+  - |
+    import java.io.*;
+    import java.net.Socket;
+
+    class Reader1 {
+        Object readFile(File f) throws Exception {
+            try (var in = new ObjectInputStream(new FileInputStream(f))) {
+                return in.readObject();
+            }
+        }
+    }

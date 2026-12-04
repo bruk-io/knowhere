@@ -1,0 +1,14 @@
+id: new-object-input-stream
+snapshots:
+  "import java.io.*;\nimport java.net.Socket;\n\nclass Reader1 {\n    Object read(Socket socket) throws Exception {\n        return new ObjectInputStream(socket.getInputStream()).readObject();\n    }\n}\n":
+    labels:
+    - source: new ObjectInputStream(socket.getInputStream())
+      style: primary
+      start: 124
+      end: 170
+  "import java.io.*;\nimport java.net.Socket;\n\nclass Reader1 {\n    Object readFile(File f) throws Exception {\n        try (var in = new ObjectInputStream(new FileInputStream(f))) {\n            return in.readObject();\n        }\n    }\n}\n":
+    labels:
+    - source: new ObjectInputStream(new FileInputStream(f))
+      style: primary
+      start: 128
+      end: 173

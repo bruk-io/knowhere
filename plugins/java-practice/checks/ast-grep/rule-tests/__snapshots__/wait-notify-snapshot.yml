@@ -1,0 +1,26 @@
+id: wait-notify
+snapshots:
+  "class Wn {\n    private final Object lock = new Object();\n\n    synchronized void b() throws InterruptedException {\n        wait();\n        notify();\n        notifyAll();\n    }\n\n    Object getLock() { return lock; }\n}\n":
+    labels:
+    - source: wait()
+      style: primary
+      start: 122
+      end: 128
+  "class Wn {\n    private final Object lock = new Object();\n\n    synchronized void c() throws InterruptedException {\n        this.wait(10);\n        this.notifyAll();\n    }\n\n    Object getLock() { return lock; }\n}\n":
+    labels:
+    - source: this.wait(10)
+      style: primary
+      start: 122
+      end: 135
+  "class Wn {\n    private final Object lock = new Object();\n\n    void a() throws InterruptedException {\n        synchronized (lock) {\n            lock.wait();\n            lock.wait(100);\n            lock.notify();\n            lock.notifyAll();\n        }\n    }\n\n    Object getLock() { return lock; }\n}\n":
+    labels:
+    - source: lock.wait()
+      style: primary
+      start: 143
+      end: 154
+  "class Wn {\n    private final Object lock = new Object();\n\n    void d(Object other) throws InterruptedException {\n        other.wait(10, 5);\n        other.notify();\n        this.notify();\n        getLock().wait();\n    }\n\n    Object getLock() { return lock; }\n}\n":
+    labels:
+    - source: other.wait(10, 5)
+      style: primary
+      start: 121
+      end: 138

@@ -1,0 +1,67 @@
+id: thread-scheduler
+valid:
+  - |
+    class Sched2 {
+        void a(Job job) {
+            job.setPriority(3);
+        }
+
+        void b(Notification.Builder b) {
+            b.setPriority(Notification.PRIORITY_HIGH);
+        }
+
+        void c() throws InterruptedException {
+            Thread.sleep(10);
+            Thread.onSpinWait();
+            Thread.currentThread().getPriority();
+        }
+
+        void d(Runnable r) {
+            Thread.ofVirtual().start(r);
+            int p = Thread.currentThread().getPriority();
+        }
+
+        void e(Thread t) {
+            t.setName("x");
+            t.setDaemon(true);
+        }
+
+        void f(Task task) {
+            Task t = new Task();
+            t.setPriority(5);
+        }
+    }
+invalid:
+  - |
+    class Sched {
+        void a() {
+            Thread.yield();
+        }
+    }
+  - |
+    class Sched {
+        void b(Thread t) {
+            t.setPriority(Thread.MAX_PRIORITY);
+        }
+    }
+  - |
+    class Sched {
+        void c() {
+            Thread.currentThread().setPriority(3);
+        }
+    }
+  - |
+    class Sched {
+        void d(Runnable r) {
+            Thread worker = new Thread(r);
+            worker.setPriority(2);
+            worker.start();
+        }
+    }
+  - |
+    class Sched {
+        void e(Runnable r) {
+            var worker = new Thread(r);
+            worker.setPriority(Thread.MIN_PRIORITY);
+        }
+    }

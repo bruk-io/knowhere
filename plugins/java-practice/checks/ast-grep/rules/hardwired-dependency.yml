@@ -1,0 +1,24 @@
+# Tested: no known false positives on its test cases.
+id: hardwired-dependency
+language: java
+severity: warning
+message: 'Field creates its own collaborator with `new`.'
+note: |
+  A field that constructs the object it depends on fixes the implementation, so tests
+  and configuration cannot substitute another. Take the collaborator as a constructor
+  parameter, or a factory for it. Fields holding collections, builders, locks and
+  atomics are skipped.
+  (Effective Java, item 5)
+rule:
+  kind: field_declaration
+  all:
+    - has:
+        kind: variable_declarator
+        has:
+          field: value
+          kind: object_creation_expression
+          not:
+            has:
+              field: type
+              regex: '^(Object|String|StringBuilder|(Array|Linked|Hash|Tree|LinkedHash|Enum|ConcurrentHash|ConcurrentLinked|CopyOnWriteArray|Identity|Weak)\w*(List|Map|Set|Deque|Queue)|Atomic\w+|ReentrantLock|ReentrantReadWriteLock|Semaphore|CountDownLatch)(<.*>)?$'
+    - not: { has: { kind: modifiers, regex: 'static' } }

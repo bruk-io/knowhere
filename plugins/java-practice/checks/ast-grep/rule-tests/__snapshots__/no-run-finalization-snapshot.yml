@@ -1,0 +1,14 @@
+id: no-run-finalization
+snapshots:
+  "class Fin {\n    void a() {\n        System.runFinalization();\n    }\n}\n":
+    labels:
+    - source: System.runFinalization()
+      style: primary
+      start: 35
+      end: 59
+  "class Fin {\n    void b() {\n        Runtime.getRuntime().runFinalization();\n    }\n}\n":
+    labels:
+    - source: Runtime.getRuntime().runFinalization()
+      style: primary
+      start: 35
+      end: 73

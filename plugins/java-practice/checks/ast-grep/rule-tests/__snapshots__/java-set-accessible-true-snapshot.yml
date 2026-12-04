@@ -1,0 +1,26 @@
+id: java-set-accessible-true
+snapshots:
+  "import java.lang.reflect.*;\n\nclass Refl {\n    void a(Field f) {\n        f.setAccessible(true);\n    }\n}\n":
+    labels:
+    - source: f.setAccessible(true)
+      style: primary
+      start: 72
+      end: 93
+  "import java.lang.reflect.*;\n\nclass Refl {\n    void b(Method m) {\n        m.setAccessible(true);\n    }\n}\n":
+    labels:
+    - source: m.setAccessible(true)
+      style: primary
+      start: 73
+      end: 94
+  "import java.lang.reflect.*;\n\nclass Refl {\n    void c(Field[] fs) {\n        AccessibleObject.setAccessible(fs, true);\n    }\n}\n":
+    labels:
+    - source: AccessibleObject.setAccessible(fs, true)
+      style: primary
+      start: 75
+      end: 115
+  "import java.lang.reflect.*;\n\nclass Refl {\n    void d() throws Exception {\n        Constructor<?> c = Object.class.getDeclaredConstructor();\n        c.setAccessible(true);\n    }\n}\n":
+    labels:
+    - source: c.setAccessible(true)
+      style: primary
+      start: 148
+      end: 169

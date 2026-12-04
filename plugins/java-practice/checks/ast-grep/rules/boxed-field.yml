@@ -1,0 +1,40 @@
+# Heuristic: reported as a hint; the note says what it wrongly matches.
+id: boxed-field
+language: java
+severity: hint
+message: 'Field declared with a wrapper type; a primitive is safer unless the field must hold null.'
+note: |
+  A wrapper field starts as null, so the first arithmetic or comparison on it can throw
+  `NullPointerException`, and `==` between two wrappers compares identity. Use the
+  primitive type. If null means "not set", annotate the field (`@Nullable`); annotated
+  fields and fields of JPA entity classes are skipped.
+  Wrongly matches an unannotated field where null is a real state, such as an optional
+  override in a DTO.
+  (Effective Java, item 61)
+rule:
+  kind: field_declaration
+  all:
+    - has:
+        field: type
+        kind: type_identifier
+        regex: '^(Integer|Long|Double|Float|Short|Byte|Character|Boolean)$'
+    - not:
+        has:
+          kind: modifiers
+          has:
+            any:
+              - kind: marker_annotation
+              - kind: annotation
+    - not:
+        inside:
+          kind: class_body
+          inside:
+            kind: class_declaration
+            has:
+              kind: modifiers
+              has:
+                any:
+                  - kind: marker_annotation
+                    regex: '^@(\w+\.)*(Entity|Embeddable|MappedSuperclass)$'
+                  - kind: annotation
+                    regex: '^@(\w+\.)*(Entity|Embeddable|MappedSuperclass)\b'

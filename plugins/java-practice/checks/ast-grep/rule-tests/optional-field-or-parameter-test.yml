@@ -1,0 +1,57 @@
+id: optional-field-or-parameter
+valid:
+  - |
+    import java.util.Optional;
+
+    class Repo {
+        private String nickname;
+
+        Optional<String> nickname() { return Optional.ofNullable(nickname); }
+
+        void use() {
+            Optional<String> found = find("x");
+            found.ifPresent(System.out::println);
+        }
+
+        Optional<String> find(String key) { return Optional.empty(); }
+    }
+  - |
+    @RestController
+    class Search {
+        @GetMapping("/search")
+        List<Item> search(@RequestParam Optional<String> q,
+                          @RequestHeader("X-Trace") Optional<String> trace,
+                          @PathVariable Optional<Long> id,
+                          @CookieValue("s") Optional<String> session,
+                          @MatrixVariable Optional<String> m) {
+            return List.of();
+        }
+    }
+  - |
+    // a type whose name only starts with Optional
+    class Holder {
+        private OptionalValue value;
+        void set(OptionalValue v) {}
+    }
+invalid:
+  - |
+    class Customer {
+        private Optional<String> middleName;
+    }
+  - |
+    class Mailer {
+        void send(String to, Optional<String> cc) {}
+    }
+  - |
+    class Stats {
+        private final java.util.OptionalInt max;
+        Stats(java.util.OptionalInt max) { this.max = max; }
+    }
+  - |
+    record Profile(String name, Optional<String> bio) {}
+  - |
+    @RestController
+    class Orders {
+        @PostMapping
+        void create(@RequestBody Optional<Order> order) {}
+    }

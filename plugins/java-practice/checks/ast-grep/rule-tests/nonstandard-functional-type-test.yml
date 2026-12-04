@@ -1,0 +1,46 @@
+id: nonstandard-functional-type
+valid:
+  - |
+    import java.util.function.*;
+
+    class Fn2 {
+        Function<String, Integer> a;
+        Predicate<String> b;
+        UnaryOperator<String> c;
+        BinaryOperator<Integer> d;
+        Supplier<String> e;
+        BiFunction<String, Integer, Boolean> f;
+        Function<String, Optional<String>> g;
+        Callable<Void> h;
+    }
+invalid:
+  - |
+    import java.util.function.*;
+
+    class Fn {
+        Function<String, Boolean> a;
+    }
+  - |
+    import java.util.function.*;
+
+    class Fn {
+        BiFunction<Integer, Integer, Boolean> b;
+    }
+  - |
+    import java.util.function.*;
+
+    class Fn {
+        Function<String, String> c;
+    }
+  - |
+    import java.util.function.*;
+
+    class Fn {
+        BiFunction<Integer, Integer, Integer> d;
+    }
+  - |
+    import java.util.function.*;
+
+    class Fn {
+        Supplier<Void> e;
+    }

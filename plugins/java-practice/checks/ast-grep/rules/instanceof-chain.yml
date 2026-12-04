@@ -1,0 +1,26 @@
+# Tested: no known false positives on its test cases.
+id: instanceof-chain
+language: java
+severity: warning
+message: 'if/else chain of `instanceof` tests on the same variable.'
+note: |
+  A chain of type tests silently skips a subtype added later. Make the type sealed and
+  switch over it with type or record patterns, which the compiler checks for
+  exhaustiveness, or move the behaviour into a method on the type itself.
+  (Effective Java, item 23)
+rule:
+  kind: if_statement
+  all:
+    - has:
+        field: condition
+        has:
+          kind: instanceof_expression
+          has: { field: left, pattern: $X }
+    - has:
+        field: alternative
+        kind: if_statement
+        has:
+          field: condition
+          has:
+            kind: instanceof_expression
+            has: { field: left, pattern: $X }

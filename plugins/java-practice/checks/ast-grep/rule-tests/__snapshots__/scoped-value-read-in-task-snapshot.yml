@@ -1,0 +1,235 @@
+id: scoped-value-read-in-task
+snapshots:
+  "class Async {\n    private static final ScopedValue<User> CURRENT = ScopedValue.newInstance();\n\n    CompletableFuture<String> name() {\n        return CompletableFuture.supplyAsync(() -> CURRENT.get().name());\n    }\n}\n":
+    labels:
+    - source: CURRENT.get()
+      style: primary
+      start: 185
+      end: 198
+    - source: supplyAsync
+      style: secondary
+      start: 167
+      end: 178
+    - source: CompletableFuture.supplyAsync(() -> CURRENT.get().name())
+      style: secondary
+      start: 149
+      end: 206
+    - source: () -> CURRENT.get().name()
+      style: secondary
+      start: 179
+      end: 205
+    - source: ScopedValue<User>
+      style: secondary
+      start: 39
+      end: 56
+    - source: CURRENT
+      style: secondary
+      start: 57
+      end: 64
+    - source: CURRENT
+      style: secondary
+      start: 57
+      end: 64
+    - source: private static final ScopedValue<User> CURRENT = ScopedValue.newInstance();
+      style: secondary
+      start: 18
+      end: 93
+    - source: |
+        class Async {
+            private static final ScopedValue<User> CURRENT = ScopedValue.newInstance();
+
+            CompletableFuture<String> name() {
+                return CompletableFuture.supplyAsync(() -> CURRENT.get().name());
+            }
+        }
+      style: secondary
+      start: 0
+      end: 216
+  "class Exec {\n    static final ScopedValue<String> KEY = ScopedValue.newInstance();\n\n    void go(Executor executor) {\n        executor.execute(() -> {\n            System.out.println(KEY.get());\n        });\n    }\n}\n":
+    labels:
+    - source: KEY.get()
+      style: primary
+      start: 181
+      end: 190
+    - source: execute
+      style: secondary
+      start: 134
+      end: 141
+    - source: |-
+        executor.execute(() -> {
+                    System.out.println(KEY.get());
+                })
+      style: secondary
+      start: 125
+      end: 203
+    - source: |-
+        () -> {
+                    System.out.println(KEY.get());
+                }
+      style: secondary
+      start: 142
+      end: 202
+    - source: ScopedValue<String>
+      style: secondary
+      start: 30
+      end: 49
+    - source: KEY
+      style: secondary
+      start: 50
+      end: 53
+    - source: KEY
+      style: secondary
+      start: 50
+      end: 53
+    - source: static final ScopedValue<String> KEY = ScopedValue.newInstance();
+      style: secondary
+      start: 17
+      end: 82
+    - source: |
+        class Exec {
+            static final ScopedValue<String> KEY = ScopedValue.newInstance();
+
+            void go(Executor executor) {
+                executor.execute(() -> {
+                    System.out.println(KEY.get());
+                });
+            }
+        }
+      style: secondary
+      start: 0
+      end: 213
+  "class Fan {\n    static final ScopedValue<String> KEY = ScopedValue.newInstance();\n\n    void all(ExecutorService pool) throws InterruptedException {\n        pool.invokeAll(List.of(() -> KEY.get(), () -> \"x\"));\n    }\n}\n":
+    labels:
+    - source: KEY.get()
+      style: primary
+      start: 185
+      end: 194
+    - source: invokeAll
+      style: secondary
+      start: 161
+      end: 170
+    - source: pool.invokeAll(List.of(() -> KEY.get(), () -> "x"))
+      style: secondary
+      start: 156
+      end: 207
+    - source: () -> KEY.get()
+      style: secondary
+      start: 179
+      end: 194
+    - source: ScopedValue<String>
+      style: secondary
+      start: 29
+      end: 48
+    - source: KEY
+      style: secondary
+      start: 49
+      end: 52
+    - source: KEY
+      style: secondary
+      start: 49
+      end: 52
+    - source: static final ScopedValue<String> KEY = ScopedValue.newInstance();
+      style: secondary
+      start: 16
+      end: 81
+    - source: |
+        class Fan {
+            static final ScopedValue<String> KEY = ScopedValue.newInstance();
+
+            void all(ExecutorService pool) throws InterruptedException {
+                pool.invokeAll(List.of(() -> KEY.get(), () -> "x"));
+            }
+        }
+      style: secondary
+      start: 0
+      end: 217
+  "class Jobs {\n    static final ScopedValue<String> TENANT = ScopedValue.newInstance();\n\n    void run(ExecutorService pool) {\n        pool.submit(() -> work(TENANT.get()));\n    }\n}\n":
+    labels:
+    - source: TENANT.get()
+      style: primary
+      start: 155
+      end: 167
+    - source: submit
+      style: secondary
+      start: 137
+      end: 143
+    - source: pool.submit(() -> work(TENANT.get()))
+      style: secondary
+      start: 132
+      end: 169
+    - source: () -> work(TENANT.get())
+      style: secondary
+      start: 144
+      end: 168
+    - source: ScopedValue<String>
+      style: secondary
+      start: 30
+      end: 49
+    - source: TENANT
+      style: secondary
+      start: 50
+      end: 56
+    - source: TENANT
+      style: secondary
+      start: 50
+      end: 56
+    - source: static final ScopedValue<String> TENANT = ScopedValue.newInstance();
+      style: secondary
+      start: 17
+      end: 85
+    - source: |
+        class Jobs {
+            static final ScopedValue<String> TENANT = ScopedValue.newInstance();
+
+            void run(ExecutorService pool) {
+                pool.submit(() -> work(TENANT.get()));
+            }
+        }
+      style: secondary
+      start: 0
+      end: 179
+  "class Rebinds {\n    static final ScopedValue<String> KEY = ScopedValue.newInstance();\n\n    void go(ExecutorService pool, String v) {\n        pool.submit(() -> ScopedValue.where(KEY, v).call(() -> KEY.get()));\n    }\n}\n":
+    labels:
+    - source: KEY.get()
+      style: primary
+      start: 196
+      end: 205
+    - source: submit
+      style: secondary
+      start: 146
+      end: 152
+    - source: pool.submit(() -> ScopedValue.where(KEY, v).call(() -> KEY.get()))
+      style: secondary
+      start: 141
+      end: 207
+    - source: () -> KEY.get()
+      style: secondary
+      start: 190
+      end: 205
+    - source: ScopedValue<String>
+      style: secondary
+      start: 33
+      end: 52
+    - source: KEY
+      style: secondary
+      start: 53
+      end: 56
+    - source: KEY
+      style: secondary
+      start: 53
+      end: 56
+    - source: static final ScopedValue<String> KEY = ScopedValue.newInstance();
+      style: secondary
+      start: 20
+      end: 85
+    - source: |
+        class Rebinds {
+            static final ScopedValue<String> KEY = ScopedValue.newInstance();
+
+            void go(ExecutorService pool, String v) {
+                pool.submit(() -> ScopedValue.where(KEY, v).call(() -> KEY.get()));
+            }
+        }
+      style: secondary
+      start: 0
+      end: 217

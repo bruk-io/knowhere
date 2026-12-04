@@ -1,0 +1,68 @@
+id: record-getter-name
+valid:
+  - |
+    class Plain {
+        int x;
+
+        int getX() {
+            return x;
+        }
+
+        boolean isReady() {
+            return true;
+        }
+    }
+invalid:
+  - |
+    record Point(int x, int y) {
+        int getX() {
+            return x;
+        }
+    }
+  - |
+    record Point(int x, int y) {
+        public int getY() {
+            return y;
+        }
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    record Point(int x, int y) {
+        int doubled() {
+            return x * 2;
+        }
+
+        // derived predicate: idiomatic
+        boolean isEmpty() {
+            return x == 0 && y == 0;
+        }
+
+        static Point of(int v) {
+            return new Point(v, v);
+        }
+
+        // a nested plain class inside a record
+        static class Helper {
+            int getX() {
+                return 0;
+            }
+        }
+
+        // derived value that starts with get: the rule cannot tell this from an accessor
+        double getArea() {
+            return x * y;
+        }
+    }
+
+    class Plain {
+        int x;
+
+        int getX() {
+            return x;
+        }
+
+        boolean isReady() {
+            return true;
+        }
+    }

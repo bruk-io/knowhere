@@ -1,0 +1,38 @@
+id: executor-not-in-twr
+snapshots:
+  "import java.util.concurrent.*;\n\nclass Exec {\n    void run(Runnable r) {\n        ExecutorService ex = Executors.newFixedThreadPool(4);\n        ex.submit(r);\n        ex.shutdown();\n    }\n}\n":
+    labels:
+    - source: ExecutorService ex = Executors.newFixedThreadPool(4);
+      style: primary
+      start: 80
+      end: 133
+    - source: ex
+      style: secondary
+      start: 96
+      end: 98
+    - source: Executors.newFixedThreadPool(4)
+      style: secondary
+      start: 101
+      end: 132
+    - source: ex = Executors.newFixedThreadPool(4)
+      style: secondary
+      start: 96
+      end: 132
+  "import java.util.concurrent.*;\n\nclass Exec {\n    void runVar(Runnable r) {\n        var ex = Executors.newVirtualThreadPerTaskExecutor();\n        ex.submit(r);\n    }\n}\n":
+    labels:
+    - source: var ex = Executors.newVirtualThreadPerTaskExecutor();
+      style: primary
+      start: 83
+      end: 136
+    - source: ex
+      style: secondary
+      start: 87
+      end: 89
+    - source: Executors.newVirtualThreadPerTaskExecutor()
+      style: secondary
+      start: 92
+      end: 135
+    - source: ex = Executors.newVirtualThreadPerTaskExecutor()
+      style: secondary
+      start: 87
+      end: 135

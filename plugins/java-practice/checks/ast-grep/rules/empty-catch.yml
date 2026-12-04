@@ -1,0 +1,20 @@
+# Tested: no known false positives on its test cases.
+id: empty-catch
+language: java
+severity: warning
+message: 'Empty catch block discards the exception.'
+note: |
+  A swallowed exception hides the failure and leaves the program in a state nobody
+  checked. Handle it, rethrow it wrapped in an exception that fits this layer, or log
+  it. If ignoring it is right, say why in a comment inside the block; a block with a
+  comment is not matched. Parameters named `ignored` or `expected` are skipped, as in
+  PMD. In tests, use `assertThrows` instead.
+  (Effective Java, item 77)
+rule:
+  kind: catch_clause
+  all:
+    - has: { field: body, kind: block, regex: '^\{\s*\}$' }
+    - not:
+        has:
+          kind: catch_formal_parameter
+          has: { field: name, regex: '^(ignored|expected)$' }

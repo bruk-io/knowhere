@@ -1,0 +1,19 @@
+id: logger-concat-message
+valid:
+  - |
+    class LoggerConcatNegative {
+        void log(org.slf4j.Logger log, String id, StringBuilder out) {
+            log.info("user {} logged in", id);
+            log.info("constant " + "folded");
+            log.debug("plain message");
+            out.append("user " + id);
+        }
+    }
+invalid:
+  - |
+    class LoggerConcatPositive {
+        void log(org.slf4j.Logger log, org.slf4j.Logger LOGGER, String id, Order order) {
+            log.info("user " + id + " logged in");
+            LOGGER.warn("order failed: " + order.id());
+        }
+    }

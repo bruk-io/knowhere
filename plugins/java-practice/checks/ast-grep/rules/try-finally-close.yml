@@ -1,0 +1,25 @@
+# Tested: no known false positives on its test cases.
+id: try-finally-close
+language: java
+severity: warning
+message: 'Resource closed in a `finally` block instead of try-with-resources.'
+note: |
+  When the body and `close()` both throw, the exception from `close()` replaces the
+  original one, and nesting grows with every extra resource. Declare the resource in a
+  try-with-resources header, which closes it and keeps the first exception.
+  (Effective Java, item 9)
+rule:
+  kind: try_statement
+  all:
+    - has:
+        kind: finally_clause
+        has:
+          stopBy: end
+          pattern: $R.close()
+    - not:
+        has:
+          kind: resource_specification
+    - follows:
+        stopBy: end
+        kind: local_variable_declaration
+        has: { field: declarator, has: { field: name, pattern: $R } }

@@ -1,0 +1,105 @@
+id: empty-catch
+valid:
+  - |
+    import java.io.*;
+
+    class Catches2 {
+        void a() {
+            try {
+                work();
+            } catch (IOException e) {
+                // best effort: the cache may already be gone
+            }
+        }
+
+        void b() {
+            try {
+                work();
+            } catch (IOException e) {
+                /* nothing to do */
+            }
+        }
+
+        void c() {
+            try {
+                work();
+            } catch (IOException e) {
+                log.warn("failed", e);
+            }
+        }
+
+        // tests that expect an exception name the parameter
+        void d() {
+            try {
+                parse("x");
+                fail();
+            } catch (IllegalArgumentException expected) {
+            }
+        }
+
+        void e() {
+            try {
+                work();
+            } catch (IOException ignored) {}
+        }
+
+        void f() {
+            try {
+                work();
+            } finally {
+            }
+        }
+
+        void work() throws IOException {}
+    }
+invalid:
+  - |
+    import java.io.*;
+
+    class Catches {
+        void a() {
+            try {
+                work();
+            } catch (IOException e) {
+            }
+        }
+
+        void work() throws IOException {}
+    }
+  - |
+    import java.io.*;
+
+    class Catches {
+        void b() {
+            try {
+                work();
+            } catch (IOException e) {}
+        }
+
+        void work() throws IOException {}
+    }
+  - |
+    import java.io.*;
+
+    class Catches {
+        void c() {
+            try {
+                work();
+            } catch (NumberFormatException _) {}
+        }
+
+        void work() throws IOException {}
+    }
+  - |
+    import java.io.*;
+
+    class Catches {
+        void d() {
+            try {
+                work();
+            } catch (IOException | RuntimeException e) {
+            }
+        }
+
+        void work() throws IOException {}
+    }

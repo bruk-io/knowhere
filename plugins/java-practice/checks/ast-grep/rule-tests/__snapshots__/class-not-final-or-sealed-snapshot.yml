@@ -1,0 +1,65 @@
+id: class-not-final-or-sealed
+snapshots:
+  "// a component-like class with no proxying annotation on the class or its methods\n@JsonIgnoreProperties(ignoreUnknown = true)\npublic class ShipmentView {\n    @JsonProperty(\"id\")\n    public String id() { return \"\"; }\n}\n":
+    labels:
+    - source: |-
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public class ShipmentView {
+            @JsonProperty("id")
+            public String id() { return ""; }
+        }
+      style: primary
+      start: 82
+      end: 217
+    - source: |-
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public
+      style: secondary
+      start: 82
+      end: 132
+  "// an annotation that does not mean a framework subclasses it\n@Deprecated(since = \"3.1\")\npublic class LegacyRates {\n    public double rate() { return 0.05; }\n}\n":
+    labels:
+    - source: |-
+        @Deprecated(since = "3.1")
+        public class LegacyRates {
+            public double rate() { return 0.05; }
+        }
+      style: primary
+      start: 62
+      end: 159
+    - source: |-
+        @Deprecated(since = "3.1")
+        public
+      style: secondary
+      start: 62
+      end: 95
+  "public class Money {\n    protected long cents;\n\n    public Money(long cents) {\n        this.cents = cents;\n    }\n}\n":
+    labels:
+    - source: |-
+        public class Money {
+            protected long cents;
+
+            public Money(long cents) {
+                this.cents = cents;
+            }
+        }
+      style: primary
+      start: 0
+      end: 114
+    - source: public
+      style: secondary
+      start: 0
+      end: 6
+  "public class Utility {\n    private Utility() {}\n}\n":
+    labels:
+    - source: |-
+        public class Utility {
+            private Utility() {}
+        }
+      style: primary
+      start: 0
+      end: 49
+    - source: public
+      style: secondary
+      start: 0
+      end: 6

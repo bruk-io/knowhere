@@ -1,0 +1,97 @@
+id: lazy-getter-nonvolatile
+valid:
+  - |
+    class Lazy2 {
+        private volatile Foo foo;
+        private Bar bar;
+        private Baz baz;
+        private final Object lock = new Object();
+
+        // volatile field
+        Foo getFoo() {
+            if (foo == null) {
+                foo = new Foo();
+            }
+            return foo;
+        }
+
+        // synchronized method
+        synchronized Bar getBar() {
+            if (bar == null) {
+                bar = new Bar();
+            }
+            return bar;
+        }
+
+        // inside a synchronized block
+        Baz getBaz() {
+            synchronized (lock) {
+                if (baz == null) {
+                    baz = new Baz();
+                }
+                return baz;
+            }
+        }
+
+        // a local variable, not a field
+        Foo local(Foo given) {
+            Foo f = given;
+            if (f == null) {
+                f = new Foo();
+            }
+            return f;
+        }
+
+        // a parameter
+        Foo param(Foo given) {
+            if (given == null) {
+                given = new Foo();
+            }
+            return given;
+        }
+
+        // not a null-then-assign
+        void reset() {
+            if (foo != null) {
+                foo = null;
+            }
+        }
+    }
+invalid:
+  - |
+    class Lazy {
+        private Foo foo;
+        private Bar bar;
+        static Config config;
+
+        Foo getFoo() {
+            if (foo == null) {
+                foo = new Foo();
+            }
+            return foo;
+        }
+    }
+  - |
+    class Lazy {
+        private Foo foo;
+        private Bar bar;
+        static Config config;
+
+        Bar getBar() {
+            if (bar == null) bar = new Bar();
+            return bar;
+        }
+    }
+  - |
+    class Lazy {
+        private Foo foo;
+        private Bar bar;
+        static Config config;
+
+        static Config config() {
+            if (config == null) {
+                config = Config.load();
+            }
+            return config;
+        }
+    }

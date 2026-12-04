@@ -1,0 +1,38 @@
+id: default-in-pattern-switch
+snapshots:
+  "sealed interface Reading permits Celsius, Kelvin {}\nrecord Celsius(double value) implements Reading {}\nrecord Kelvin(double value) implements Reading {}\nrecord Pair(Reading left, Reading right) {}\n\nclass DefaultInPatternSwitchPositive {\n    String describe(Object pair) {\n        return switch (pair) {\n            case Pair(Celsius a, Celsius b) -> \"both celsius\";\n            default -> \"mixed\";\n        };\n    }\n}\n":
+    labels:
+    - source: default
+      style: primary
+      start: 378
+      end: 385
+    - source: Pair(Celsius a, Celsius b)
+      style: secondary
+      start: 320
+      end: 346
+    - source: |-
+        {
+                    case Pair(Celsius a, Celsius b) -> "both celsius";
+                    default -> "mixed";
+                }
+      style: secondary
+      start: 301
+      end: 407
+  "sealed interface Reading permits Celsius, Kelvin {}\nrecord Celsius(double value) implements Reading {}\nrecord Kelvin(double value) implements Reading {}\nrecord Pair(Reading left, Reading right) {}\n\nclass DefaultInPatternSwitchPositive {\n    double celsius(Reading reading) {\n        return switch (reading) {\n            case Celsius c -> c.value();\n            default -> 0;\n        };\n    }\n}\n":
+    labels:
+    - source: default
+      style: primary
+      start: 362
+      end: 369
+    - source: Celsius c
+      style: secondary
+      start: 326
+      end: 335
+    - source: |-
+        {
+                    case Celsius c -> c.value();
+                    default -> 0;
+                }
+      style: secondary
+      start: 307
+      end: 385

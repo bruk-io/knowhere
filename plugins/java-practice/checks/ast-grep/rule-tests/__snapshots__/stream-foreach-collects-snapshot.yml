@@ -1,0 +1,26 @@
+id: stream-foreach-collects
+snapshots:
+  "import java.util.*;\n\nclass Collect {\n    void a(List<String> src, List<String> out) {\n        src.stream().forEach(x -> out.add(x));\n    }\n}\n":
+    labels:
+    - source: src.stream().forEach(x -> out.add(x))
+      style: primary
+      start: 94
+      end: 131
+  "import java.util.*;\n\nclass Collect {\n    void b(List<String> src, Map<String, Integer> out) {\n        src.stream().forEach(x -> out.put(x, x.length()));\n    }\n}\n":
+    labels:
+    - source: src.stream().forEach(x -> out.put(x, x.length()))
+      style: primary
+      start: 102
+      end: 151
+  "import java.util.*;\n\nclass Collect {\n    void c(List<List<String>> src, List<String> out) {\n        src.stream().forEach(x -> out.addAll(x));\n    }\n}\n":
+    labels:
+    - source: src.stream().forEach(x -> out.addAll(x))
+      style: primary
+      start: 100
+      end: 140
+  "import java.util.*;\n\nclass Collect {\n    void d(List<String> src, List<String> out) {\n        src.stream().forEach(out::add);\n    }\n}\n":
+    labels:
+    - source: src.stream().forEach(out::add)
+      style: primary
+      start: 94
+      end: 124

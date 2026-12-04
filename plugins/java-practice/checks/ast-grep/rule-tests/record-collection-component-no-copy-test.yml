@@ -1,0 +1,79 @@
+id: record-collection-component-no-copy
+valid:
+  - |
+    import java.util.Collections;
+    import java.util.List;
+    import java.util.Map;
+    import java.util.Set;
+
+    record Order(String id, List<String> lines) {
+        Order {
+            lines = List.copyOf(lines);
+        }
+    }
+
+    record Index(Map<String, Integer> byName) {
+        Index {
+            byName = Collections.unmodifiableMap(byName);
+        }
+    }
+
+    // explicit canonical constructor that copies
+    record Basket(String owner, Set<String> items) {
+        Basket(String owner, Set<String> items) {
+            this.owner = owner;
+            this.items = Set.copyOf(items);
+        }
+    }
+
+    // no collection component
+    record Point(int x, int y) {}
+
+    // a custom immutable type, not a java.util collection
+    record Names(ImmutableList<String> values) {}
+
+    // a collection inside an Optional-like wrapper is a different type
+    record Maybe(Optional<List<String>> values) {}
+
+    // fully qualified, copied
+    record Batch(String id, java.util.List<String> lines) {
+        Batch {
+            lines = java.util.List.copyOf(lines);
+        }
+    }
+
+    // a qualified type from another package with the same simple name
+    record Foreign(String id, com.example.List<String> lines) {}
+invalid:
+  - |
+    import java.util.List;
+    import java.util.Map;
+    import java.util.Set;
+
+    record Order(String id, List<String> lines) {}
+  - |
+    import java.util.List;
+    import java.util.Map;
+    import java.util.Set;
+
+    record Index(Map<String, Integer> byName) {}
+  - |
+    import java.util.List;
+    import java.util.Map;
+    import java.util.Set;
+
+    // a compact constructor that validates but does not copy
+    record Basket(String owner, Set<String> items) {
+        Basket {
+            if (owner == null) {
+                throw new IllegalArgumentException("owner");
+            }
+        }
+    }
+  - |
+    import java.util.List;
+    import java.util.Map;
+    import java.util.Set;
+
+    // fully qualified component type
+    record Batch(String id, java.util.List<String> lines) {}

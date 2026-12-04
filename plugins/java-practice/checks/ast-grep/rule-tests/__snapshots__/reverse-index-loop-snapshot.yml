@@ -1,0 +1,83 @@
+id: reverse-index-loop
+snapshots:
+  "import java.util.List;\n\nclass Rev {\n    void a(List<String> l) {\n        for (int i = l.size() - 1; i >= 0; i--) System.out.println(l.get(i));\n    }\n}\n":
+    labels:
+    - source: for (int i = l.size() - 1; i >= 0; i--) System.out.println(l.get(i));
+      style: primary
+      start: 73
+      end: 142
+    - source: int i = l.size() - 1;
+      style: secondary
+      start: 78
+      end: 99
+    - source: i >= 0
+      style: secondary
+      start: 100
+      end: 106
+    - source: i--
+      style: secondary
+      start: 108
+      end: 111
+  "import java.util.List;\n\nclass Rev {\n    void b(int[] xs) {\n        for (int i = xs.length - 1; i >= 0; i--) {\n            System.out.println(xs[i]);\n        }\n    }\n}\n":
+    labels:
+    - source: |-
+        for (int i = xs.length - 1; i >= 0; i--) {
+                    System.out.println(xs[i]);
+                }
+      style: primary
+      start: 67
+      end: 158
+    - source: int i = xs.length - 1;
+      style: secondary
+      start: 72
+      end: 94
+    - source: i >= 0
+      style: secondary
+      start: 95
+      end: 101
+    - source: i--
+      style: secondary
+      start: 103
+      end: 106
+  "import java.util.List;\n\nclass Rev {\n    void c(String s) {\n        for (int i = s.length() - 1; i >= 0; --i) {\n            System.out.println(s.charAt(i));\n        }\n    }\n}\n":
+    labels:
+    - source: |-
+        for (int i = s.length() - 1; i >= 0; --i) {
+                    System.out.println(s.charAt(i));
+                }
+      style: primary
+      start: 67
+      end: 165
+    - source: int i = s.length() - 1;
+      style: secondary
+      start: 72
+      end: 95
+    - source: i >= 0
+      style: secondary
+      start: 96
+      end: 102
+    - source: --i
+      style: secondary
+      start: 104
+      end: 107
+  "import java.util.List;\n\nclass Rev2 {\n    void a(List<String> l) {\n        for (int i = 0; i < l.size(); i++) {\n            System.out.println(l.get(i));\n        }\n    }\n\n    void b(List<String> l) {\n        for (String s : l.reversed()) {\n            System.out.println(s);\n        }\n    }\n\n    // removal while iterating: the reverse index is the correct tool\n    void c(List<String> l) {\n        for (int i = l.size() - 1; i >= 0; i--) {\n            if (l.get(i).isEmpty()) {\n                l.remove(i);\n            }\n        }\n    }\n\n    // not a reverse loop over a collection\n    void d(int n) {\n        for (int i = n; i < 10; i++) {}\n        for (int i = 10; i >= 0; i--) {}\n    }\n\n    // the index is used for something else (rule cannot tell)\n    void e(List<String> l) {\n        for (int i = l.size() - 1; i >= 0; i--) {\n            System.out.println(i + \": \" + l.get(i));\n        }\n    }\n}\n":
+    labels:
+    - source: |-
+        for (int i = l.size() - 1; i >= 0; i--) {
+                    System.out.println(i + ": " + l.get(i));
+                }
+      style: primary
+      start: 790
+      end: 894
+    - source: int i = l.size() - 1;
+      style: secondary
+      start: 795
+      end: 816
+    - source: i >= 0
+      style: secondary
+      start: 817
+      end: 823
+    - source: i--
+      style: secondary
+      start: 825
+      end: 828

@@ -1,0 +1,53 @@
+id: fixed-pool-for-io
+valid:
+  - |
+    import java.util.concurrent.*;
+invalid:
+  - |
+    import java.util.concurrent.*;
+
+    class Pools {
+        ExecutorService http() {
+            return Executors.newFixedThreadPool(64);
+        }
+    }
+  - |
+    import java.util.concurrent.*;
+
+    class Pools {
+        ExecutorService named(ThreadFactory f) {
+            return Executors.newFixedThreadPool(16, f);
+        }
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    import java.util.concurrent.*;
+
+    class Pools2 {
+        ExecutorService cpu() {
+            return Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+        }
+
+        ExecutorService cpuNamed(ThreadFactory f) {
+            return Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() - 1, f);
+        }
+
+        ExecutorService io() {
+            return Executors.newVirtualThreadPerTaskExecutor();
+        }
+
+        ExecutorService single() {
+            return Executors.newSingleThreadExecutor();
+        }
+
+        ScheduledExecutorService timer() {
+            return Executors.newScheduledThreadPool(1);
+        }
+
+        // sized from a CPU count held in a variable: the rule cannot see where the number came from
+        ExecutorService cores() {
+            int cores = Runtime.getRuntime().availableProcessors();
+            return Executors.newFixedThreadPool(cores);
+        }
+    }

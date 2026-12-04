@@ -1,0 +1,68 @@
+id: extends-jdk-collection
+snapshots:
+  "import java.util.*;\n\nclass Names extends ArrayList<String> {}\n":
+    labels:
+    - source: extends ArrayList<String>
+      style: primary
+      start: 33
+      end: 58
+    - source: ArrayList
+      style: secondary
+      start: 41
+      end: 50
+    - source: ArrayList<String>
+      style: secondary
+      start: 41
+      end: 58
+  "import java.util.*;\n\nclass Raw extends ArrayList {}\n":
+    labels:
+    - source: extends ArrayList
+      style: primary
+      start: 31
+      end: 48
+    - source: ArrayList
+      style: secondary
+      start: 39
+      end: 48
+  "import java.util.*;\n\nclass Registry<K, V> extends HashMap<K, V> {}\n":
+    labels:
+    - source: extends HashMap<K, V>
+      style: primary
+      start: 42
+      end: 63
+    - source: HashMap
+      style: secondary
+      start: 50
+      end: 57
+    - source: HashMap<K, V>
+      style: secondary
+      start: 50
+      end: 63
+  "import java.util.*;\n\nclass Sorted extends java.util.TreeSet<String> {}\n":
+    labels:
+    - source: extends java.util.TreeSet<String>
+      style: primary
+      start: 34
+      end: 67
+    - source: java.util.TreeSet
+      style: secondary
+      start: 42
+      end: 59
+    - source: java.util.TreeSet<String>
+      style: secondary
+      start: 42
+      end: 67
+  "import java.util.*;\n\nclass Stk extends Stack<Integer> {}\n":
+    labels:
+    - source: extends Stack<Integer>
+      style: primary
+      start: 31
+      end: 53
+    - source: Stack
+      style: secondary
+      start: 39
+      end: 44
+    - source: Stack<Integer>
+      style: secondary
+      start: 39
+      end: 53

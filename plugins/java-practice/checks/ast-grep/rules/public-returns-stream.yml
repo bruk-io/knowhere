@@ -1,0 +1,21 @@
+# Tested: no known false positives on its test cases.
+id: public-returns-stream
+language: java
+severity: warning
+message: 'Public method returns a `Stream`.'
+note: |
+  A stream can be consumed only once and cannot be used in a for-each loop, so callers
+  that want to iterate or read the result twice must collect it first. Return a `List`
+  or another `Collection` unless the result is huge or naturally lazy.
+  (Effective Java, item 47)
+rule:
+  kind: method_declaration
+  all:
+    - has: { kind: modifiers, regex: '\bpublic\b' }
+    - has:
+        field: type
+        any:
+          - kind: generic_type
+            regex: '^(java\.util\.stream\.)?Stream<'
+          - kind: type_identifier
+            regex: '^(Int|Long|Double)Stream$'

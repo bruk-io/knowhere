@@ -1,0 +1,44 @@
+id: implements-cloneable
+snapshots:
+  "class Multi implements java.io.Serializable, Cloneable {}\n":
+    labels:
+    - source: implements java.io.Serializable, Cloneable
+      style: primary
+      start: 12
+      end: 54
+    - source: Cloneable
+      style: secondary
+      start: 45
+      end: 54
+    - source: java.io.Serializable, Cloneable
+      style: secondary
+      start: 23
+      end: 54
+  "class Pair implements java.lang.Cloneable, Comparable<Pair> {\n    public int compareTo(Pair o) {\n        return 0;\n    }\n}\n":
+    labels:
+    - source: implements java.lang.Cloneable, Comparable<Pair>
+      style: primary
+      start: 11
+      end: 59
+    - source: java.lang.Cloneable
+      style: secondary
+      start: 22
+      end: 41
+    - source: java.lang.Cloneable, Comparable<Pair>
+      style: secondary
+      start: 22
+      end: 59
+  "class Sheep implements Cloneable {\n    int legs;\n}\n":
+    labels:
+    - source: implements Cloneable
+      style: primary
+      start: 12
+      end: 32
+    - source: Cloneable
+      style: secondary
+      start: 23
+      end: 32
+    - source: Cloneable
+      style: secondary
+      start: 23
+      end: 32

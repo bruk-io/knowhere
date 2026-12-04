@@ -1,0 +1,219 @@
+id: final-on-proxied-type
+snapshots:
+  "@Entity\npublic final class Customer {\n    @Id Long id;\n}\n":
+    labels:
+    - source: |-
+        @Entity
+        public final class Customer {
+            @Id Long id;
+        }
+      style: primary
+      start: 0
+      end: 56
+    - source: final
+      style: secondary
+      start: 15
+      end: 20
+    - source: |-
+        @Entity
+        public final
+      style: secondary
+      start: 0
+      end: 20
+    - source: Entity
+      style: secondary
+      start: 1
+      end: 7
+    - source: "@Entity"
+      style: secondary
+      start: 0
+      end: 7
+    - source: |-
+        @Entity
+        public final
+      style: secondary
+      start: 0
+      end: 20
+  "@Service\npublic class Payments {\n    public final void refund(long id) {}\n}\n":
+    labels:
+    - source: public final void refund(long id) {}
+      style: primary
+      start: 37
+      end: 73
+    - source: final
+      style: secondary
+      start: 44
+      end: 49
+    - source: public final
+      style: secondary
+      start: 37
+      end: 49
+    - source: Service
+      style: secondary
+      start: 1
+      end: 8
+    - source: "@Service"
+      style: secondary
+      start: 0
+      end: 8
+    - source: |-
+        @Service
+        public
+      style: secondary
+      start: 0
+      end: 15
+    - source: |-
+        @Service
+        public class Payments {
+            public final void refund(long id) {}
+        }
+      style: secondary
+      start: 0
+      end: 75
+    - source: |-
+        {
+            public final void refund(long id) {}
+        }
+      style: secondary
+      start: 31
+      end: 75
+  "@Transactional\npublic final class AccountService {}\n":
+    labels:
+    - source: |-
+        @Transactional
+        public final class AccountService {}
+      style: primary
+      start: 0
+      end: 51
+    - source: final
+      style: secondary
+      start: 22
+      end: 27
+    - source: |-
+        @Transactional
+        public final
+      style: secondary
+      start: 0
+      end: 27
+    - source: Transactional
+      style: secondary
+      start: 1
+      end: 14
+    - source: "@Transactional"
+      style: secondary
+      start: 0
+      end: 14
+    - source: |-
+        @Transactional
+        public final
+      style: secondary
+      start: 0
+      end: 27
+  "@org.springframework.context.annotation.Configuration\nfinal class AppConfig {}\n":
+    labels:
+    - source: |-
+        @org.springframework.context.annotation.Configuration
+        final class AppConfig {}
+      style: primary
+      start: 0
+      end: 78
+    - source: final
+      style: secondary
+      start: 54
+      end: 59
+    - source: |-
+        @org.springframework.context.annotation.Configuration
+        final
+      style: secondary
+      start: 0
+      end: 59
+    - source: org.springframework.context.annotation.Configuration
+      style: secondary
+      start: 1
+      end: 53
+    - source: "@org.springframework.context.annotation.Configuration"
+      style: secondary
+      start: 0
+      end: 53
+    - source: |-
+        @org.springframework.context.annotation.Configuration
+        final
+      style: secondary
+      start: 0
+      end: 59
+  "public class Ledger {\n    @Transactional\n    public final void post(Entry entry) {}\n}\n":
+    labels:
+    - source: |-
+        @Transactional
+            public final void post(Entry entry) {}
+      style: primary
+      start: 26
+      end: 83
+    - source: final
+      style: secondary
+      start: 52
+      end: 57
+    - source: |-
+        @Transactional
+            public final
+      style: secondary
+      start: 26
+      end: 57
+    - source: Transactional
+      style: secondary
+      start: 27
+      end: 40
+    - source: "@Transactional"
+      style: secondary
+      start: 26
+      end: 40
+    - source: |-
+        @Transactional
+            public final
+      style: secondary
+      start: 26
+      end: 57
+  "public final class Reports {\n    @Cacheable(\"reports\")\n    public Report daily() { return null; }\n}\n":
+    labels:
+    - source: |-
+        public final class Reports {
+            @Cacheable("reports")
+            public Report daily() { return null; }
+        }
+      style: primary
+      start: 0
+      end: 99
+    - source: final
+      style: secondary
+      start: 7
+      end: 12
+    - source: public final
+      style: secondary
+      start: 0
+      end: 12
+    - source: Cacheable
+      style: secondary
+      start: 34
+      end: 43
+    - source: "@Cacheable(\"reports\")"
+      style: secondary
+      start: 33
+      end: 54
+    - source: |-
+        @Cacheable("reports")
+            public
+      style: secondary
+      start: 33
+      end: 65
+    - source: |-
+        @Cacheable("reports")
+            public Report daily() { return null; }
+      style: secondary
+      start: 33
+      end: 97
+    - source: |-
+        @Cacheable("reports")
+            public Report daily() { return null; }
+      style: secondary
+      start: 33
+      end: 97

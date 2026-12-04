@@ -1,0 +1,51 @@
+id: implements-serializable
+valid:
+  - |
+    import java.io.Serializable;
+    import java.util.function.Supplier;
+
+    class Plain implements Comparable<Plain> {
+        public int compareTo(Plain o) {
+            return 0;
+        }
+    }
+
+    // Serializable only appears as a type argument or bound
+    class Box<T extends Serializable> {
+        T value;
+    }
+
+    class Lazy implements Supplier<Serializable> {
+        public Serializable get() {
+            return null;
+        }
+    }
+
+    // a record and an interface are not class declarations
+    record Id(String value) implements Serializable {}
+
+    interface Marker extends Serializable {}
+
+    // a class with a field of that type
+    class Holder {
+        Serializable payload;
+    }
+invalid:
+  - |
+    import java.io.Serializable;
+
+    class Settings implements Serializable {
+        int x;
+    }
+  - |
+    import java.io.Serializable;
+
+    class Qualified implements java.io.Serializable {}
+  - |
+    import java.io.Serializable;
+
+    class Mixed implements Comparable<Mixed>, Serializable {
+        public int compareTo(Mixed o) {
+            return 0;
+        }
+    }

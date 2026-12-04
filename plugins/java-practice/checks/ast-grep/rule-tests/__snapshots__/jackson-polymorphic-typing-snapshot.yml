@@ -1,0 +1,124 @@
+id: jackson-polymorphic-typing
+snapshots:
+  "import com.fasterxml.jackson.annotation.JsonTypeInfo;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;\nimport tools.jackson.databind.json.JsonMapper;\n\nclass Mappers {\n    JsonMapper jackson3(PolymorphicTypeValidator ptv) {\n        return JsonMapper.builder().activateDefaultTyping(ptv).build();\n    }\n}\n\nclass Envelope {\n}\n":
+    labels:
+    - source: JsonMapper.builder().activateDefaultTyping(ptv)
+      style: primary
+      start: 323
+      end: 370
+    - source: activateDefaultTyping
+      style: secondary
+      start: 344
+      end: 365
+  "import com.fasterxml.jackson.annotation.JsonTypeInfo;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;\nimport tools.jackson.databind.json.JsonMapper;\n\nclass Mappers {\n    ObjectMapper activated() {\n        var mapper = new ObjectMapper();\n        mapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance,\n            ObjectMapper.DefaultTyping.NON_FINAL);\n        return mapper;\n    }\n}\n\nclass Envelope {\n}\n":
+    labels:
+    - source: |-
+        mapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance,
+                    ObjectMapper.DefaultTyping.NON_FINAL)
+      style: primary
+      start: 332
+      end: 449
+    - source: activateDefaultTyping
+      style: secondary
+      start: 339
+      end: 360
+  "import com.fasterxml.jackson.annotation.JsonTypeInfo;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;\nimport tools.jackson.databind.json.JsonMapper;\n\nclass Mappers {\n    ObjectMapper asProperty(PolymorphicTypeValidator ptv) {\n        return new ObjectMapper()\n            .activateDefaultTypingAsProperty(ptv, ObjectMapper.DefaultTyping.EVERYTHING, \"@class\");\n    }\n}\n\nclass Envelope {\n}\n":
+    labels:
+    - source: |-
+        new ObjectMapper()
+                    .activateDefaultTypingAsProperty(ptv, ObjectMapper.DefaultTyping.EVERYTHING, "@class")
+      style: primary
+      start: 327
+      end: 444
+    - source: activateDefaultTypingAsProperty
+      style: secondary
+      start: 359
+      end: 390
+  "import com.fasterxml.jackson.annotation.JsonTypeInfo;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;\nimport tools.jackson.databind.json.JsonMapper;\n\nclass Mappers {\n    ObjectMapper legacy() {\n        ObjectMapper mapper = new ObjectMapper();\n        mapper.enableDefaultTyping();\n        return mapper;\n    }\n}\n\nclass Envelope {\n}\n":
+    labels:
+    - source: mapper.enableDefaultTyping()
+      style: primary
+      start: 338
+      end: 366
+    - source: enableDefaultTyping
+      style: secondary
+      start: 345
+      end: 364
+  "import com.fasterxml.jackson.annotation.JsonTypeInfo;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;\nimport tools.jackson.databind.json.JsonMapper;\n\nclass Mappers {\n}\n\n@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, include = JsonTypeInfo.As.PROPERTY)\nabstract class Event {}\n\nclass Envelope {\n}\n":
+    labels:
+    - source: "@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, include = JsonTypeInfo.As.PROPERTY)"
+      style: primary
+      start: 255
+      end: 333
+    - source: JsonTypeInfo
+      style: secondary
+      start: 256
+      end: 268
+    - source: use
+      style: secondary
+      start: 269
+      end: 272
+    - source: JsonTypeInfo.Id.CLASS
+      style: secondary
+      start: 275
+      end: 296
+    - source: use = JsonTypeInfo.Id.CLASS
+      style: secondary
+      start: 269
+      end: 296
+    - source: use = JsonTypeInfo.Id.CLASS
+      style: secondary
+      start: 269
+      end: 296
+  "import com.fasterxml.jackson.annotation.JsonTypeInfo;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;\nimport tools.jackson.databind.json.JsonMapper;\n\nclass Mappers {\n}\n\nclass Envelope {\n    @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)\n    Object payload;\n}\n":
+    labels:
+    - source: "@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)"
+      style: primary
+      start: 276
+      end: 318
+    - source: JsonTypeInfo
+      style: secondary
+      start: 277
+      end: 289
+    - source: use
+      style: secondary
+      start: 290
+      end: 293
+    - source: JsonTypeInfo.Id.CLASS
+      style: secondary
+      start: 296
+      end: 317
+    - source: use = JsonTypeInfo.Id.CLASS
+      style: secondary
+      start: 290
+      end: 317
+    - source: use = JsonTypeInfo.Id.CLASS
+      style: secondary
+      start: 290
+      end: 317
+  "import com.fasterxml.jackson.annotation.JsonTypeInfo;\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;\nimport tools.jackson.databind.json.JsonMapper;\n\nclass Mappers {\n}\n\nclass Envelope {\n    @com.fasterxml.jackson.annotation.JsonTypeInfo(use = Id.MINIMAL_CLASS)\n    Object detail;\n}\n":
+    labels:
+    - source: "@com.fasterxml.jackson.annotation.JsonTypeInfo(use = Id.MINIMAL_CLASS)"
+      style: primary
+      start: 276
+      end: 346
+    - source: com.fasterxml.jackson.annotation.JsonTypeInfo
+      style: secondary
+      start: 277
+      end: 322
+    - source: use
+      style: secondary
+      start: 323
+      end: 326
+    - source: Id.MINIMAL_CLASS
+      style: secondary
+      start: 329
+      end: 345
+    - source: use = Id.MINIMAL_CLASS
+      style: secondary
+      start: 323
+      end: 345
+    - source: use = Id.MINIMAL_CLASS
+      style: secondary
+      start: 323
+      end: 345

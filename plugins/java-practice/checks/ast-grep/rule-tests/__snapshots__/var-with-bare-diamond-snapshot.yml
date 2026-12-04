@@ -1,0 +1,32 @@
+id: var-with-bare-diamond
+snapshots:
+  "import java.util.ArrayList;\nimport java.util.HashMap;\n\nclass VarBareDiamondPositive {\n    void build() {\n        var list = new ArrayList<>();\n        var map = new HashMap<>();\n    }\n}\n":
+    labels:
+    - source: var list = new ArrayList<>();
+      style: primary
+      start: 113
+      end: 142
+    - source: var
+      style: secondary
+      start: 113
+      end: 116
+    - source: <>
+      style: secondary
+      start: 137
+      end: 139
+    - source: <>
+      style: secondary
+      start: 137
+      end: 139
+    - source: ()
+      style: secondary
+      start: 139
+      end: 141
+    - source: new ArrayList<>()
+      style: secondary
+      start: 124
+      end: 141
+    - source: new ArrayList<>()
+      style: secondary
+      start: 124
+      end: 141

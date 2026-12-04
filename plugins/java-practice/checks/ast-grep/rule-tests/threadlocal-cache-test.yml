@@ -1,0 +1,50 @@
+id: threadlocal-cache
+valid:
+  - |
+invalid:
+  - |
+    import java.text.SimpleDateFormat;
+    import java.security.MessageDigest;
+
+    class Caches {
+        static final ThreadLocal<SimpleDateFormat> FORMAT =
+            ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd"));
+    }
+  - |
+    import java.text.SimpleDateFormat;
+    import java.security.MessageDigest;
+
+    class Caches {
+        static final ThreadLocal<StringBuilder> BUFFER = ThreadLocal.withInitial(StringBuilder::new);
+    }
+  - |
+    import java.text.SimpleDateFormat;
+    import java.security.MessageDigest;
+
+    class Caches {
+        static final ThreadLocal<MessageDigest> DIGEST = ThreadLocal.withInitial(() -> {
+            try {
+                return MessageDigest.getInstance("SHA-256");
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+  # Known false positives: code this heuristic matches although it is fine.
+  # Kept here so that a change in what the rule matches shows up.
+  - |
+    class Contexts {
+        // cheap context holders with a constant default
+        static final ThreadLocal<Integer> DEPTH = ThreadLocal.withInitial(() -> 0);
+        static final ThreadLocal<String> NAME = ThreadLocal.withInitial(() -> "main");
+        static final ThreadLocal<Boolean> FLAG = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+        // plain ThreadLocal without withInitial
+        static final ThreadLocal<Object> PLAIN = new ThreadLocal<>();
+
+        // a different type's factory
+        static final Cache<String> CACHE = Cache.withInitial(() -> new Object());
+
+        // a cheap per-thread counter: new object, but nothing expensive to rebuild
+        static final ThreadLocal<AtomicInteger> HITS = ThreadLocal.withInitial(() -> new AtomicInteger());
+    }
