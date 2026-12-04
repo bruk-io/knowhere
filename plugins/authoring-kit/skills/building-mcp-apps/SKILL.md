@@ -27,7 +27,7 @@ Behind a capability check and a fallback: asking Claude to open a side panel, th
 
 ## What Claude gets wrong from memory
 
-- **Package line.** Anthropic's quickstart pins the 1.x SDK with the v1 MCP package; the repository is already on 2.x, which needs the split MCP packages and a newer schema library. The wire protocol is unchanged, so both interoperate, but do not mix the two import styles in one project and do not copy a version number from a page.
+- **Package line.** Assume `@modelcontextprotocol/ext-apps` 2.x: it needs the split `@modelcontextprotocol/server` and client packages and zod 4.2 or later. Anthropic's quickstart still pins 1.x with the v1 package; the view-side wire protocol is the same, but never mix the two import styles, and do not copy a version number from a page. Server-side traps: [building-mcp-servers sdk-v2](../building-mcp-servers/references/sdk-v2.md).
 - **`registerAppTool` (server) versus `app.registerTool` (inside the view).** Different things, different shapes.
 - **Names that do not exist:** `ui/request-teardown` (it is `ui/resource-teardown`), `ui/initialized` (it is a notification, `ui/notifications/initialized`), `window.openai`, `openai/outputTemplate`, snake_case `csp` keys. The OpenAI migration map is on the ext-apps site; link it.
 - **`resource_link` in a download.** The SDK and spec allow it; Claude refuses link-only requests.

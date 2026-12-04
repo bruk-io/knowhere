@@ -8,7 +8,7 @@ This is not the same as saving a file from an MCP App view to the user's device:
 
 - **Is it needed?** Only for moving a user's file into or out of a tool, and only for a new tool. Adding a file argument to an existing tool can break clients that lack the extension.
 - **Can you test it?** Not as a custom connector. Claude transfers files only for a connector added from your directory listing whose address exactly matches one on the listing, with every storage host approved by Anthropic first. A per-customer URL pattern gets no transfers. Plan the listing and host approval before the build.
-- **Does your SDK support it?** The v1 TypeScript package supports neither direction. Receiving uploads needs a library that can return the `upload_required` result type; the page names the tested versions. In Python, the high-level server classes in the tested versions turn that result into an ordinary one, so no file is sent: use the low-level server.
+- **Does your SDK support it?** The v1 TypeScript package supports neither direction, which is another reason to be on v2. Receiving uploads needs a library that can return the `upload_required` result type; the page names the tested versions. In Python, the high-level server classes in the tested versions turn that result into an ordinary one, so no file is sent: use the low-level server.
 
 ## Shape of the work
 
