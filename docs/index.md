@@ -4,18 +4,25 @@ Personal Claude Code plugin marketplace for bruk-io projects.
 
 ## What is knowhere?
 
-knowhere is a plugin marketplace for [Claude Code](https://claude.com/claude-code). It carries the plugins that hold how I build software.
+knowhere is a plugin marketplace for [Claude Code](https://claude.com/claude-code). It carries the plugins that hold how I build software. Each plugin has one reason to install it, and none needs another installed.
 
 ## Available Plugins
 
-| Plugin | Category | Description |
-|--------|----------|-------------|
-| **claudecode-authoring** | development | Authoring Claude Code extensions: choosing the extension type, the judgement for each, a linter, a rule-delivering hook and an auditor agent |
-| **system-modelling** | development | Orthodox C4 architecture diagrams in LikeC4: component extraction from a codebase, a C4 linter with an edit hook, and publishing the viewer |
-| **philosophy** | development | How Bruk builds software: standing constraints, code, Python and test rules, the work-loop skills, and the reviewer |
-| **repo-architecture** | development | Guidance for the platform-and-features repository architecture: rules to install, skills for starting a repository, placing code, introducing features and adding one, and an entrypoint template per language. No hooks: the repository's own check enforces |
+| Plugin | Family | What it carries |
+|--------|--------|-----------------|
+| **philosophy** | Principles | The standing constraints, the code-design rule, and a guard that starts repositories on `main` |
+| **asdlc** | Work | Anthropic's AI-native SDLC playbook: intents, specs, plans and tasks as files in git. Lives in [bruk-io/asdlc](https://github.com/bruk-io/asdlc) |
+| **repo-architecture** | Shape | How a repository is laid out: domain, infra and presentation, with features on top |
+| **system-modelling** | Description | Modelling a system in C4 and LikeC4: component extraction, a C4 linter, and publishing the viewer |
+| **python-idioms** | Idioms | Python dialect and test-layer rules, and the idiom dictionary |
+| **java-idioms** | Idioms | Java on JDK 25: skills, tested check configurations, and rules to install |
+| **claudecode-authoring** | Tooling | Authoring Claude Code extensions: choosing the type, the judgement for each, a linter, and an auditor agent |
+| **bruk-style** | Writing | How I write, including the spelling and punctuation conventions |
+| **bh-01** | Design | My bh-01 design system: where the spec lives and the rules that always apply |
+
+Renamed plugins carry over through the marketplace's `renames`: authoring-kit is now claudecode-authoring, c4-architecture is system-modelling, and java-practice is java-idioms.
 
 ## Quick Links
 
-- [Installation](getting-started/installation.md) — Add knowhere as a plugin marketplace
-- [Quick Start](getting-started/quickstart.md) — Use your first plugin
+- [Installation](getting-started/installation.md) - Add knowhere as a plugin marketplace
+- [Quick Start](getting-started/quickstart.md) - Use your first plugin

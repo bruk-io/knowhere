@@ -8,6 +8,38 @@
   },
   "plugins": [
     {
+      "name": "asdlc",
+      "description": "Anthropic's AI-native SDLC playbook as a Claude Code plugin: intents, specs, plans and tasks as files in git, each accepted by merging it. Lives in bruk-io/asdlc.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "bruk-io/asdlc",
+        "path": "plugins/asdlc",
+        "sha": "458aa56b1e1ab4cb7df5f46fe55ce2708a173442"
+      }
+    },
+    {
+      "name": "bh-01",
+      "description": "Bruk's bh-01 design system: where the spec and implementations live, how to read it, and the rules that always apply when building web, Textual or Click UI in his style.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "design",
+      "source": "./plugins/bh-01"
+    },
+    {
+      "name": "bruk-style",
+      "description": "How Bruk writes: voice, registers, the power gradient, the tells that make a draft read as machine-written, and the spelling and punctuation conventions, as one skill for any prose he will send as himself.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "productivity",
+      "source": "./plugins/bruk-style"
+    },
+    {
       "name": "claudecode-authoring",
       "description": "For authoring Claude Code extensions (CLAUDE.md, rules, skills, subagents, hooks): skills for choosing the extension type and for the judgement in each, a linter that holds the checkable rules and the reference tables, a hook that delivers the matching rule on first touch and lints on write, and an auditor agent.",
       "author": {
@@ -15,15 +47,6 @@
       },
       "category": "development",
       "source": "./plugins/claudecode-authoring"
-    },
-    {
-      "name": "system-modelling",
-      "description": "Model a software system in C4 and LikeC4: extract components from a real codebase, write orthodox C4 diagrams that a linter holds to Simon Brown's rules, and publish the model as an interactive Claude artifact.",
-      "author": {
-        "name": "bruk-io"
-      },
-      "category": "development",
-      "source": "./plugins/system-modelling"
     },
     {
       "name": "java-idioms",
@@ -36,12 +59,21 @@
     },
     {
       "name": "philosophy",
-      "description": "The standing constraints every session, code, Python and board rules when a matching file is touched, small composable skills for each step of the work loop following Anthropic's AI-native SDLC plays, and the scripts and reviewer agent that check and close the work.",
+      "description": "How I build software, as principles: the standing constraints every session, the code-design rule when a source file is touched in a repository I own, and a guard that starts new repositories on main. It stands alone: language idioms, the work loop and writing style live in their own plugins.",
       "author": {
         "name": "bruk-io"
       },
       "category": "development",
       "source": "./plugins/philosophy"
+    },
+    {
+      "name": "python-idioms",
+      "description": "Python idioms: the dialect, tooling and test-layer rules, each delivered the first time a matching file is touched in a repository I own, and a skill holding the full idiom dictionary.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "development",
+      "source": "./plugins/python-idioms"
     },
     {
       "name": "repo-architecture",
@@ -51,6 +83,20 @@
       },
       "category": "development",
       "source": "./plugins/repo-architecture"
+    },
+    {
+      "name": "system-modelling",
+      "description": "Model a software system in C4 and LikeC4: extract components from a real codebase, write orthodox C4 diagrams that a linter holds to Simon Brown's rules, and publish the model as an interactive Claude artifact.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "development",
+      "source": "./plugins/system-modelling"
     }
-  ]
+  ],
+  "renames": {
+    "authoring-kit": "claudecode-authoring",
+    "c4-architecture": "system-modelling",
+    "java-practice": "java-idioms"
+  }
 }

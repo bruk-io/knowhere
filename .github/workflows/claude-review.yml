@@ -33,6 +33,7 @@ jobs:
           plugins: |
             philosophy@knowhere
             claudecode-authoring@knowhere
+            python-idioms@knowhere
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}

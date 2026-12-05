@@ -44,3 +44,4 @@ jobs:
           plugins: |
             philosophy@knowhere
             claudecode-authoring@knowhere
+            python-idioms@knowhere

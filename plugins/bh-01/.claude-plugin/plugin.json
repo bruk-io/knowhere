@@ -1,0 +1,16 @@
+{
+  "name": "bh-01",
+  "version": "0.1.0",
+  "description": "Bruk's bh-01 design system: where the spec and implementations live, how to read it, and the rules that always apply when building web, Textual or Click UI in his style.",
+  "author": {
+    "name": "Bruk Habtu"
+  },
+  "keywords": [
+    "design-system",
+    "ui",
+    "lit",
+    "textual",
+    "click"
+  ],
+  "license": "MIT"
+}
