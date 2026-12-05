@@ -12,17 +12,7 @@ TEXT = sorted(
     for p in ROOT.rglob("*")
     if p.suffix in (".md", ".json") and ".git" not in p.parts and "tests" not in p.parts
 )
-SKILLS = {p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}
-AGENTS = {p.stem for p in ROOT.glob("agents/*.md")}
 
-
-def test_every_philosophy_name_resolves() -> None:
-    named = {
-        (path.relative_to(ROOT).as_posix(), name)
-        for path in TEXT
-        for name in re.findall(r"philosophy:([a-z][a-z-]*)", path.read_text())
-    }
-    assert {(where, name) for where, name in named if name not in SKILLS | AGENTS} == set()
 
 
 def test_every_plugin_path_exists() -> None:
@@ -35,17 +25,23 @@ def test_every_plugin_path_exists() -> None:
     assert pointed and {(w, t) for w, t in pointed if not (ROOT / t).exists()} == set()
 
 
-def test_agent_preloads_resolve() -> None:
-    for path in ROOT.glob("agents/*.md"):
-        front = path.read_text().split("---\n")[1]
-        preloads = re.findall(r"^\s+-\s+philosophy:([\w-]+)$", front, re.M)
-        assert preloads and set(preloads) <= SKILLS, path.name
-
 
 def test_versions_agree() -> None:
     plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
     changelog = (ROOT / "CHANGELOG.md").read_text()
     assert "## %s" % plugin["version"] in changelog
+
+
+def test_names_no_other_plugin() -> None:
+    """philosophy stands alone: nothing it loads names another plugin's skills or agents."""
+    named = {
+        (p.relative_to(ROOT).as_posix(), m)
+        for p in TEXT
+        if p.name != "CHANGELOG.md"
+        for m in re.findall(r"\b[a-z][a-z-]+:[a-z][a-z-]+-[a-z-]+\b", p.read_text())
+        if not m.startswith(("http", "https"))
+    }
+    assert named == set()
 
 
 def test_no_em_or_en_dashes() -> None:

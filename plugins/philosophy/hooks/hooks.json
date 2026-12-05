@@ -1,5 +1,5 @@
 {
-  "description": "philosophy: constraints at session start; each rule the first time a matching file or command is touched; the close held to close-task and the reviewer",
+  "description": "philosophy: constraints at session start; the code-design rule the first time a source file is touched in an owned repository; git init held to main",
   "hooks": {
     "SessionStart": [
       {
@@ -14,7 +14,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|Edit|Write",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
@@ -30,17 +30,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/context.py\"",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "if": "Bash(backlog *)",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/context.py\"",
             "timeout": 10
           }
