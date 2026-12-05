@@ -1,5 +1,5 @@
 ---
-name: python-idioms
+name: choosing-python-idioms
 description: Bruk's Python dialect dictionary - what each construct declares to the reader, and the Python version that gates it. Use when choosing between a frozen dataclass, NamedTuple, TypedDict, Enum, or a bare class, between list and tuple, comprehension and generator, match and if, or f-string and t-string; when separating logic from I/O, such as a retry loop or any function that mixes decisions with network, database, or clock calls; when deciding how to raise and document an exception; when adopting a feature from Python 3.11 through 3.15; and when asked whether code is idiomatic or says what it means.
 ---
 

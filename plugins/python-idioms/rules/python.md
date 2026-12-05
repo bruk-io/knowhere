@@ -10,7 +10,7 @@ Applies when reading or writing Python in a repository I own.
 
 Every construct below declares something to the reader, and the declaration
 must be true. A tag such as (3.15) is the minimum Python the construct needs, so check
-the project's `requires-python`. The `philosophy:python-idioms` skill holds the full
+the project's `requires-python`. The `python-idioms:choosing-python-idioms` skill holds the full
 dictionary, including the forms to use on earlier versions.
 
 ## Floor and tools
