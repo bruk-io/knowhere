@@ -1,0 +1,16 @@
+{
+  "name": "java-idioms",
+  "version": "0.2.0",
+  "description": "Java idioms for JDK 25, the current LTS: skills for designing types and APIs, writing method bodies, concurrent code, serialization and resource handling, tested check configurations (ast-grep, Error Prone, PMD, Checkstyle, SpotBugs, javac) for a repository to adopt, and short rules to install into a project. It enforces nothing; the repository's build does.",
+  "author": {
+    "name": "Bruk Habtu"
+  },
+  "keywords": [
+    "java",
+    "jdk25",
+    "lint",
+    "ast-grep",
+    "rules"
+  ],
+  "license": "MIT"
+}

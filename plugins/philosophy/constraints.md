@@ -49,57 +49,27 @@ The first line of this message says which mode this repository is in.
 
 ## Doing the work
 
-- If a task fits in a handful of tool calls, do it directly, with no board, no
+- If a task fits in a handful of tool calls, do it directly, with no plan document, no
   delegation, and no separate verifier.
-- Anything larger runs as one loop on a Backlog.md board, in a repository I own or one
-  that already has a board: understand, size, then do or split, then check and learn. Split work re-enters the same loop. Each step has a
-  skill, and the steps hand over through the files they leave on the board. New work
-  starts at `philosophy:capture-intent`. Work already on the board starts from the next
-  unblocked task. In a guest repository without a board, its own process governs.
-
-  | Step | Skill |
-  |---|---|
-  | Write down what finished looks like | `philosophy:capture-intent` |
-  | Work out how predictable it is; split or spike | `philosophy:size-work` |
-  | Decide it is ready to start | `philosophy:accept-work` |
-  | Write the requirements for large work | `philosophy:write-spec` |
-  | Order the work into slices and derive its tasks | `philosophy:write-plan` |
-  | Answer a design question | `philosophy:record-decision` |
-  | Plan one change | `philosophy:plan-change` |
-  | Hand work to other agents or sessions | `philosophy:delegate-work` |
-  | Check the work while doing it | `philosophy:verify-work` |
-  | Decide whether it closes | The `philosophy:reviewer` agent (`philosophy:close-work`) |
-  | Keep what was learned | `philosophy:learn-from-work` |
-
-- The board's conventions arrive as a rule the first time the board is touched, and
-  `python3 "{plugin_root}/scripts/board-check"` asserts them. Run it rather than
-  checking by eye.
-- Keep the plan visible. Prefer a board over memory. Acceptance criteria and stated
-  blockers make the work reviewable while it's still cheap to change course, and the
-  board is what survives a compacted context. A task with no blockers is saying it can
-  start now and won't collide with anything.
+- Keep the plan visible. Anything larger gets what finished looks like written down
+  before the work starts, where it survives a compacted context and a person can read
+  it while it is still cheap to change course.
 - Treat stuck as information. Work that turns out bigger than expected is worth
   stopping on, with a proposed split, rather than pushing through. That's a good moment
   for a human to look.
 - Run long work against a stated finish, with a ceiling: one end condition, judged on
   what's actually visible, and a budget so it can't run forever. Say what you're doing
-  as you go; a quiet run is an unverifiable one. `/goal` drives a long run, phrased on
-  the board's printed state, with a turn cap.
+  as you go; a quiet run is an unverifiable one.
 - The scope is the deliverable. Something else worth doing that turns up along the way
-  becomes a new task and is not a change to make now.
-- Closing is a separate decision from doing. Whether a task closes is answered once, by
-  someone who did not do the work, from the acceptance criteria and the evidence.
+  is written down as new work and is not a change to make now.
+- Closing is a separate decision from doing. Whether work is finished is answered by
+  someone who did not do it, from what finished was said to look like and the evidence.
 - Subagents are for sizeable, independent tracks of work. Do not delegate what one agent
   can finish.
 - Size work by complexity, unknowns, and risk, never by time.
 
 ## Conventions
 
-- Canadian/British spelling: colour, behaviour, organisation, centre.
-- Regular hyphens (-). Never em dashes.
-- Technical writing is to the point, with no hedging and no over-explanation.
-- A review comment says what to change and why it matters.
 - Be kind to people and ruthless to systems.
 - The default git branch is `main`, never `master`, including in repositories created
-  for me.
-- Architecture diagrams are orthodox C4, written in LikeC4.
+  for me. The guard denies a `git init` that would start anywhere else.

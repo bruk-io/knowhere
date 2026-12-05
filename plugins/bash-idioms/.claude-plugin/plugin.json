@@ -1,0 +1,15 @@
+{
+  "name": "bash-idioms",
+  "version": "0.1.0",
+  "description": "Bash idioms: a script template and helper library that run on bash 3.2, ShellCheck and layout settings, and the conventions behind them, from the top of a script to portable tools and cron mode, as one skill.",
+  "author": {
+    "name": "Bruk Habtu"
+  },
+  "keywords": [
+    "bash",
+    "shell",
+    "shellcheck",
+    "idioms"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# A starting point for a script in scripts/. Rename it, say what it does here and
+# in script_usage, replace the example option, and put the work in main.
+# The helpers are in lib.sh beside it.
+
+if [[ ${DEBUG-} =~ ^(1|yes|true)$ ]]; then
+    set -o xtrace
+fi
+# Only when run. A test can source the script to call its functions.
+if ! (return 0 2> /dev/null); then
+    set -Eeuo pipefail
+fi
+
+# shellcheck source=lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+function script_usage() {
+    cat << 'USAGE'
+usage: example [-h] [-v] [--no-colour] [--cron] --name value
+
+Says what the script does in one line.
+
+  -n, --name value  an example option that takes a value
+  -h, --help        print this help
+  -v, --verbose     say more about what is happening
+      --no-colour   print without colour
+      --cron        print nothing unless the run fails
+USAGE
+}
+
+function parse_params() {
+    name=''
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h | --help)
+                script_usage
+                exit 0
+                ;;
+            -v | --verbose) verbose=true ;;
+            --no-colour | --no-color) no_colour=true ;;
+            --cron) cron=true ;;
+            -n | --name)
+                [[ $# -ge 2 ]] || script_exit "$1 needs a value" 64
+                name="$2"
+                shift
+                ;;
+            *)
+                script_usage >&2
+                script_exit "unknown argument: $1" 64
+                ;;
+        esac
+        shift
+    done
+    [[ -n $name ]] || script_exit 'missing required option: --name' 64
+}
+
+function main() {
+    trap 'script_trap_err "$?" "$LINENO" "$BASH_COMMAND"' ERR
+    trap script_trap_exit EXIT
+
+    script_init "$@"
+    parse_params "$@"
+    cron_init
+    colour_init
+    # lock_init user
+
+    # The work goes here. Results go to stdout, messages through pretty_print.
+    verbose_print "Running in $orig_cwd"
+    printf 'hello, %s\n' "$name"
+}
+
+if ! (return 0 2> /dev/null); then
+    main "$@"
+fi

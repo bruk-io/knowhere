@@ -43,4 +43,5 @@ jobs:
             https://github.com/bruk-io/knowhere.git
           plugins: |
             philosophy@knowhere
-            authoring-kit@knowhere
+            claudecode-authoring@knowhere
+            python-idioms@knowhere

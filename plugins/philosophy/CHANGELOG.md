@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+Philosophy is now principles only, and names no other plugin.
+
+- **Breaking: the work loop is gone.** The step skills (`capture-intent`, `size-work`, `accept-work`, `write-spec`, `write-plan`, `record-decision`, `plan-change`, `delegate-work`, `verify-work`, `close-work`, `learn-from-work`), the `reviewer` agent, the board rule, the board scripts (`board-check`, `close-task`, `record-check`, `tick-intent`, `migrate-layout`) and `docs/board-examples.md` are removed. Work planning belongs to the asdlc plugin. `constraints.md` keeps the principles behind the loop (keep the plan visible, closing is a separate decision, size by complexity) without naming a skill, board or script.
+- **Breaking: the Python rules and `python-idioms` moved** to the new python-idioms plugin, where the skill is `python-idioms:choosing-python-idioms`. Install it alongside for the same Python behaviour.
+- **The writing conventions moved** to the bruk-style plugin: Canadian spelling, hyphens instead of em dashes, technical writing without hedging, and what a review comment says.
+- **The C4 convention moved** to the system-modelling plugin, where diagrams are written.
+- The guard keeps only the `main` check on `git init`. Its board and reviewer checks went with the loop.
+- `hooks/context.py` names itself from `plugin.json`, so python-idioms carries an identical copy.
+
 ## 0.7.0
 
 - **A piece of work keeps its intent, spec and plan as named files, grouped by type.**

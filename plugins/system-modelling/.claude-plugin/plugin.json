@@ -1,0 +1,18 @@
+{
+  "name": "system-modelling",
+  "version": "0.4.0",
+  "description": "Model a software system in C4 and LikeC4: extract components from a real codebase, write orthodox C4 diagrams that a linter holds to Simon Brown's rules, and publish the model as an interactive Claude artifact.",
+  "author": {
+    "name": "Bruk Habtu"
+  },
+  "keywords": [
+    "c4",
+    "architecture",
+    "likec4",
+    "diagrams",
+    "software-architecture",
+    "component-extraction",
+    "artifact"
+  ],
+  "license": "MIT"
+}

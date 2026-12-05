@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs exclude filter for code compiled for JDK 25. Tested with SpotBugs 4.10.5 by
+  tests/linters in the java-idioms plugin, which runs every detector at effort Max and
+  threshold Low with this filter and checks that real findings still come through.
+
+  Maven: <excludeFilterFile> in spotbugs-maven-plugin. Gradle: spotbugs { excludeFilter }
+  in the com.github.spotbugs plugin.
+
+  Each match below removes a false positive caused by code javac generates for newer
+  language features, so it holds no finding about code anyone wrote.
+-->
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+
+  <!-- Dead stores to local variable slots that javac creates itself: `var _ = ...` (an
+       unnamed local whose value is discarded on purpose) and every switch or instanceof
+       with record patterns. The same switch written with type patterns is clean. These
+       slots have no entry in the class file's local variable table, so SpotBugs reports
+       the name as "?" and prints it as $L<slot>, for example "Dead store to $L8". A dead
+       store to a variable written in source has its real name and still reports.
+
+       This needs the build to compile with debug information (javac -g, which Maven
+       and Gradle do by default). Without it every local is "?" and this match would
+       hide real dead stores too. -->
+  <Match>
+    <Bug pattern="DLS_DEAD_LOCAL_STORE"/>
+    <Local name="?"/>
+  </Match>
+</FindBugsFilter>

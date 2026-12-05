@@ -46,12 +46,10 @@ Java is the hardest of the three to keep pure, because the language and Spring b
 
 ## Domain
 
-- A value is a record. A record holds whatever collection it was handed, so its compact constructor copies one in: `items = List.copyOf(items);`.
-- A decision is a static method that takes records and plain values and returns a new value.
+- A value is a record, and a decision is a static method that takes records and plain values and returns a new value.
 - The closed set a decision returns is a sealed interface whose cases are records. An outcome the business expects, an unsupported status for example, is one of the cases and carries what the caller needs to act on it.
-- Presentation acts on the result with a `switch` over the sealed interface and no `default` branch, so a new case fails the build until every caller handles it.
-- A broken invariant throws, as Java does elsewhere. There is no `Result` or `Either` wrapper.
-- An amount of money is a `long` in the smallest unit or a `BigDecimal` with its rounding mode named, never an `int` or a `double`.
+- Presentation acts on the result with an exhaustive `switch` over the sealed interface, so a new case fails the build until every caller handles it.
+- A record checks its own invariants in its compact constructor, so they hold wherever domain builds it. How a record copies its collections, why a broken invariant throws, and how money is held are plain Java practice, not this architecture's, and are not repeated here.
 
 ## Keeping Spring to presentation and the app
 
@@ -62,7 +60,7 @@ Spring and DGS belong to two places: the app, which binds and starts, and the da
 - Infra declares its settings as a plain record with no annotations. Its compact constructor holds the defaults and the checks. The app binds it with Spring's `Binder`, as the next section shows, so infra has no factory that knows Spring.
 - Infra reaches a source with the JDK and plain libraries: `java.net.http`, JDBC through a `DataSource` the app builds, a vendor SDK, Jackson to parse. Spring Data repositories and container-managed JPA need Spring to run, so they are out.
 - A transaction is orchestration, so `@Transactional` goes on the data fetcher method that sequences the infra calls. Spring binds the transaction's connection to the thread, and plain JDBC in infra only sees it when the app wraps the `DataSource` it hands out in Spring's `TransactionAwareDataSourceProxy`. Spring applies `@Transactional` through a proxy, so when one method of the data fetcher calls another of its own, the transaction is skipped.
-- Validation is the record's compact constructor throwing, not Jakarta `@NotNull` or `@Size` on its components. The invariant then holds wherever the record is built, with no validator running.
+- Validation belongs to domain: the record's own constructor, not a validator that presentation or Spring runs. The first rule 4 row already keeps Jakarta out of domain.
 - When the graph names a field differently from the record, a view class in presentation shapes it. Jackson and DGS annotations never go on a domain record.
 
 A Gradle build can make the first rule 4 row and the last rule 5 row compile errors: domain and infra become projects of their own, and neither depends on Spring or DGS, so an import from either does not compile. The ArchUnit rules stay, because the purity row catches calls the compiler allows, such as reading the clock. This has not been tried, because the example has no Gradle build.
