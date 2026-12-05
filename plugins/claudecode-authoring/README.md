@@ -92,7 +92,7 @@ The plugin was renamed from `claude-authoring` in 0.2.0, because `claude plugin 
 
 ## Status
 
-`v0.7.0` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
+`v0.8.0` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
 
 Still open:
 
@@ -100,6 +100,5 @@ Still open:
 2. **Hook latency.** A Read or Write of a `.md` or `.json` file that is not an artifact costs about 22 ms (Python start-up and a small gate module), an artifact about 75 ms. A `.py` costs about 5 ms, because the shell shim exits first. Where the plugin directory is read-only, compiled code is cached in a private per-user directory under `~/.cache` (or `$XDG_CACHE_HOME`), or not at all.
 3. **`drift` cannot check everything**, and says so in its own output: types, defaults, effects, the limits and the injection permission model have nothing in the build to compare against.
 4. **The `fields` tables' effects are prose** from the docs as of 2.1.296. `drift` catches a field that appears or disappears, not one whose behaviour changes.
-5. **Two plugins, two rules.** With the owner's `philosophy` plugin also enabled, one file touch gets a rule from each plugin.
-6. **`choosing-extension-types` rarely loads by itself.** In evals on 2.1.296 (as `authoring-foundations`), "which extension type should this be" questions loaded it in 0 of 16 small-model runs and about a quarter of mid-model runs; the model answers directly. Three rewritten descriptions did not beat that on held-out prompts. So the front door is a typed command, `/claudecode-authoring:choosing-extension-types`, and once a file exists the delivered rule names the right skill. The per-extension type skills trigger well on a mid-size model and poorly on a small one.
-7. **Some prose still mirrors a table cell.** The single-owner test guards nine facts, not all of them; the rest are held by review.
+5. **`choosing-extension-types` rarely loads by itself.** In evals on 2.1.296 (as `authoring-foundations`), "which extension type should this be" questions loaded it in 0 of 16 small-model runs and about a quarter of mid-model runs; the model answers directly. Three rewritten descriptions did not beat that on held-out prompts. So the front door is a typed command, `/claudecode-authoring:choosing-extension-types`, and once a file exists the delivered rule names the right skill. The per-extension type skills trigger well on a mid-size model and poorly on a small one.
+6. **Some prose still mirrors a table cell.** The single-owner test guards nine facts, not all of them; the rest are held by review.
