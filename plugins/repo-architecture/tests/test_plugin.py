@@ -233,7 +233,7 @@ def test_the_error_trap_says_which_command_failed(tmp_path: Path) -> None:
     assert "line" in done.stderr and "false exited with 1" in done.stderr, done.stderr
 
 
-# What the writing-the-entrypoint skill's references/shell.md rules out that a program can see. Each entry says why.
+# The general bash conventions the templates follow, that a program can see. Each entry says why.
 SHELL_RULES = (
     (r"^#!/usr/bin/env bash\n", True, "starts with #!/usr/bin/env bash, so env finds bash wherever it is"),
     (r"^\s*set -E?euo pipefail$", True, "sets -euo pipefail, so a failure anywhere stops the script"),

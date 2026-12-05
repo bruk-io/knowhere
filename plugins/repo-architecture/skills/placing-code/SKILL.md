@@ -1,5 +1,5 @@
 ---
-description: 'Decides which part (domain, infra, presentation or the app) and which level (the platform or one feature) a piece of backend code belongs in. Claude places code by its name or its caller, and by habits from clean and hexagonal architecture that are wrong here (a parser that returns the entity, a use-case layer, a decision left in a resolver, a builder that takes the source''s record), so load this before adding, moving, splitting or reviewing a function, type or module in a repository laid out as domain, infra and presentation, when the repository's check fails on an import, and before advising on where something should live.'
+description: 'Decides which part (domain, infra, presentation or the app) and which level (the platform or one feature) a piece of backend code belongs in. Claude places code by its name or its caller, and by habits from clean and hexagonal architecture that are wrong here (a parser that returns the entity, a use-case layer, a decision left in a resolver, a builder that takes the source''s record), so load this before adding, moving, splitting or reviewing a function, type or module in a repository laid out as domain, infra and presentation, when the repository''s check fails on an import, and before advising on where something should live.'
 ---
 
 # Placing code

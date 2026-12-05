@@ -40,4 +40,4 @@ Copy `scripts/example`, then change its usage, its options and `main`. Keep the 
 
 ## How the scripts are written
 
-`${CLAUDE_SKILL_DIR}/references/shell.md` has the conventions and why each exists: bash 3.2, the top of a script, the traps, where a script runs from, options and help, exit codes, output, portable tools, temporary files, locks and cron mode. Read it before changing a template or writing anything the templates do not show.
+`${CLAUDE_SKILL_DIR}/references/shell.md` has what is particular to the entrypoint: the top of the file, where it runs from, how `setup` and `doctor` share their steps, and the exit codes. The templates carry the general bash conventions in their own code, so copy them rather than writing a script from scratch.

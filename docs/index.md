@@ -15,6 +15,7 @@ knowhere is a plugin marketplace for [Claude Code](https://claude.com/claude-cod
 | **repo-architecture** | Shape | How a repository is laid out: domain, infra and presentation, with features on top |
 | **system-modelling** | Description | Modelling a system in C4 and LikeC4: component extraction, a C4 linter, and publishing the viewer |
 | **python-idioms** | Idioms | Python dialect and test-layer rules, and the idiom dictionary |
+| **bash-idioms** | Idioms | A bash script template and helper library for bash 3.2, ShellCheck settings, and the conventions behind them |
 | **java-idioms** | Idioms | Java on JDK 25: skills, tested check configurations, and rules to install |
 | **claudecode-authoring** | Tooling | Authoring Claude Code extensions: choosing the type, the judgement for each, a linter, and an auditor agent |
 | **bruk-style** | Writing | How I write, including the spelling and punctuation conventions |
