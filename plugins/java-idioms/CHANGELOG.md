@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- `designing-java-types` covers checking a record's invariants in its compact constructor rather than with Jakarta Bean Validation annotations on its components (item 49), from the Java practice repo-architecture used to carry.
 - Renamed from java-practice to java-idioms, one of a family of per-language idioms plugins. Installed rules now land in `rules/java-idioms/`; remove an old `rules/java-practice/` copy with the old plugin's `--remove`, or delete it by hand.
 
 ## 0.1.0

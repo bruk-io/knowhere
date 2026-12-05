@@ -135,3 +135,32 @@ public final class Range {
 - Error Prone `ArrayRecordComponent` (fires on any array component, copied or not), `RecordAccessorInCompactConstructor`, `ImmutableEnumChecker`, and `Immutable`, which verifies only types annotated with Error Prone's own `@Immutable`. Unverified: whether `@Immutable` on a record checks its components.
 - PMD `ImmutableField`. PMD `ArrayIsStoredDirectly` and `MethodReturnsInternalArray` never fire on record components.
 - Whether a type should be a record at all, and whether it is published, is judgement.
+
+## A record checks its own invariants in the compact constructor (Effective Java, item 49)
+
+**Practice on JDK 25.** Put a record's invariants in its compact canonical constructor and throw when one is broken: `Objects.requireNonNull` for a missing component, `IllegalArgumentException` for a bad value, with a message that names the component and the value. Defaults go there too, assigned to the parameter. The invariant then holds wherever the record is built, in a test, a factory or a deserialiser, with nothing else having to run.
+
+**Pitfalls.**
+- Jakarta Bean Validation annotations (`@NotNull`, `@Size`, `@Pattern`) on record components check nothing on their own. They hold only where a validator runs, such as a Spring MVC argument marked `@Valid`, so the same record built anywhere else is unchecked. Keep them for a request DTO at a framework edge, if at all, and never in place of the constructor's checks.
+- A check that reads anything outside the components (the clock, the environment, another service) is not an invariant. Leave it to the caller that has that context.
+- Report every broken invariant of one record at once only when a person fixes them together, such as settings. Otherwise the first throw is enough.
+
+**Example.**
+
+```java
+import java.net.URI;
+import java.time.Duration;
+import java.util.Objects;
+
+record Target(URI address, Duration timeout) {
+    Target {
+        Objects.requireNonNull(address, "address");
+        if (!address.isAbsolute() || address.getHost() == null) {
+            throw new IllegalArgumentException("address is not absolute: " + address);
+        }
+        timeout = timeout == null ? Duration.ofSeconds(5) : timeout;
+    }
+}
+```
+
+**Enforcement.** None automatic: no check knows which values a record allows. Review it by hand.

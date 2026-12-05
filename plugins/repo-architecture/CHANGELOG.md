@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Java reference keeps to the architecture.** The language practice it repeated (copying a record's collections, throwing on a broken invariant, holding money, leaving `default` out of a sealed switch) is plain Java, not this layout's, and is cut. What stays is where each thing lives: values and decisions in domain, outcomes as sealed cases, validation as domain's own, Spring only in the app and presentation.
 - **The general shell conventions moved to the bash-idioms plugin.** `writing-the-entrypoint`'s `references/shell.md` keeps what is particular to the entrypoint: the top of the file, where it runs from, how `setup` and `doctor` share their steps, and the exit codes. The templates are unchanged and still carry the conventions in their code, so the plugin works without bash-idioms.
 - `placing-code`'s description parses again. An unescaped apostrophe in its single-quoted YAML left the skill loading with empty metadata, and `claude plugin validate` failed.
 - **`check-config` leaves the contract.** `doctor` runs the app's own settings check as

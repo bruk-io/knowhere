@@ -12,7 +12,7 @@ Read the reference for the situation in front of you before writing or judging t
 
 | Situation | Read |
 |---|---|
-| Plain data, a DTO, a value type, converting a class to a record, copying mutable components | [records-and-immutability.md](references/records-and-immutability.md) |
+| Plain data, a DTO, a value type, converting a class to a record, copying mutable components, checking invariants in the constructor | [records-and-immutability.md](references/records-and-immutability.md) |
 | `equals`, `hashCode`, `toString`, `Cloneable`, `compareTo`; equality on a JPA entity | [object-methods.md](references/object-methods.md) |
 | Static factories, builders, singletons, utility classes | [creating-instances.md](references/creating-instances.md) |
 | `final`, open or `sealed`; Spring, JPA or Mockito classes; extending a JDK class; interface or abstract class; adding a `default` method | [inheritance-and-interfaces.md](references/inheritance-and-interfaces.md) |
