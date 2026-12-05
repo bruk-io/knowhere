@@ -32,7 +32,7 @@ jobs:
             https://github.com/bruk-io/knowhere.git
           plugins: |
             philosophy@knowhere
-            authoring-kit@knowhere
+            claudecode-authoring@knowhere
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}

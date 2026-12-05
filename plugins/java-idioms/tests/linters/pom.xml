@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Tests the configurations in ../../checks, the files a repository adopts.
+
+  `mvn verify` on JDK 25 compiles the fixtures under src/main/java with javac and Error
+  Prone, runs PMD, Checkstyle and SpotBugs over them, then runs checker/CheckReports.java,
+  which compares every tool's report with expected.tsv and fails the build on any
+  difference. A change to a shipped configuration or to a tool version therefore shows up
+  as a failure here.
+
+  Every tool reads its configuration from ../../checks:
+    javac        checks/javac/javac.properties, read by properties-maven-plugin
+    Error Prone  checks/errorprone/errorprone.properties, read the same way;
+                 the -J flags below must equal checks/errorprone/jvm.config line for line
+                 (tests/test_checks.py checks that)
+    PMD          checks/pmd/ruleset.xml
+    Checkstyle   checks/checkstyle/checkstyle.xml
+    SpotBugs     checks/spotbugs/exclude.xml
+  What this file adds only makes the results readable: diagnostics go to files, and
+  -XepAllErrorsAsWarnings keeps an ERROR-level Error Prone finding from stopping the
+  compile before the other tools run. The checker decides what passes.
+
+  One run is not a shipped configuration: `checkstyle-probe` runs probes/checkstyle-javadoc.xml,
+  which holds the Javadoc checks the shipped Checkstyle file leaves out, to keep the reason
+  for leaving them out (Checkstyle does not read `///`) under test.
+
+  Run with ./run.sh, or JAVA_HOME=<JDK 25> mvn -B verify. See expected.tsv for the rows and
+  checker/CheckReports.java for what fails the build.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>dev.javapractice</groupId>
+  <artifactId>java-idioms-linter-tests</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>25</maven.compiler.release>
+    <checks.dir>${project.basedir}/../../checks</checks.dir>
+    <!-- Where the build writes. tests/test_checks.py points it at a temporary folder
+         (-Dlinters.build.dir=...) so a test run leaves nothing in the repository. -->
+    <linters.build.dir>${project.basedir}/target</linters.build.dir>
+    <reports.dir>${project.build.directory}/reports</reports.dir>
+
+    <!-- Tool versions under test. Change one, run, and read the differences. -->
+    <errorprone.version>2.53.0</errorprone.version>
+    <pmd.version>7.30.0</pmd.version>
+    <checkstyle.version>14.5.0</checkstyle.version>
+    <spotbugs.version>4.10.5</spotbugs.version>
+
+    <!-- Maven plugins that drive them. -->
+    <compiler-plugin.version>3.16.0</compiler-plugin.version>
+    <pmd-plugin.version>3.28.0</pmd-plugin.version>
+    <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
+    <spotbugs-plugin.version>4.10.5.0</spotbugs-plugin.version>
+    <properties-plugin.version>1.2.1</properties-plugin.version>
+    <exec-plugin.version>3.8.0</exec-plugin.version>
+    <enforcer-plugin.version>3.7.0</enforcer-plugin.version>
+  </properties>
+
+  <build>
+    <directory>${linters.build.dir}</directory>
+    <plugins>
+      <!-- Fail fast when Maven is not running on JDK 25. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>${enforcer-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>require-jdk-25</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[25,26)</version>
+                  <message>Run with JAVA_HOME pointing at JDK 25 (or use ./run.sh).</message>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Loads javac.lint and errorprone.flags from the shipped files before the compile. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>properties-maven-plugin</artifactId>
+        <version>${properties-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>read-shipped-flags</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>read-project-properties</goal>
+            </goals>
+            <configuration>
+              <files>
+                <file>${checks.dir}/javac/javac.properties</file>
+                <file>${checks.dir}/errorprone/errorprone.properties</file>
+              </files>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!--
+        One forked javac run does javac's lint and Error Prone. -Xstdout writes every
+        diagnostic to target/javac.txt for the checker. Forking means the Error Prone
+        add-exports and add-opens flags go in as -J arguments.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${compiler-plugin.version}</version>
+        <configuration>
+          <release>25</release>
+          <fork>true</fork>
+          <compilerArgs>
+            <arg>-Xstdout</arg>
+            <arg>${project.build.directory}/javac.txt</arg>
+            <arg>-Xmaxwarns</arg>
+            <arg>100000</arg>
+            <arg>-Xmaxerrs</arg>
+            <arg>100000</arg>
+            <arg>${javac.lint}</arg>
+            <arg>-XDcompilePolicy=simple</arg>
+            <arg>--should-stop=ifError=FLOW</arg>
+            <arg>-Xplugin:ErrorProne ${errorprone.flags} -XepAllErrorsAsWarnings</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED</arg>
+            <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</arg>
+            <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED</arg>
+            <arg>-J--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED</arg>
+          </compilerArgs>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>com.google.errorprone</groupId>
+              <artifactId>error_prone_core</artifactId>
+              <version>${errorprone.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+
+      <!-- PMD with the shipped ruleset at language level 25. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-pmd-plugin</artifactId>
+        <version>${pmd-plugin.version}</version>
+        <dependencies>
+          <dependency>
+            <groupId>net.sourceforge.pmd</groupId>
+            <artifactId>pmd-core</artifactId>
+            <version>${pmd.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>net.sourceforge.pmd</groupId>
+            <artifactId>pmd-java</artifactId>
+            <version>${pmd.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>net.sourceforge.pmd</groupId>
+            <artifactId>pmd-javascript</artifactId>
+            <version>${pmd.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>net.sourceforge.pmd</groupId>
+            <artifactId>pmd-jsp</artifactId>
+            <version>${pmd.version}</version>
+          </dependency>
+        </dependencies>
+        <executions>
+          <execution>
+            <id>pmd-shipped</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>pmd</goal>
+            </goals>
+            <configuration>
+              <rulesets>
+                <ruleset>${checks.dir}/pmd/ruleset.xml</ruleset>
+              </rulesets>
+              <targetJdk>25</targetJdk>
+              <minimumPriority>5</minimumPriority>
+              <format>xml</format>
+              <linkXRef>false</linkXRef>
+              <analysisCache>false</analysisCache>
+              <includeTests>false</includeTests>
+              <targetDirectory>${reports.dir}/pmd</targetDirectory>
+              <outputDirectory>${reports.dir}/pmd/site</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Checkstyle with the shipped configuration, and the Javadoc probe. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-checkstyle-plugin</artifactId>
+        <version>${checkstyle-plugin.version}</version>
+        <dependencies>
+          <dependency>
+            <groupId>com.puppycrawl.tools</groupId>
+            <artifactId>checkstyle</artifactId>
+            <version>${checkstyle.version}</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <outputFileFormat>xml</outputFileFormat>
+          <consoleOutput>false</consoleOutput>
+          <failOnViolation>false</failOnViolation>
+          <failsOnError>false</failsOnError>
+          <includeTestSourceDirectory>false</includeTestSourceDirectory>
+          <cacheFile>${project.build.directory}/checkstyle-cachefile-${project.artifactId}</cacheFile>
+        </configuration>
+        <executions>
+          <execution>
+            <id>checkstyle-shipped</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <configLocation>${checks.dir}/checkstyle/checkstyle.xml</configLocation>
+              <outputFile>${reports.dir}/checkstyle.xml</outputFile>
+              <cacheFile>${project.build.directory}/checkstyle-cache-shipped</cacheFile>
+            </configuration>
+          </execution>
+          <execution>
+            <id>checkstyle-probe</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <configLocation>${project.basedir}/probes/checkstyle-javadoc.xml</configLocation>
+              <outputFile>${reports.dir}/checkstyle-probe.xml</outputFile>
+              <cacheFile>${project.build.directory}/checkstyle-cache-probe</cacheFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- SpotBugs with the shipped exclude filter: every detector, lowest threshold. -->
+      <plugin>
+        <groupId>com.github.spotbugs</groupId>
+        <artifactId>spotbugs-maven-plugin</artifactId>
+        <version>${spotbugs-plugin.version}</version>
+        <dependencies>
+          <dependency>
+            <groupId>com.github.spotbugs</groupId>
+            <artifactId>spotbugs</artifactId>
+            <version>${spotbugs.version}</version>
+          </dependency>
+        </dependencies>
+        <executions>
+          <execution>
+            <id>spotbugs-shipped</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>spotbugs</goal>
+            </goals>
+            <configuration>
+              <effort>Max</effort>
+              <threshold>Low</threshold>
+              <excludeFilterFile>${checks.dir}/spotbugs/exclude.xml</excludeFilterFile>
+              <xmlOutput>true</xmlOutput>
+              <spotbugsXmlOutputDirectory>${reports.dir}/spotbugs</spotbugsXmlOutputDirectory>
+              <outputDirectory>${reports.dir}/spotbugs/site</outputDirectory>
+              <failOnError>false</failOnError>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Compare every report with expected.tsv. Declared last so it runs after the tools. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>${exec-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>check-reports</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>${java.home}/bin/java</executable>
+              <arguments>
+                <argument>${project.basedir}/checker/CheckReports.java</argument>
+                <argument>${project.basedir}</argument>
+                <argument>${project.build.directory}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

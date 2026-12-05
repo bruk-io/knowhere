@@ -1,6 +1,6 @@
 # Evals
 
-Cases for `claude plugin eval`, one folder per skill (`evals/<skill>/<case>/`), in the same layout as the `authoring-kit` plugin's. Each case is tagged with its skill and with one of:
+Cases for `claude plugin eval`, one folder per skill (`evals/<skill>/<case>/`), in the same layout as the `claudecode-authoring` plugin's. Each case is tagged with its skill and with one of:
 
 - `capability` - plain Claude gets it wrong without the plugin. These measure what the skill adds.
 - `regression` - plain Claude already gets it right. These catch the skill making things worse.

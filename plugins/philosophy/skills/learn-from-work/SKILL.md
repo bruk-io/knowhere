@@ -25,4 +25,4 @@ than as chat, and they go on the board as follow-ups rather than into the curren
 | The finish line moved after the task was accepted | The `finish-moved` label and a note saying what changed and why, since nobody reads the diff. `board-check moved` lists the ones missed |
 
 This says where a lesson goes. How to build that rule, skill, or hook well is the
-`authoring-kit` plugin's job.
+`claudecode-authoring` plugin's job.

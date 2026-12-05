@@ -173,7 +173,7 @@ hooks and scripts under a specific interpreter, set `HOOK_PYTHON`.
   conventions have been used since October 2026.
 - **It does not cover authoring Claude Code extensions.** The work loop says where a
   lesson goes and how work is handed off. How to write a good skill, rule, agent or hook
-  is the `authoring-kit` plugin's job, so install both.
+  is the `claudecode-authoring` plugin's job, so install both.
 - **It overlaps the `bruk` and `idiom` plugins.** With those enabled as well, the same
   ground is covered twice in different words. Use one or the other.
 

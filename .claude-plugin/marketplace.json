@@ -8,31 +8,31 @@
   },
   "plugins": [
     {
-      "name": "authoring-kit",
+      "name": "claudecode-authoring",
       "description": "For authoring Claude Code extensions (CLAUDE.md, rules, skills, subagents, hooks): skills for choosing the extension type and for the judgement in each, a linter that holds the checkable rules and the reference tables, a hook that delivers the matching rule on first touch and lints on write, and an auditor agent.",
       "author": {
         "name": "bruk-io"
       },
       "category": "development",
-      "source": "./plugins/authoring-kit"
+      "source": "./plugins/claudecode-authoring"
     },
     {
-      "name": "c4-architecture",
-      "description": "Generate orthodox C4 architecture diagrams as LikeC4, extract C4 components from real codebases, and publish LikeC4 models as interactive Claude artifacts. Enforces Simon Brown's C4 rules that LikeC4 itself leaves unchecked.",
+      "name": "system-modelling",
+      "description": "Model a software system in C4 and LikeC4: extract components from a real codebase, write orthodox C4 diagrams that a linter holds to Simon Brown's rules, and publish the model as an interactive Claude artifact.",
       "author": {
         "name": "bruk-io"
       },
       "category": "development",
-      "source": "./plugins/c4-architecture"
+      "source": "./plugins/system-modelling"
     },
     {
-      "name": "java-practice",
-      "description": "Java practice for JDK 25: skills for types, APIs, method bodies, concurrency, serialization and resources, tested check configurations for a repository to adopt, and rules to install into a project.",
+      "name": "java-idioms",
+      "description": "Java idioms for JDK 25, the current LTS: skills for designing types and APIs, writing method bodies, concurrent code, serialization and resource handling, tested check configurations (ast-grep, Error Prone, PMD, Checkstyle, SpotBugs, javac) for a repository to adopt, and short rules to install into a project. It enforces nothing; the repository's build does.",
       "author": {
         "name": "bruk-io"
       },
       "category": "development",
-      "source": "./plugins/java-practice"
+      "source": "./plugins/java-idioms"
     },
     {
       "name": "philosophy",
