@@ -1,18 +1,16 @@
 {
   "name": "philosophy",
-  "version": "0.7.0",
-  "description": "The standing constraints every session, code, Python and board rules when a matching file is touched, small composable skills for each step of the work loop following Anthropic's AI-native SDLC plays, and the scripts and reviewer agent that check and close the work.",
+  "version": "0.8.0",
+  "description": "How I build software, as principles: the standing constraints every session, the code-design rule when a source file is touched in a repository I own, and a guard that starts new repositories on main. It stands alone: language idioms, the work loop and writing style live in their own plugins.",
   "author": {
     "name": "Bruk Habtu"
   },
   "keywords": [
     "philosophy",
-    "python",
+    "principles",
+    "constraints",
     "rules",
-    "hooks",
-    "work",
-    "backlog",
-    "review"
+    "hooks"
   ],
   "license": "MIT"
 }

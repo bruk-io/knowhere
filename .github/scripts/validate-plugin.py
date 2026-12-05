@@ -100,11 +100,21 @@ def validate_marketplace(path: Path) -> list[str]:
         if not source:
             errors.append(f"{prefix}: missing source")
         elif isinstance(source, dict):
-            if source.get("source") != "url":
-                errors.append(f'{prefix}: source object must have "source": "url"')
-            url = source.get("url", "")
-            if not url.endswith(".git"):
-                errors.append(f"{prefix}: source url must end with .git")
+            kind = source.get("source")
+            if kind == "url":
+                if not source.get("url", "").endswith(".git"):
+                    errors.append(f"{prefix}: source url must end with .git")
+            elif kind == "git-subdir":
+                if not source.get("url") or not source.get("path"):
+                    errors.append(f"{prefix}: git-subdir source needs url and path")
+            elif kind == "github":
+                if "/" not in source.get("repo", ""):
+                    errors.append(f"{prefix}: github source needs repo as owner/repo")
+            else:
+                errors.append(f'{prefix}: source object must be "url", "github" or "git-subdir"')
+            sha = source.get("sha")
+            if sha is not None and not re.fullmatch(r"[0-9a-f]{40}", sha):
+                errors.append(f"{prefix}: sha must be a full 40-character lowercase commit SHA")
         elif isinstance(source, str):
             if not source.startswith("./"):
                 errors.append(f"{prefix}: local source must start with ./")

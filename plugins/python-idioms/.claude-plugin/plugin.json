@@ -1,0 +1,15 @@
+{
+  "name": "python-idioms",
+  "version": "0.1.0",
+  "description": "Python idioms: the dialect, tooling and test-layer rules, each delivered the first time a matching file is touched in a repository I own, and a skill holding the full idiom dictionary.",
+  "author": {
+    "name": "Bruk Habtu"
+  },
+  "keywords": [
+    "python",
+    "idioms",
+    "rules",
+    "tests"
+  ],
+  "license": "MIT"
+}

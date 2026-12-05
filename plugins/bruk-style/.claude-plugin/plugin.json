@@ -1,0 +1,14 @@
+{
+  "name": "bruk-style",
+  "version": "0.1.0",
+  "description": "How Bruk writes: voice, registers, the power gradient, the tells that make a draft read as machine-written, and the spelling and punctuation conventions, as one skill for any prose he will send as himself.",
+  "author": {
+    "name": "Bruk Habtu"
+  },
+  "keywords": [
+    "writing",
+    "style",
+    "voice"
+  ],
+  "license": "MIT"
+}

@@ -3,8 +3,9 @@
 
 Claude Code does not load a plugin's CLAUDE.md or rules/, so this hook does it:
 
-- SessionStart: prints the repository mode (owner or guest) and constraints.md. Stdout
-  from a SessionStart hook becomes context.
+- SessionStart: prints the repository mode (owner or guest) and constraints.md, when
+  the plugin has one. Stdout from a SessionStart hook becomes context. On a startup,
+  clear or compact it also lets the rules load again.
 - PostToolUse: the first time a session or subagent touches a file matching a rule's
   `paths`, or runs a command named in its `commands`, returns that rule as
   additionalContext.
@@ -28,7 +29,15 @@ from typing import NamedTuple, Optional
 
 import shellwords
 
-PLUGIN = "philosophy"
+def _plugin_name() -> str:
+    manifest = Path(__file__).resolve().parent.parent / ".claude-plugin" / "plugin.json"
+    try:
+        return str(json.loads(manifest.read_text())["name"])
+    except (OSError, ValueError, KeyError):
+        return "plugin"
+
+
+PLUGIN = _plugin_name()
 FILE_KEYS = ("file_path", "notebook_path")
 RESET_SOURCES = ("startup", "clear", "compact")
 LIST_KEYS = ("paths", "commands")
@@ -284,11 +293,13 @@ def touched(payload: dict) -> Optional[Touch]:
 
 
 def on_session_start(payload: dict, root: Path) -> None:
-    cwd = str(payload.get("cwd") or os.getcwd())
-    remote = origin(cwd)
-    constraints = (root / "constraints.md").read_text()
-    print(session_text(repo_mode(remote, owners(root)), remote, constraints, str(root)))
-    sys.stdout.flush()
+    constraints_file = root / "constraints.md"
+    if constraints_file.exists():
+        cwd = str(payload.get("cwd") or os.getcwd())
+        remote = origin(cwd)
+        constraints = constraints_file.read_text()
+        print(session_text(repo_mode(remote, owners(root)), remote, constraints, str(root)))
+        sys.stdout.flush()
     if payload.get("source") in RESET_SOURCES:
         # The rules injected earlier are no longer in context, so let them load again.
         for marker in session_dir(payload).glob("*/*.seen"):

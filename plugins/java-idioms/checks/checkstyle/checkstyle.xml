@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Checkstyle configuration for Java on JDK 25. Tested with Checkstyle 14.5.0 by
+  tests/linters in the java-idioms plugin, which fails when a check here stops
+  behaving as recorded.
+
+  This is not a layout or formatting style. It holds the checks that back the plugin's
+  guidance; add a style guide's checks beside them if the repository wants one.
+
+  Use Checkstyle 14.5.0 or later. maven-checkstyle-plugin 3.6.0 bundles an older
+  Checkstyle and Gradle 8.14 defaults to Checkstyle 9.3, which predates the checks for
+  unnamed variables below; override the version in either build.
+
+  Left out on purpose:
+  - MissingJavadocMethod, MissingJavadocType and the other Javadoc checks. Checkstyle
+    14.5.0 reads `///` Markdown doc comments (JDK 23+) as ordinary line comments, so it
+    reports every method documented that way as undocumented. Use PMD CommentRequired,
+    which accepts `///`.
+  - MissingSwitchDefault. On a switch statement over an enum that lists every constant,
+    it demands the `default` that Error Prone UnnecessaryDefaultInEnumSwitch and PMD
+    ExhaustiveSwitchHasDefault ask you to remove.
+  - FinalLocalVariable, DesignForExtension and the Checkstyle MissingOverride check:
+    the first two are style stances the plugin does not take, and the third only checks
+    `{@inheritDoc}`. Error Prone or PMD MissingOverride is the real check.
+-->
+<module name="Checker">
+  <property name="severity" value="warning"/>
+
+  <!-- Lets code silence one check with @SuppressWarnings("checkstyle:<check>"). -->
+  <module name="SuppressWarningsFilter"/>
+
+  <module name="TreeWalker">
+    <module name="SuppressWarningsHolder"/>
+
+    <!-- Objects, equals and records -->
+    <!-- Keep this even with Error Prone: Error Prone EqualsHashCode, SpotBugs and javac
+         all miss a record that overrides equals without hashCode; this check catches it. -->
+    <module name="EqualsHashCode"/>
+    <!-- Public fields must be static final constants. Silent on record components. -->
+    <module name="VisibilityModifier"/>
+    <module name="NoClone"/>
+    <module name="SuperClone"/>
+    <module name="NoFinalizer"/>
+
+    <!-- Classes and interfaces -->
+    <module name="FinalClass"/>
+    <module name="HideUtilityClassConstructor"/>
+    <!-- Marker interfaces stay allowed (the default); constant-only interfaces do not. -->
+    <module name="InterfaceIsType"/>
+    <module name="MutableException"/>
+    <module name="OneTopLevelClass"/>
+    <module name="OuterTypeFilename"/>
+
+    <!-- Concrete collection classes in declarations. The default list leaves out
+         ArrayList and LinkedList, so it is replaced here. ArrayDeque, EnumMap and
+         EnumSet are left off: code chooses them for a reason the interface cannot
+         state. Silent on `var` locals. -->
+    <module name="IllegalType">
+      <property name="illegalClassNames"
+                value="ArrayList, LinkedList, HashMap, HashSet, LinkedHashMap, LinkedHashSet,
+                       TreeMap, TreeSet, Vector, Hashtable,
+                       java.util.ArrayList, java.util.LinkedList, java.util.HashMap,
+                       java.util.HashSet, java.util.LinkedHashMap, java.util.LinkedHashSet,
+                       java.util.TreeMap, java.util.TreeSet, java.util.Vector,
+                       java.util.Hashtable"/>
+    </module>
+
+    <!-- Native code: new JNI methods should use the Foreign Function and Memory API. -->
+    <module name="IllegalToken">
+      <property name="tokens" value="LITERAL_NATIVE"/>
+    </module>
+
+    <!-- Exceptions -->
+    <!-- Default properties: a block with a comment counts as handled, whatever the
+         parameter is called; an empty block is reported even when the parameter is `_`. -->
+    <module name="EmptyCatchBlock"/>
+
+    <!-- Unnamed variables (JDK 22): these push an unused name to `_`. -->
+    <module name="UnusedCatchParameterShouldBeUnnamed"/>
+    <module name="UnusedLambdaParameterShouldBeUnnamed"/>
+    <module name="UnusedTryResourceShouldBeUnnamed"/>
+    <module name="UnusedLocalVariable"/>
+
+    <!-- Names. The default patterns of the local, parameter and pattern checks already
+         accept `_`. -->
+    <module name="TypeName"/>
+    <module name="MethodName"/>
+    <module name="MemberName"/>
+    <module name="ConstantName"/>
+    <module name="RecordComponentName"/>
+    <module name="LocalVariableName"/>
+    <module name="LocalFinalVariableName"/>
+    <module name="CatchParameterName"/>
+    <module name="LambdaParameterName"/>
+    <module name="PatternVariableName"/>
+    <!-- Default pattern: no identifier named `var`, and none containing `$`. -->
+    <module name="IllegalIdentifierName"/>
+  </module>
+</module>

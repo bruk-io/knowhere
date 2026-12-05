@@ -142,24 +142,9 @@ def test_in_mode_drops_owner_rules_for_guests() -> None:
 def test_every_shipped_rule_loads_strictly() -> None:
     names = sorted(p.stem for p in (ROOT / "rules").glob("*.md"))
     rules = tuple(context.parse_rule(n, (ROOT / "rules" / (n + ".md")).read_text()) for n in names)
-    assert [r.name for r in rules] == [
-        "board",
-        "code-design",
-        "python",
-        "python-tests",
-        "python-tests-e2e",
-        "python-tests-integration",
-        "python-tests-unit",
-    ]
+    assert [r.name for r in rules] == ["code-design"]
     assert all((r.paths or r.commands) and r.body for r in rules)
-    assert {r.name for r in rules if r.owner_only} == {
-        "code-design",
-        "python",
-        "python-tests",
-        "python-tests-e2e",
-        "python-tests-integration",
-        "python-tests-unit",
-    }
+    assert {r.name for r in rules if r.owner_only} == {"code-design"}
 
 
 # --- the hook as Claude Code runs it ---------------------------------------------------
@@ -262,40 +247,26 @@ def test_session_start_outside_git_is_owner(tmp_path: Path) -> None:
     assert "Repository mode: owner." in run_hook(tmp_path, start(plain)).stdout
 
 
-def test_python_rule_arrives_once_per_session(tmp_path: Path, owned: Path) -> None:
+def test_code_design_rule_arrives_once_per_session(tmp_path: Path, owned: Path) -> None:
     first = injected(run_hook(tmp_path, touch(owned, "src/core.py")))
-    assert "[philosophy] rule python\n" in first and "## Floor and tools" in first
     assert "[philosophy] rule code-design\n" in first
-    assert "python-tests" not in first
-    assert injected(run_hook(tmp_path, touch(owned, "src/other.py"))) == ""
-    assert "rule python" in injected(run_hook(tmp_path, touch(owned, "src/core.py", session="s2")))
+    assert injected(run_hook(tmp_path, touch(owned, "src/other.go"))) == ""
+    assert "rule code-design" in injected(run_hook(tmp_path, touch(owned, "a.py", session="s2")))
 
 
-def test_test_file_gets_both_python_rules(tmp_path: Path, owned: Path) -> None:
-    text = injected(run_hook(tmp_path, touch(owned, "tests/unit/test_core.py")))
-    assert "[philosophy] rule python\n" in text and "[philosophy] rule python-tests\n" in text
-
-
-def test_a_test_file_gets_only_its_own_layer_rule(tmp_path: Path, owned: Path) -> None:
-    unit = injected(run_hook(tmp_path, touch(owned, "tests/unit/test_core.py")))
-    assert "[philosophy] rule python-tests-unit\n" in unit
-    assert "python-tests-integration" not in unit and "python-tests-e2e" not in unit
-    later = injected(run_hook(tmp_path, touch(owned, "tests/integration/test_flow.py")))
-    assert "[philosophy] rule python-tests-integration\n" in later
-    assert "python-tests-unit" not in later
 
 
 def test_compact_lets_rules_load_again(tmp_path: Path, owned: Path) -> None:
     assert injected(run_hook(tmp_path, touch(owned, "a.py")))
     assert injected(run_hook(tmp_path, touch(owned, "a.py"))) == ""
     run_hook(tmp_path, start(owned, source="compact"))
-    assert "rule python" in injected(run_hook(tmp_path, touch(owned, "a.py")))
+    assert "rule code-design" in injected(run_hook(tmp_path, touch(owned, "a.py")))
 
 
 def test_startup_with_a_reused_session_id_reloads_rules(tmp_path: Path, owned: Path) -> None:
     assert injected(run_hook(tmp_path, touch(owned, "a.py")))
     run_hook(tmp_path, start(owned, source="startup"))
-    assert "rule python" in injected(run_hook(tmp_path, touch(owned, "a.py")))
+    assert "rule code-design" in injected(run_hook(tmp_path, touch(owned, "a.py")))
 
 
 def test_resume_does_not_reload_rules(tmp_path: Path, owned: Path) -> None:
@@ -306,7 +277,7 @@ def test_resume_does_not_reload_rules(tmp_path: Path, owned: Path) -> None:
 
 def test_subagent_gets_its_own_copy(tmp_path: Path, owned: Path) -> None:
     assert injected(run_hook(tmp_path, touch(owned, "a.py")))
-    assert "rule python" in injected(run_hook(tmp_path, touch(owned, "a.py", agent_id="worker-1")))
+    assert "rule code-design" in injected(run_hook(tmp_path, touch(owned, "a.py", agent_id="worker-1")))
     assert injected(run_hook(tmp_path, touch(owned, "a.py", agent_id="worker-1"))) == ""
 
 
@@ -322,7 +293,7 @@ def test_mode_follows_the_file_not_the_session(tmp_path: Path, owned: Path, gues
     assert injected(run_hook(tmp_path, from_owned)) == ""
     from_guest = touch(guest, "x")
     from_guest["tool_input"] = {"file_path": str(owned / "src" / "new" / "core.py")}
-    assert "rule python" in injected(run_hook(tmp_path, from_guest))
+    assert "rule code-design" in injected(run_hook(tmp_path, from_guest))
 
 
 def test_git_runs_only_when_an_owner_rule_matched(tmp_path: Path, owned: Path) -> None:
@@ -335,7 +306,7 @@ def test_git_runs_only_when_an_owner_rule_matched(tmp_path: Path, owned: Path) -
     run_hook(tmp_path, touch(owned, "README.md"), PATH=path)
     run_hook(tmp_path, touch(owned, "backlog/tasks/task-1 - X.md"), PATH=path)
     assert not log.exists()
-    assert "rule python" in injected(run_hook(tmp_path, touch(owned, "a.py"), PATH=path))
+    assert "rule code-design" in injected(run_hook(tmp_path, touch(owned, "a.py"), PATH=path))
     assert log.read_text().count("called") == 1
 
 
@@ -359,23 +330,14 @@ def test_rule_is_delivered_even_when_markers_cannot_be_written(tmp_path: Path, o
     (tmp_path / "tmp" / "claude-philosophy-plugin").write_text(
         "a file where the marker directory goes"
     )
-    assert "rule python" in injected(run_hook(tmp_path, touch(owned, "a.py")))
-    assert "rule python" in injected(run_hook(tmp_path, touch(owned, "a.py")))
+    assert "rule code-design" in injected(run_hook(tmp_path, touch(owned, "a.py")))
+    assert "rule code-design" in injected(run_hook(tmp_path, touch(owned, "a.py")))
 
 
-def test_backlog_command_delivers_the_board_rule_once(tmp_path: Path, owned: Path) -> None:
-    text = injected(run_hook(tmp_path, bash(owned, "backlog task list --plain")))
-    assert "[philosophy] rule board" in text
-    assert "{plugin_root}" not in text and str(ROOT / "scripts" / "board-check") in text
-    assert injected(run_hook(tmp_path, touch(owned, "backlog/tasks/task-1 - X.md"))) == ""
 
+def test_commands_deliver_nothing(tmp_path: Path, owned: Path) -> None:
+    assert injected(run_hook(tmp_path, bash(owned, "backlog task list --plain"))) == ""
 
-def test_other_commands_deliver_nothing(tmp_path: Path, owned: Path) -> None:
-    assert injected(run_hook(tmp_path, bash(owned, "git status && echo backlog"))) == ""
-
-
-def test_board_file_delivers_the_board_rule_in_a_guest_repo(tmp_path: Path, guest: Path) -> None:
-    assert "rule board" in injected(run_hook(tmp_path, touch(guest, "backlog/tasks/task-1 - X.md")))
 
 
 def test_unrelated_file_injects_nothing(tmp_path: Path, owned: Path) -> None:
