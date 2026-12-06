@@ -16,9 +16,9 @@
       "category": "development",
       "source": {
         "source": "git-subdir",
-        "url": "bruk-io/asdlc",
+        "url": "https://github.com/bruk-io/asdlc.git",
         "path": "plugins/asdlc",
-        "sha": "458aa56b1e1ab4cb7df5f46fe55ce2708a173442"
+        "sha": "ee09a0d270499e28355f8fa2e3d5971f259a9a05"
       }
     },
     {
