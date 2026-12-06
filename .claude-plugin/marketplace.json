@@ -49,6 +49,20 @@
       "source": "./plugins/bruk-style"
     },
     {
+      "name": "cf-workers",
+      "description": "Helps an agent understand Bruk's cf-workers repository: its kinds of worker, how each is bound and deployed, the Google sign-in gateway every worker must sit behind, and its Cloudflare setup. An inventory read from the repository's own files, a skill on setting up a worker, and Cloudflare's documentation server. Lives in brukhabtu/cf-workers.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "development",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/brukhabtu/cf-workers.git",
+        "path": "plugins/cf-workers",
+        "sha": "f32858c0a23833523c00473c3f25d5747f00c042"
+      }
+    },
+    {
       "name": "claudecode-authoring",
       "description": "For authoring Claude Code extensions (CLAUDE.md, rules, skills, subagents, hooks): skills for choosing the extension type and for the judgement in each, a linter that holds the checkable rules and the reference tables, a hook that delivers the matching rule on first touch and lints on write, and an auditor agent.",
       "author": {

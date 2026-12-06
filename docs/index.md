@@ -20,6 +20,7 @@ knowhere is a plugin marketplace for [Claude Code](https://claude.com/claude-cod
 | **claudecode-authoring** | Tooling | Authoring Claude Code extensions: choosing the type, the judgement for each, a linter, and an auditor agent |
 | **bruk-style** | Writing | How I write, including the spelling and punctuation conventions |
 | **bh-01** | Design | My bh-01 design system: where the spec lives and the rules that always apply |
+| **cf-workers** | Repository | Working in my cf-workers repository: an inventory of its workers read from their files, its kinds of worker and the sign-in gateway, and Cloudflare's docs server. Lives in [brukhabtu/cf-workers](https://github.com/brukhabtu/cf-workers) |
 
 Renamed plugins carry over through the marketplace's `renames`: authoring-kit is now claudecode-authoring, c4-architecture is system-modelling, and java-practice is java-idioms.
 
