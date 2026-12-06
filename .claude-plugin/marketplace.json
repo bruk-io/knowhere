@@ -52,7 +52,7 @@
       "name": "cf-workers",
       "description": "Helps an agent understand Bruk's cf-workers repository: its kinds of worker, how each is bound and deployed, the Google sign-in gateway every worker must sit behind, and its Cloudflare setup. An inventory read from the repository's own files, a skill on setting up a worker, and Cloudflare's documentation server. Lives in brukhabtu/cf-workers.",
       "author": {
-        "name": "Bruk Habtu"
+        "name": "bruk-io"
       },
       "category": "development",
       "source": {
