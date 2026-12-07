@@ -59,7 +59,7 @@
         "source": "git-subdir",
         "url": "https://github.com/brukhabtu/cf-workers.git",
         "path": "plugins/cf-workers",
-        "sha": "f32858c0a23833523c00473c3f25d5747f00c042"
+        "sha": "a553d2f50f6cc033a1c06a519ab6d44856f9d8f8"
       }
     },
     {
