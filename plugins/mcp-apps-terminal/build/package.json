@@ -1,0 +1,10 @@
+{
+  "name": "mcp-apps-terminal-build",
+  "private": true,
+  "type": "module",
+  "description": "Builds helper/helper.mjs and demo/counter.html. Not needed to run the mod.",
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "jsdom": "26.1.0"
+  }
+}

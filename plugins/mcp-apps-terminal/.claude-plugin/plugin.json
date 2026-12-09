@@ -1,0 +1,16 @@
+{
+  "name": "mcp-apps-terminal",
+  "version": "0.1.0",
+  "description": "Shows MCP Apps in the terminal: runs the app's page in a headless DOM and draws it as a card under the tool call",
+  "author": {
+    "name": "Bruk Habtu"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-apps",
+    "terminal",
+    "mod"
+  ],
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

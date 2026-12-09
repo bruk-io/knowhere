@@ -81,6 +81,15 @@
       "source": "./plugins/java-idioms"
     },
     {
+      "name": "mcp-apps-terminal",
+      "description": "A proof of concept: shows MCP Apps in Claude Code's terminal. Runs the app's page in a headless DOM and draws it as a card under the tool call, with buttons that click the real page.",
+      "author": {
+        "name": "bruk-io"
+      },
+      "category": "development",
+      "source": "./plugins/mcp-apps-terminal"
+    },
+    {
       "name": "philosophy",
       "description": "How I build software, as principles: the standing constraints every session, the code-design rule when a source file is touched in a repository I own, and a guard that starts new repositories on main. It stands alone: language idioms, the work loop and writing style live in their own plugins.",
       "author": {
