@@ -46,7 +46,9 @@ already has an `AGENTS.md` (that skill's "AGENTS.md interop").
   an agent.
 - **A hook is event-driven enforcement or injection.** JSON configuration
   that runs a handler on lifecycle or tool events regardless of whether the
-  model remembered to do it.
+  model remembered to do it. A mod is the same guarantee written as a
+  TypeScript module inside the engine, for when the hook has to draw, keep
+  state or rewrite what it is handed.
 
 ## Loading semantics - the axis that decides rule vs skill
 
@@ -96,7 +98,9 @@ substitute for a rule.
      conversation, with noisy intermediates the main loop does not need.
 5. **Is it judgement dispatch - a worker handed open-ended tasks?** → Agent.
 
-Next step for the branch you land on: hook → Skill(claudecode-authoring:authoring-hooks);
+Next step for the branch you land on: hook → Skill(claudecode-authoring:authoring-hooks),
+or Skill(claudecode-authoring:authoring-mods) for a pane, band, status line, theme or
+other change to Claude Code's own interface;
 CLAUDE.md → Skill(claudecode-authoring:authoring-memory); rule →
 Skill(claudecode-authoring:authoring-rules); skill → Skill(claudecode-authoring:authoring-skills);
 agent → Skill(claudecode-authoring:authoring-agents).

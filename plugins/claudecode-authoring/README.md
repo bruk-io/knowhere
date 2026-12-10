@@ -1,6 +1,6 @@
 # claudecode-authoring
 
-A Claude Code plugin for authoring Claude Code extensions: deciding **which extension type** a thing should be (CLAUDE.md, rule, skill, subagent, hook), **how to author** each, and **how to keep** a growing set honest - with a linter, a hook and a test suite that hold the plugin to its own advice. [PHILOSOPHY.md](PHILOSOPHY.md) is the why, [CHANGELOG.md](CHANGELOG.md) is what changed, and this page is the map.
+A Claude Code plugin for authoring Claude Code extensions: deciding **which extension type** a thing should be (CLAUDE.md, rule, skill, subagent, hook, mod), **how to author** each, and **how to keep** a growing set honest - with a linter, a hook and a test suite that hold the plugin to its own advice. [PHILOSOPHY.md](PHILOSOPHY.md) is the why, [CHANGELOG.md](CHANGELOG.md) is what changed, and this page is the map.
 
 > **This README is for people, not the agent.** Claude Code does not load a plugin's README into context - it is the detail page for someone browsing or installing. People start from two commands: `/claudecode-authoring:choosing-extension-types` to decide which extension type something should be, and `/claudecode-authoring:reviewing-extensions [path]` to audit what exists. The agent reaches the same skills by description and, more dependably, through the rule the hook delivers when it first touches an artifact.
 
@@ -17,6 +17,7 @@ claudecode-authoring/
 │   ├── authoring-skills/        # + references/body-grammar.md
 │   ├── authoring-agents/
 │   ├── authoring-hooks/         # + scripts/hooktool.py, references/hooks-reference.md
+│   ├── authoring-mods/          # mods: TypeScript hooks modules; + examples/touched/, a tested mod
 │   └── wrapping-api-calls/      # reaching API guarantees through a tool
 ├── agents/authoring-auditor.md  # read-only judgement review; runs the linter for the rest
 ├── scripts/claude-lint          # lint rules, reference tables, hook mode; one stdlib Python file
@@ -92,7 +93,7 @@ The plugin was renamed from `claude-authoring` in 0.2.0, because `claude plugin 
 
 ## Status
 
-`v0.8.0` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
+`v0.9.0` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
 
 Still open:
 
@@ -101,4 +102,5 @@ Still open:
 3. **`drift` cannot check everything**, and says so in its own output: types, defaults, effects, the limits and the injection permission model have nothing in the build to compare against.
 4. **The `fields` tables' effects are prose** from the docs as of 2.1.296. `drift` catches a field that appears or disappears, not one whose behaviour changes.
 5. **`choosing-extension-types` rarely loads by itself.** In evals on 2.1.296 (as `authoring-foundations`), "which extension type should this be" questions loaded it in 0 of 16 small-model runs and about a quarter of mid-model runs; the model answers directly. Three rewritten descriptions did not beat that on held-out prompts. So the front door is a typed command, `/claudecode-authoring:choosing-extension-types`, and once a file exists the delivered rule names the right skill. The per-extension type skills trigger well on a mid-size model and poorly on a small one.
-6. **Some prose still mirrors a table cell.** The single-owner test guards nine facts, not all of them; the rest are held by review.
+6. **Mods were verified on one build.** `authoring-mods`, its example and hooktool's `modules` checks were checked against `claude plugin validate` and `claude plugin test` on Claude Code 2.1.341. Its eval cases have not been run yet, and `drift` does not cover the mod API: the engine's own declarations are the reference there.
+7. **Some prose still mirrors a table cell.** The single-owner test guards nine facts, not all of them; the rest are held by review.

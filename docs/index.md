@@ -17,7 +17,7 @@ knowhere is a plugin marketplace for [Claude Code](https://claude.com/claude-cod
 | **python-idioms** | Idioms | Python dialect and test-layer rules, and the idiom dictionary |
 | **bash-idioms** | Idioms | A bash script template and helper library for bash 3.2, ShellCheck settings, and the conventions behind them |
 | **java-idioms** | Idioms | Java on JDK 25: skills, tested check configurations, and rules to install |
-| **claudecode-authoring** | Tooling | Authoring Claude Code extensions: choosing the type, the judgement for each, a linter, and an auditor agent |
+| **claudecode-authoring** | Tooling | Authoring Claude Code extensions and mods: choosing the type, the judgement for each, a linter, and an auditor agent |
 | **bruk-style** | Writing | How I write, including the spelling and punctuation conventions |
 | **bh-01** | Design | My bh-01 design system: where the spec lives and the rules that always apply |
 | **cf-workers** | Repository | Working in my cf-workers repository: an inventory of its workers read from their files, its kinds of worker and the sign-in gateway, and Cloudflare's docs server. Lives in [brukhabtu/cf-workers](https://github.com/brukhabtu/cf-workers) |
