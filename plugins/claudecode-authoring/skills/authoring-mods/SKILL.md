@@ -13,9 +13,13 @@ What follows was checked on Claude Code 2.1.341. The engine's own type
 declarations describe the build you run; where they disagree with this page,
 they win on the API and this page holds the judgement.
 
-Where the session also lists Claude Code's built-in mod skill
-(`plugin-authoring`), load it first for setting up this session's mods folder
-and finding the declarations; take the judgement below from here.
+**Before writing any code, load Claude Code's built-in `plugin-authoring`
+skill with the Skill tool** wherever the session lists it, even though this
+skill is already loaded. Loading it is what writes this build's declarations
+and names where they are, and nothing else does that before a mod has loaded:
+in evals, every run that skipped it found no declarations and guessed the
+API. Take the mods folder and the declarations from it, and the judgement
+from here.
 
 ## First - is a mod actually the right extension type?
 
@@ -42,11 +46,15 @@ Without one of those, something simpler fits:
 
 The engine writes the API as TypeScript declarations: every event's input and
 result, every noun and method on `$` with an example, and every element's
-props. Read them; never write the API from memory. They are laid beside a mod
-in `.claude-plugin/types/claude-code/index.d.ts` when the engine loads it from
-a folder it hot-reloads, such as one given to `claude --plugin-dir` in an
+props. Read them; never write the API from memory. Besides the copy
+`plugin-authoring` names, they are laid beside a mod in
+`.claude-plugin/types/claude-code/index.d.ts` once the engine loads it from a
+folder it hot-reloads, such as one given to `claude --plugin-dir` in an
 interactive session. The file is long: search it for the name at hand
 (`'tool.call'`, `Pane: {`, `ToolCallResult`) instead of reading it whole.
+Where you can find no declarations at all, say so and stop short of guessing:
+a hook typed `any`, or one that probes `e` with optional chaining, is written
+against a shape nobody checked.
 
 ## Choosing the shape
 
