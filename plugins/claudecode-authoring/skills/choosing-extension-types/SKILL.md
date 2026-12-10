@@ -47,8 +47,8 @@ already has an `AGENTS.md` (that skill's "AGENTS.md interop").
 - **A hook is event-driven enforcement or injection.** JSON configuration
   that runs a handler on lifecycle or tool events regardless of whether the
   model remembered to do it. A mod is the same guarantee written as a
-  TypeScript module inside the engine, for when the hook has to draw, keep
-  state or rewrite what it is handed.
+  TypeScript module inside the engine, for when it has to draw, keep state
+  across events or use the engine's own nouns.
 
 ## Loading semantics - the axis that decides rule vs skill
 
@@ -99,8 +99,8 @@ substitute for a rule.
 5. **Is it judgement dispatch - a worker handed open-ended tasks?** → Agent.
 
 Next step for the branch you land on: hook → Skill(claudecode-authoring:authoring-hooks),
-or Skill(claudecode-authoring:authoring-mods) for a pane, band, status line, theme or
-other change to Claude Code's own interface;
+or Skill(claudecode-authoring:authoring-mods) when the hook has to draw (a pane beside
+the chat, a band, a theme), keep state across events or use the engine's own nouns;
 CLAUDE.md → Skill(claudecode-authoring:authoring-memory); rule →
 Skill(claudecode-authoring:authoring-rules); skill → Skill(claudecode-authoring:authoring-skills);
 agent → Skill(claudecode-authoring:authoring-agents).
@@ -164,6 +164,8 @@ If none apply, it is a skill (or a rule):
   mechanically blocked).
 - "Run prettier after every edit" → `PostToolUse` hook; "block Bash
   commands matching a dangerous pattern" → `PreToolUse` hook.
+- "A panel beside the chat listing the files Claude edited" → mod (the hook
+  branch, because it draws and keeps state across events).
 - Apply team API conventions while writing endpoints → inline skill (the
   judgement of application), referencing the rule (the constraint itself).
 - "API handlers validate input with zod", one behaviour split three ways: a

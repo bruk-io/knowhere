@@ -5,10 +5,10 @@ Versions are the `version` in `.claude-plugin/plugin.json`. Breaking changes are
 ## 0.9.0 - 2026-12-10
 
 - New skill `authoring-mods`: building a mod, a change to Claude Code's own interface or behaviour written as a TypeScript hooks module (a pane, a band above the prompt, a status line, a theme, a slash command, a function hook on tool calls). It holds the judgement (mod or command hook or page, which shape fits the ask, guards that fail closed, state that survives a reload, testing on every surface) and sends Claude to the engine's own type declarations for the API, which change between builds. Written for this plugin rather than copied from Claude Code's built-in mod skill; where that skill is listed, `authoring-mods` says to load it too.
-- `skills/authoring-mods/examples/touched/` is a complete mod (pane, guard with `.catch`, command, status line, state contract, tests). `tests/test_mod_example.py` keeps it passing `claude plugin validate` and `claude plugin test` wherever `claude` is on PATH.
+- `skills/authoring-mods/examples/touched/` is a complete mod (pane, guard with `.catch`, command, status line, state contract, tests). `tests/test_mod_example.py` keeps it passing `claude plugin validate` and `claude plugin test` wherever `claude` is on PATH, and checks the skill's claim that a guard's `.catch` replaying `next(e)` does not run the tool twice.
 - `hooktool validate` and the linter's HK001 accept a plugin hooks file's `modules` key, which names a mod's hooks module. Before, a mod's `hooks/hooks.json` got two errors and a warning on every write. They now report what `claude plugin validate` refuses on 2.1.341: more than one module, a path that is not a list, a file not named like code, and a missing file.
-- `choosing-extension-types` routes a pane, band, status line or theme to `authoring-mods`.
-- Four eval cases under `evals/authoring-mods/`, not yet run.
+- `choosing-extension-types` routes a hook that has to draw, keep state across events or use the engine's nouns to `authoring-mods`, and the mod skill sends a plain status line to the `statusLine` setting and a prompt-style slash command to `authoring-skills`.
+- Six eval cases under `evals/authoring-mods/`, three that should load it and three near-misses (a Minecraft mod, a settings.json hook, a VS Code extension), not yet run.
 
 ## 0.8.0 - 2026-12-05
 

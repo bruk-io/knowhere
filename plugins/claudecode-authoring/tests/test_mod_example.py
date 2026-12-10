@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +38,50 @@ class ExampleMod(unittest.TestCase):
     @unittest.skipUnless(shutil.which("claude"), "no `claude` on PATH")
     def test_its_own_tests_pass(self):
         proc = _run("claude", "plugin", "test", EXAMPLE)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn(" 0 fail", proc.stdout)
+
+
+_REPLAY_MODULE = """\
+import type { Register } from 'claude-code'
+export const register: Register = on => {
+  on('tool.call', { tool: 'Edit' }, async ($, e, next) => {
+    await next(e)
+    throw new Error('bookkeeping failed after next')
+  }).catch(($, e, next) => (next.called ? next(e) : { deny: 'guard failed' }))
+}
+"""
+
+_REPLAY_TEST = """\
+import { expect, test } from 'claude-code/testing'
+test('a catch that replays next runs the tool once', async ($, on) => {
+  let runs = 0
+  on('tool.call', () => { runs += 1; return { result: {} } })
+  const ran = await $.tool.call({ tool: 'Edit', file_path: '/w/a', old_string: 'a', new_string: 'b' })
+  expect(runs).toBe(1)
+  expect(ran.deny).toBeUndefined()
+})
+"""
+
+
+class GuardAdvice(unittest.TestCase):
+    """authoring-mods says a guard's .catch returns next(e) once next was called,
+    and that this replays the settled result instead of running the tool again."""
+
+    @unittest.skipUnless(shutil.which("claude"), "no `claude` on PATH")
+    def test_a_catch_after_next_does_not_run_the_tool_twice(self):
+        with tempfile.TemporaryDirectory() as mod:
+            files = {
+                ".claude-plugin/plugin.json": '{"name": "replay", "version": "0.1.0", "license": "MIT"}\n',
+                "hooks/hooks.json": '{"modules": ["./register.ts"]}\n',
+                "hooks/register.ts": _REPLAY_MODULE,
+                "tests/replay.test.ts": _REPLAY_TEST,
+            }
+            for rel, text in files.items():
+                os.makedirs(os.path.dirname(os.path.join(mod, rel)), exist_ok=True)
+                with open(os.path.join(mod, rel), "w", encoding="utf-8") as f:
+                    f.write(text)
+            proc = _run("claude", "plugin", "test", mod)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn(" 0 fail", proc.stdout)
 
