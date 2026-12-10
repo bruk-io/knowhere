@@ -171,6 +171,82 @@ class WrapperChecks(unittest.TestCase):
             self.assertFalse(hooktool.is_plugin_hooks_path(p), p)
 
 
+class ModuleChecks(unittest.TestCase):
+    """A mod's hooks.json names its hooks module under 'modules' (as `claude plugin validate` 2.1.341 reads it)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.hooks_dir = os.path.join(self.tmp.name, "hooks")
+        os.mkdir(self.hooks_dir)
+        with open(os.path.join(self.hooks_dir, "register.tsx"), "w", encoding="utf-8") as f:
+            f.write("export const register = on => {}\n")
+
+    def check(self, data):
+        return hooktool.validate_config(data, plugin=True, base_dir=self.hooks_dir)
+
+    def test_a_module_alone_needs_no_wrapper(self):
+        self.assertEqual(self.check({"modules": ["./register.tsx"]}), ([], []))
+        self.assertEqual(self.check({"modules": ["register.tsx"], "description": "a mod"}), ([], []))
+
+    def test_a_module_beside_command_hooks(self):
+        data = dict(config(cmd()), modules=["./register.tsx"])
+        self.assertEqual(self.check(data), ([], []))
+
+    def test_a_module_beside_a_bare_map_still_needs_the_wrapper(self):
+        data = dict(config(cmd(), wrap=False), modules=["./register.tsx"])
+        errors, _ = self.check(data)
+        self.assertTrue(has(errors, "wrapper"), errors)
+
+    def test_a_second_module_is_refused(self):
+        with open(os.path.join(self.hooks_dir, "other.ts"), "w", encoding="utf-8") as f:
+            f.write("")
+        errors, _ = self.check({"modules": ["./register.tsx", "./other.ts"]})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertTrue(has(errors, "one hooks module per plugin"), errors)
+
+    def test_a_string_is_refused(self):
+        errors, _ = self.check({"modules": "./register.tsx"})
+        self.assertTrue(has(errors, "must be an array"), errors)
+
+    def test_an_empty_list_warns(self):
+        errors, warnings = self.check({"modules": []})
+        self.assertEqual(errors, [])
+        self.assertTrue(has(warnings, "no hooks module loads"), warnings)
+
+    def test_a_file_not_named_like_code_is_refused(self):
+        with open(os.path.join(self.hooks_dir, "register.py"), "w", encoding="utf-8") as f:
+            f.write("")
+        errors, _ = self.check({"modules": ["./register.py"]})
+        self.assertTrue(has(errors, "not named like code"), errors)
+
+    def test_a_missing_file_is_refused_relative_to_hooks_json(self):
+        for path in ("./missing.ts", "/register.tsx", "../register.tsx"):
+            errors, _ = self.check({"modules": [path]})
+            if path == "/register.tsx":  # a leading slash still resolves inside hooks/
+                self.assertEqual(errors, [], path)
+            else:
+                self.assertTrue(has(errors, "does not exist"), (path, errors))
+
+    def test_existence_is_not_checked_without_a_folder(self):
+        errors, _ = hooktool.validate_config({"modules": ["./missing.ts"]}, plugin=True)
+        self.assertEqual(errors, [])
+
+    def test_outside_plugin_mode_modules_is_not_special(self):
+        _, warnings = hooktool.validate_config({"modules": ["./register.tsx"]})
+        self.assertTrue(has(warnings, "no top-level 'hooks' key"), warnings)
+
+    def test_cli_reads_the_path_relative_to_the_file(self):
+        path = os.path.join(self.hooks_dir, "hooks.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"modules": ["./register.tsx"]}, f)
+        code, out, _ = run("validate", path, "--json")
+        self.assertEqual((code, json.loads(out)["errors"]), (0, []))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"modules": ["./gone.tsx"]}, f)
+        self.assertEqual(run("validate", path)[0], 1)
+
+
 class PluginRootQuoting(unittest.TestCase):
     UNQUOTED = [
         "sh ${CLAUDE_PLUGIN_ROOT}/hooks/x.sh",
