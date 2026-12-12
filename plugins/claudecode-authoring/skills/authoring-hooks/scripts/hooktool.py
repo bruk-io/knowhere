@@ -563,11 +563,47 @@ def _check_http(h, hloc, errors, warnings):
                         "it is replaced with an empty string.")
 
 
-def validate_config(data, plugin=False):
+# A plugin's hooks file may also name a hooks module, the TypeScript or JavaScript
+# file of a mod: {"modules": ["./register.tsx"]}. What follows is what
+# `claude plugin validate` refused on Claude Code 2.1.341; it is the authority.
+MODULE_SUFFIXES = (".ts", ".tsx", ".jsx", ".js", ".mjs", ".cjs", ".mts", ".cts")
+
+
+def _check_modules(modules, base_dir, errors, warnings):
+    """Check a plugin hooks file's 'modules' list. base_dir is the hooks file's folder, or None."""
+    if not isinstance(modules, list):
+        errors.append("'modules' must be an array holding one path to the hooks module; "
+                      "Claude Code refuses any other shape and loads no module.")
+        return
+    if not modules:
+        warnings.append("'modules' is empty, so no hooks module loads; remove the key or name the module.")
+        return
+    if len(modules) > 1:
+        errors.append("'modules' names one hooks module per plugin; Claude Code refuses a second entry. "
+                      "Import the other files from the one module instead.")
+    for i, path in enumerate(modules):
+        loc = f"modules[{i}]"
+        if not isinstance(path, str) or not path:
+            errors.append(f"{loc}: must be a path to the hooks module, relative to hooks.json.")
+            continue
+        if not path.endswith(MODULE_SUFFIXES):
+            errors.append(f"{loc}: '{path}' is not named like code, so Claude Code does not load it; "
+                          f"a hooks module ends in {', '.join(MODULE_SUFFIXES)}.")
+        if base_dir is not None:
+            # Claude Code resolves the path against hooks.json's folder, a leading / included.
+            target = os.path.join(base_dir, path.lstrip("/\\"))
+            if not os.path.isfile(target):
+                errors.append(f"{loc}: '{path}' does not exist relative to hooks.json, so the module never "
+                              "loads; paths in 'modules' are relative to the hooks file's own folder.")
+
+
+def validate_config(data, plugin=False, base_dir=None):
     """Check a parsed hooks config. Returns (errors, warnings) as lists of str.
 
     plugin=True applies the rules for a plugin's hooks/hooks.json: the outer
-    {"hooks": {...}} wrapper is required and a top-level 'description' is allowed.
+    {"hooks": {...}} wrapper is required, and a top-level 'description' and
+    'modules' (a mod's hooks module) are allowed. base_dir is the hooks file's
+    folder, used to check that a module named under 'modules' exists.
     """
     errors: list[str] = []
     warnings: list[str] = []
@@ -575,21 +611,26 @@ def validate_config(data, plugin=False):
     if not isinstance(data, dict):
         return ["top level must be a JSON object."], warnings
 
+    has_module = plugin and "modules" in data
+    if has_module:
+        _check_modules(data["modules"], base_dir, errors, warnings)
+
     # Accept either a full settings object ({"hooks": {...}}) or a bare hooks map.
     if isinstance(data.get("hooks"), dict):
         hooks = data["hooks"]
     elif "hooks" in data:
-        return ["top-level 'hooks' must be an object mapping event names to arrays of groups."], warnings
+        return errors + ["top-level 'hooks' must be an object mapping event names to arrays of groups."], warnings
     else:
         hooks = data
         if plugin:
-            errors.append("plugin hooks config requires the outer {\"hooks\": {...}} wrapper; "
-                          "without it the hooks silently fail to register.")
-            hooks = {k: v for k, v in data.items() if k != "description"}
+            hooks = {k: v for k, v in data.items() if k not in ("description", "modules")}
+            if hooks or not has_module:
+                errors.append("plugin hooks config requires the outer {\"hooks\": {...}} wrapper; "
+                              "without it the hooks silently fail to register.")
         else:
             warnings.append("no top-level 'hooks' key; assuming this object is the hooks map itself.")
 
-    if not hooks:
+    if not hooks and not has_module:
         warnings.append("no events defined.")
 
     for event, groups in hooks.items():
@@ -638,7 +679,8 @@ def cmd_validate(args):
         return _report(False, [f"invalid JSON: {ex}"], [], args.json)
 
     plugin = args.plugin or is_plugin_hooks_path(args.path)
-    errors, warnings = validate_config(data, plugin=plugin)
+    base_dir = os.path.dirname(os.path.abspath(args.path)) if args.path and args.path != "-" else None
+    errors, warnings = validate_config(data, plugin=plugin, base_dir=base_dir)
     return _report(len(errors) == 0, errors, warnings, args.json)
 
 

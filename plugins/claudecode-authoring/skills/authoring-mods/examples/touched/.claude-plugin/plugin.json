@@ -1,0 +1,8 @@
+{
+  "name": "touched",
+  "version": "0.1.0",
+  "description": "Lists the files this session edited in a pane, and refuses edits to lockfiles.",
+  "author": { "name": "bruk-io" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

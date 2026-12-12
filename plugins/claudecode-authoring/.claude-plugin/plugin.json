@@ -1,7 +1,7 @@
 {
   "name": "claudecode-authoring",
-  "version": "0.8.0",
-  "description": "For authoring Claude Code extensions (CLAUDE.md, rules, skills, subagents, hooks): skills for choosing the extension type and for the judgement in each, a linter that holds the checkable rules and the reference tables, a hook that delivers the matching rule on first touch and lints on write, and an auditor agent.",
+  "version": "0.9.0",
+  "description": "For authoring Claude Code extensions (CLAUDE.md, rules, skills, subagents, hooks, mods): skills for choosing the extension type and for the judgement in each, a linter that holds the checkable rules and the reference tables, a hook that delivers the matching rule on first touch and lints on write, and an auditor agent.",
   "author": {
     "name": "Bruk Habtu"
   },
@@ -11,6 +11,7 @@
     "skills",
     "subagents",
     "hooks",
+    "mods",
     "rules",
     "claude-md",
     "linting",
