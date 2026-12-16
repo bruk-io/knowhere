@@ -2,6 +2,15 @@
 
 Versions are the `version` in `.claude-plugin/plugin.json`. Breaking changes are marked.
 
+## 0.9.1 - 2026-12-16
+
+From building a mod that draws a card under an MCP tool's row, on Claude Code 2.1.339 and 2.1.340:
+
+- `authoring-mods` says the terminal folds a run of tool calls into one `ToolGroup` line, so a card hung on a `ToolUse` row shows only in the ctrl+o transcript. The table's tool-call row now pairs the `ToolUse` hook with a `ToolGroup` hook that sets `isExpanded` for the calls the mod draws for. `claude plugin validate`, `tsc` and `claude plugin test` all passed while the card was invisible, so the workflow's last step now says to look at what the mod draws in a real session.
+- The reload bullet adds that a reload ends the children a mod started with `$.process.open` while `$.state` keeps what they produced, so a drawing with controls for a child must notice it is gone. A new bullet starts work that outlives a hook from `$.clock.after(0, ...)`.
+- A new bullet on running code the mod did not write: jsdom is no sandbox, and a page's script read files and started processes until the child ran under Node's `--permission` flags. Use `sandbox: true` where the session has one, or the runtime's own permission model.
+- New eval case `mods-tool-card-unfolds-group` (capability): a card under every call to an MCP tool, graded on the module hooking `ToolGroup` and setting `isExpanded`. A one-run pilot on 2.1.348 with the default model scored 1.00 against the baseline's 0.33: without the plugin, Claude hooked `ToolUse` alone. The `ToolGroup` hook as the skill spells it type-checks and validates against 2.1.348's declarations.
+
 ## 0.9.0 - 2026-12-10
 
 - New skill `authoring-mods`: building a mod, a change to Claude Code's own interface or behaviour written as a TypeScript hooks module (a pane, a band above the prompt, a status line, a theme, a slash command, a function hook on tool calls). It holds the judgement (mod or command hook or page, which shape fits the ask, guards that fail closed, state that survives a reload, testing on every surface) and sends Claude to the engine's own type declarations for the API, which change between builds. Written for this plugin rather than copied from Claude Code's built-in mod skill; where that skill is listed, `authoring-mods` says to load it too.

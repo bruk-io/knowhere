@@ -93,7 +93,7 @@ The plugin was renamed from `claude-authoring` in 0.2.0, because `claude plugin 
 
 ## Status
 
-`v0.9.0` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
+`v0.9.1` - the plugin passes its own checks, and its tables were verified against Claude Code 2.1.296. `claude-lint drift` says whether that still holds for the build you run.
 
 Still open:
 

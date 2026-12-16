@@ -62,7 +62,7 @@ against a shape nobody checked.
 | --- | --- |
 | a pane, panel, sidebar, live view | `$.ui.open({ id, title })` plus a `ui.render` hook on the `Pane` component with that `requestId` |
 | a row above the prompt | a `ui.render` hook on `AbovePrompt`; `next(e)` when there is nothing to show |
-| something under a tool call's row | a `ui.render` hook on `ToolUse` that keeps `await next(e)` in its tree |
+| something under a tool call's row | a `ui.render` hook on `ToolUse` that keeps `await next(e)` in its tree, and in the terminal one on `ToolGroup` that unfolds it (below) |
 | a status entry, a toast | `$.ui.status(text)` (`undefined` clears it), `$.ui.toast(text)` |
 | a theme | `$.theme.set(...)` at `session.start` |
 | block or rewrite a tool call | `tool.call` with a `{ tool }` matcher: return `{ deny }`, or call `next` with a changed `e` |
@@ -75,6 +75,14 @@ a guard, a command, a status entry, a state contract and tests is in
 
 ## Judgement the validator cannot make for you
 
+- **The terminal folds tool calls, and a folded call draws no card.** In its
+  normal view a run of tool calls is one `ToolGroup` line ("Called
+  appsdemo"), so the `ToolUse` row and any card hung on it show only in the
+  ctrl+o transcript. Add a `ui.render` hook on `{ component: 'ToolGroup' }`
+  that returns `next({ ...e, props: { ...e.props, isExpanded: true } })` when
+  `e.props.calls` holds a call the mod draws for, and `next(e)` otherwise.
+  Validate, `tsc` and `claude plugin test` all passed while such a card was
+  invisible; only a real terminal session showed it.
 - **A guard must fail closed.** A hook that throws is skipped and the chain
   goes on, so a guard that crashes lets through what it was meant to stop.
   Give every hook that can refuse something a `.catch` that refuses where the
@@ -90,7 +98,22 @@ a guard, a command, a status entry, a state contract and tests is in
   the session and `$.store` across sessions, so new code reads values the old
   code wrote. Change an atom's `shape` tag whenever its stored shape changes,
   so the old value is declined rather than misread. Validate refuses a state
-  key the mod's types contract does not declare.
+  key the mod's types contract does not declare. A reload also ends the
+  children the mod started with `$.process.open`, while `$.state` keeps the
+  views they produced: a drawing with controls for a child must notice it is
+  gone, for instance by keeping the child's token in a module variable and
+  drawing "stopped" where a stored view has no live child.
+- **Work that outlives a hook starts from a timer.** For a loop that runs on
+  after the hook returns, such as one reading a child's output, start it with
+  `$.clock.after(0, () => { ... })`; the `$` the hook captured stays usable
+  there.
+- **Code the mod did not write needs a real boundary.** Third-party code run
+  through `$.process` (a web page's scripts in jsdom, which is no sandbox)
+  gets the session's reach. Pass `sandbox: true` where the session has a
+  sandbox, or use the runtime's own permission model, such as Node's
+  `--permission` with `--allow-fs-read` naming only the helper's folder. In
+  testing, a page's script escaped jsdom, read files and started processes
+  until those flags were added.
 - **Surfaces differ.** The terminal, the desktop app, VS Code and mobile
   each draw a mod, from elements `$.ui.resolve(e)` hands back for that
   surface. `$.ui.open` resolves `{ isPlaced }`: say something useful where a
@@ -117,7 +140,8 @@ a guard, a command, a status entry, a state contract and tests is in
    `*.test.ts` and `*.test.tsx` files against the engine; hooks a test
    registers stand for the engine beneath the mod. Loop UI tests over every
    surface, and seed a value an earlier version stored.
-6. **Run it** with `claude --plugin-dir <mod folder>`, with `--debug` when a
+6. **Run it** with `claude --plugin-dir <mod folder>` and look at what it
+   draws there, which none of the checks above does. Add `--debug` when a
    hook seems to do nothing: a skipped hook or a module that did not load
    gets a line saying why.
 7. **Share it** like any plugin: list it in a marketplace's
