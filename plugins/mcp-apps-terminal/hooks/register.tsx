@@ -182,6 +182,8 @@ export const register: Register = on => {
       })
       return ran
     })
+      // Not a guard: next(e) replays the result, or passes on a call next never saw; a refusal would block it over a display bug.
+      .catch((_, e, next) => next(e))
   }
 
   // The terminal folds a run of tool calls into one line, which would hide the
